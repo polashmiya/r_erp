@@ -82,6 +82,8 @@ import {
   Tag01Icon,
   Task01Icon,
   Tick02Icon,
+  ToggleOffIcon,
+  ToggleOnIcon,
   Undo02Icon,
   Upload01Icon,
   UserGroupIcon,
@@ -183,6 +185,8 @@ export const icons = {
   tag: Tag01Icon,
   task: Task01Icon,
   team: UserGroupIcon,
+  'toggle-off': ToggleOffIcon,
+  'toggle-on': ToggleOnIcon,
   tool: Wrench01Icon,
   truck: DeliveryTruck01Icon,
   undo: Undo02Icon,
@@ -277,5 +281,6 @@ const remixIcons: Record<string, IconName> = {
 export function iconNameFor(name: string | null | undefined): IconName {
   if (!name) return FALLBACK_ICON;
   if (name in icons) return name as IconName;
-  return remixIcons[name.trim()] ?? FALLBACK_ICON;
+  const remix = name.trim();
+  return remixIcons[remix] ?? remixIcons[`ri-${remix}`] ?? FALLBACK_ICON;
 }

@@ -1470,7 +1470,7 @@
   top: 80px;
 }
 
-.erp-cmd .ant-modal-content {
+.erp-cmd .ant-modal-container {
   padding: 0;
   overflow: hidden;
 }

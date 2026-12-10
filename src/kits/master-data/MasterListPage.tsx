@@ -12,8 +12,14 @@ import {
   type ActionItem,
   type RowAction,
 } from '@/shared/ui';
-import { downloadXlsx, type CsvColumn } from '@/shared/utils';
-import { clientList, STATUS_SORT, type MasterRecord, type StatusView } from './client-list';
+import { downloadXlsx, formatDate, type CsvColumn } from '@/shared/utils';
+import {
+  clientList,
+  STATUS_SORT,
+  UPDATED_SORT,
+  type MasterRecord,
+  type StatusView,
+} from './client-list';
 import { EXPORT_DATE_FORMAT, MASTER_PAGE_SIZES } from './constants';
 import type { CrudApi } from './crud-api';
 import { messageOf } from './message';
@@ -30,7 +36,6 @@ export interface MasterListPageProps<Row, Values> {
   columns: TableColumnsType<Row>;
   exportColumns: CsvColumn<Row>[];
   exportFile: string;
-  stats?: (rows: Row[]) => ReactNode;
   empty: { title: string; description: string };
   onCreate: () => void;
   onEdit: (row: Row) => void;
@@ -50,7 +55,6 @@ export function MasterListPage<Row extends object, Values>({
   columns,
   exportColumns,
   exportFile,
-  stats,
   empty,
   onCreate,
   onEdit,
@@ -66,6 +70,7 @@ export function MasterListPage<Row extends object, Values>({
   const isActive = (row: Row) => pending[record.id(row)] ?? record.isActive(row);
   const result = clientList(listQuery.data ?? [], list.query, { ...record, isActive });
   const statusText = (row: Row) => (isActive(row) ? t('master.active') : t('master.inactive'));
+  const updatedText = (row: Row) => formatDate(record.updatedAt(row));
 
   const changeStatus = async (row: Row, next: boolean, undoable = true) => {
     const id = record.id(row);
@@ -84,12 +89,11 @@ export function MasterListPage<Row extends object, Values>({
   };
 
   const exportRows = () => {
-    const serial = new Map(result.rows.map((row, index) => [row, index + 1]));
     const file = `${exportFile}_${dayjs().format(EXPORT_DATE_FORMAT)}`;
     downloadXlsx(file, result.rows, [
-      { header: t('table.sl'), value: (row) => serial.get(row) },
-      { header: t('master.colStatus'), value: statusText },
       ...exportColumns,
+      { header: t('master.colUpdated'), value: updatedText },
+      { header: t('master.colStatus'), value: statusText },
     ]).catch((error: unknown) => void message.error(messageOf(error, t('master.failed'))));
   };
 
@@ -103,21 +107,32 @@ export function MasterListPage<Row extends object, Values>({
     {
       key: 'status',
       label: isActive(row) ? t('master.deactivate') : t('master.activate'),
-      icon: <AppIcon name={isActive(row) ? 'stop' : 'check-circle'} />,
+      icon: <AppIcon name={isActive(row) ? 'toggle-on' : 'toggle-off'} />,
+      checked: isActive(row),
       onClick: () => changeStatus(row, !isActive(row)),
     },
   ];
 
-  const statusColumn: TableColumnsType<Row>[number] = {
-    key: STATUS_SORT,
-    title: t('master.colStatus'),
-    sorter: true,
-    render: (_value, row) => (
-      <StatusTag tone={isActive(row) ? 'success' : 'neutral'} dot>
-        {statusText(row)}
-      </StatusTag>
-    ),
-  };
+  const trailingColumns: TableColumnsType<Row> = [
+    {
+      key: UPDATED_SORT,
+      title: t('master.colUpdated'),
+      sorter: true,
+      render: (_value, row) => updatedText(row),
+    },
+    {
+      key: STATUS_SORT,
+      title: t('master.colStatus'),
+      fixed: 'right',
+      isCopy: false,
+      sorter: true,
+      render: (_value, row) => (
+        <StatusTag tone={isActive(row) ? 'success' : 'neutral'} dot>
+          {statusText(row)}
+        </StatusTag>
+      ),
+    },
+  ];
 
   const newAction: ActionItem = {
     key: 'new',
@@ -142,7 +157,6 @@ export function MasterListPage<Row extends object, Values>({
         },
         newAction,
       ]}
-      summary={stats?.(listQuery.data ?? [])}
       state={list}
       search={search}
       views={[
@@ -150,7 +164,7 @@ export function MasterListPage<Row extends object, Values>({
         { key: 'active', label: t('master.viewActive'), count: result.counts.active },
         { key: 'inactive', label: t('master.viewInactive'), count: result.counts.inactive },
       ]}
-      columns={[statusColumn, ...columns]}
+      columns={[...columns, ...trailingColumns]}
       rowActions={access.edit ? rowActions : undefined}
       onRowClick={access.edit ? onEdit : undefined}
       rows={result.pageRows}

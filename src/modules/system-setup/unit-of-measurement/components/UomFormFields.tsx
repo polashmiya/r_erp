@@ -1,6 +1,6 @@
-import { Checkbox, Form, Input } from 'antd';
+import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { Field } from '@/shared/ui';
+import { Field, FieldGrid, FieldInput } from '@/shared/ui';
 import { uomApi } from '../api';
 import { UOM_MAX_LENGTH } from '../constants';
 import type { UomDto, UomFormValues } from '../types';
@@ -22,27 +22,40 @@ export function UomFormFields({ editing }: { editing?: UomDto }) {
   });
 
   return (
-    <>
+    <FieldGrid columns={2}>
       <Field
         name="UomCode"
-        label={t('uom.colCode')}
-        rules={[required(t('uom.colCode'))]}
+        label={t('uom.fieldCode')}
+        rules={[required(t('uom.fieldCode'))]}
         normalize={toUpper}
         help={hint}
         validateStatus={hint ? (taken ? 'warning' : 'success') : undefined}
         extra={editing ? t('uom.codeLocked') : undefined}
       >
-        <Input maxLength={UOM_MAX_LENGTH.code} disabled={!!editing} autoFocus={!editing} />
+        <Input
+          placeholder={t('uom.codePlaceholder')}
+          maxLength={UOM_MAX_LENGTH.code}
+          disabled={!!editing}
+          autoFocus={!editing}
+        />
       </Field>
-      <Field name="UomName" label={t('uom.colName')} rules={[required(t('uom.colName'))]}>
-        <Input maxLength={UOM_MAX_LENGTH.name} autoFocus={!!editing} />
+      <Field name="UomName" label={t('uom.fieldName')} rules={[required(t('uom.fieldName'))]}>
+        <Input
+          placeholder={t('uom.namePlaceholder')}
+          maxLength={UOM_MAX_LENGTH.name}
+          autoFocus={!!editing}
+        />
       </Field>
-      <Field name="UomDescription" label={t('uom.colDescription')}>
-        <Input.TextArea maxLength={UOM_MAX_LENGTH.description} autoSize showCount />
+      <Field name="UomDescription" label={t('uom.colDescription')} className="erp-field-span-2">
+        <FieldInput
+          dataType="textarea"
+          placeholder={t('uom.descriptionPlaceholder')}
+          maxLength={UOM_MAX_LENGTH.description}
+        />
       </Field>
-      <Field name="IsDecimalAllowed" valuePropName="checked" extra={t('uom.decimalHint')}>
-        <Checkbox>{t('uom.decimal')}</Checkbox>
+      <Field name="IsDecimalAllowed" label={t('uom.decimal')} extra={t('uom.decimalHint')}>
+        <FieldInput dataType="boolean" />
       </Field>
-    </>
+    </FieldGrid>
   );
 }

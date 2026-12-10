@@ -94,6 +94,7 @@ export function buildTheme({ mode, compact, brand, prefs }: ThemeOptions): Theme
         optionSelectedColor: brand.primary,
         optionSelectedFontWeight: 500,
         optionActiveBg: brand.rowHoverBg,
+        controlItemBgActiveHover: brand.primarySoft,
       },
       TreeSelect: field,
       Cascader: field,

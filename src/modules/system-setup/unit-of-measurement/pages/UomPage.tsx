@@ -10,10 +10,11 @@ import {
   type StatusView,
 } from '@/kits/master-data';
 import { useListState, type ListFilters } from '@/shared/hooks';
+import { useBu } from '@/shared/session';
+import { InitialsTile, SoftTag, TitleCell } from '@/shared/ui';
 import { formatDate, formatNumber, type CsvColumn } from '@/shared/utils';
 import { uomApi } from '../api';
 import { UomFormFields } from '../components/UomFormFields';
-import { UomStats } from '../components/UomStats';
 import { UOM_EXPORT_FILE, UOM_LOCATION } from '../constants';
 import type { UomDto, UomFormValues } from '../types';
 
@@ -25,7 +26,8 @@ const uomRecord: MasterRecord<UomDto> = {
   id: (row) => row.UomID,
   name: (row) => row.UomName,
   isActive: (row) => row.IsActive,
-  search: (row) => [row.UomCode, row.UomName],
+  updatedAt: (row) => row.ModifiedAt ?? row.CreatedAt,
+  search: (row) => [row.UomCode, row.UomName, row.UomDescription],
   sort: {
     code: (row) => row.UomCode,
     name: (row) => row.UomName,
@@ -43,6 +45,7 @@ const NEW_VALUES: UomFormValues = {
 
 export function UomPage() {
   const { t } = useTranslation();
+  const bu = useBu();
   const list = useListState<ListFilters, StatusView>({
     filters: NO_FILTERS,
     view: 'all',
@@ -71,14 +74,37 @@ export function UomPage() {
     setOpen(true);
   };
 
+  const quantity = (row: UomDto) =>
+    row.IsDecimalAllowed ? t('uom.decimalPlaces', { count: row.RoundingLen }) : t('uom.whole');
+
   const columns: TableColumnsType<UomDto> = [
-    { key: 'code', title: t('uom.colCode'), sorter: true, dataIndex: 'UomCode' },
-    { key: 'name', title: t('uom.colName'), sorter: true, dataIndex: 'UomName' },
+    {
+      key: 'name',
+      title: t('uom.fieldName'),
+      sorter: true,
+      render: (_value, row) => (
+        <TitleCell
+          leading={<InitialsTile name={row.UomName} index={row.UomID} />}
+          title={<span className="erp-master-name">{row.UomName}</span>}
+        />
+      ),
+    },
+    {
+      key: 'code',
+      title: t('uom.fieldCode'),
+      sorter: true,
+      render: (_value, row) => <SoftTag>{row.UomCode}</SoftTag>,
+    },
+    { key: 'quantity', title: t('uom.decimal'), render: (_value, row) => quantity(row) },
     {
       key: 'description',
       title: t('uom.colDescription'),
-      dataIndex: 'UomDescription',
-      ellipsis: true,
+      render: (_value, row) =>
+        row.UomDescription && (
+          <span className="erp-cell-clip" title={row.UomDescription}>
+            {row.UomDescription}
+          </span>
+        ),
     },
     {
       key: 'count',
@@ -97,8 +123,9 @@ export function UomPage() {
   ];
 
   const exportColumns: CsvColumn<UomDto>[] = [
-    { header: t('uom.colCode'), value: (row) => row.UomCode },
-    { header: t('uom.colName'), value: (row) => row.UomName },
+    { header: t('uom.fieldName'), value: (row) => row.UomName },
+    { header: t('uom.fieldCode'), value: (row) => row.UomCode },
+    { header: t('uom.decimal'), value: quantity },
     { header: t('uom.colDescription'), value: (row) => row.UomDescription },
     { header: t('uom.colItems'), value: (row) => row.ItemCount },
     { header: t('uom.colCreated'), value: (row) => formatDate(row.CreatedAt) },
@@ -119,7 +146,6 @@ export function UomPage() {
         columns={columns}
         exportColumns={exportColumns}
         exportFile={UOM_EXPORT_FILE}
-        stats={(rows) => <UomStats rows={rows} onView={list.setView} />}
         empty={{ title: t('uom.emptyTitle'), description: t('uom.emptyText') }}
         onCreate={() => openForm()}
         onEdit={openForm}
@@ -128,6 +154,7 @@ export function UomPage() {
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? t('uom.editTitle', { code: editing.UomCode }) : t('uom.createTitle')}
+        subtitle={t('uom.formSubtitle', { unit: bu.name })}
         form={form}
         api={uomApi}
         record={uomRecord}

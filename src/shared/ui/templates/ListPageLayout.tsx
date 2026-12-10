@@ -144,6 +144,7 @@ export function ListPageLayout<
   const serialColumn: TableColumnsType<T>[number] = {
     key: SERIAL_COLUMN_KEY,
     title: t('table.sl'),
+    isCopy: false,
     width: SERIAL_COLUMN_WIDTH,
     align: 'center',
     render: (_value, _row, index) => (state.page - 1) * Math.max(state.pageSize, 0) + index + 1,
@@ -153,6 +154,7 @@ export function ListPageLayout<
         {
           key: 'actions',
           title: t('table.actions'),
+          isCopy: false,
           align: 'end',
           fixed: 'right',
           width: rowActionsWidth(rows?.[0] && rowActions(rows[0])),

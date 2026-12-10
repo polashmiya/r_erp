@@ -9,6 +9,7 @@ export interface MasterRecord<Row> {
   id: (row: Row) => number;
   name: (row: Row) => string;
   isActive: (row: Row) => boolean;
+  updatedAt: (row: Row) => string | null;
   search: (row: Row) => (string | null | undefined)[];
   sort: Record<string, (row: Row) => SortValue>;
 }
@@ -23,6 +24,7 @@ export interface ClientListQuery {
 
 export const ID_SORT = 'id';
 export const STATUS_SORT = 'status';
+export const UPDATED_SORT = 'updatedAt';
 
 function compare(a: SortValue, b: SortValue) {
   if (a === b) return 0;
@@ -54,6 +56,10 @@ export function clientList<Row>(all: Row[], query: ClientListQuery, record: Mast
   const getters: MasterRecord<Row>['sort'] = {
     [ID_SORT]: record.id,
     [STATUS_SORT]: (row) => Number(record.isActive(row)),
+    [UPDATED_SORT]: (row) => {
+      const updated = record.updatedAt(row);
+      return updated ? Date.parse(updated) : null;
+    },
     ...record.sort,
   };
   const sortBy = query.sort && getters[query.sort.field];

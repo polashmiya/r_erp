@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ActionConfirm } from '@/shared/ui/actions/types';
+import type { StatusTone } from '@/shared/ui/data-display/StatusTag';
 import { ROW_ACTION_FALLBACK, ROW_ACTION_PADDING, ROW_ACTION_SIZE } from './constants';
 
 export interface RowAction {
@@ -9,6 +10,8 @@ export interface RowAction {
   hidden?: boolean;
   inMenu?: boolean;
   danger?: boolean;
+  tone?: StatusTone;
+  checked?: boolean;
   confirm?: ActionConfirm;
   onClick: () => unknown;
 }

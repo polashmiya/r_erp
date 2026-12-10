@@ -21,6 +21,7 @@ export const sizes = {
   asideWidth: 320,
   searchWidth: 280,
   filterMaxWidth: 260,
+  cellMaxWidth: 280,
   scrollbarWidth: 4,
   fieldMinWidth: 200,
   fieldMinWidthSet: 140,
@@ -271,6 +272,7 @@ export function tokenVariables(mode: ThemeMode): Record<string, string> {
   vars['--erp-aside-w'] = `${sizes.asideWidth}px`;
   vars['--erp-search-w'] = `${sizes.searchWidth}px`;
   vars['--erp-filter-max-w'] = `${sizes.filterMaxWidth}px`;
+  vars['--erp-cell-max-w'] = `${sizes.cellMaxWidth}px`;
   vars['--erp-scrollbar-w'] = `${sizes.scrollbarWidth}px`;
   vars['--erp-field-min-w'] = `${sizes.fieldMinWidth}px`;
   vars['--erp-field-min-w-set'] = `${sizes.fieldMinWidthSet}px`;

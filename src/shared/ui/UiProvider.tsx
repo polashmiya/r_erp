@@ -18,7 +18,7 @@ import {
 import { buildBrand, tableHeadColors, type Brand } from '@/shared/theme/brand';
 import { BrandContext } from '@/shared/theme/brand-context';
 import { alpha } from '@/shared/theme/color';
-import { tokenVariables } from '@/shared/theme/design-tokens';
+import { space, tokenVariables } from '@/shared/theme/design-tokens';
 import { resolvePreset } from '@/shared/theme/presets';
 import { loadFont } from '@/shared/theme/fonts';
 import { buildTheme } from '@/shared/theme/tokens';
@@ -156,7 +156,7 @@ export function UiProvider({
 
   return (
     <ConfigProvider theme={themeConfig} locale={antdLocales[language]} form={{ requiredMark }}>
-      <AntApp>
+      <AntApp message={{ top: space.lg }}>
         <BrandContext.Provider value={brand}>
           <DocumentThemeSync brand={brand} prefs={prefs} />
           <HomePathContext.Provider value={homePath}>

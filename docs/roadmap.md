@@ -29,14 +29,20 @@ What works today:
   "coming soon".
 - Dashboard built from the menu, profile page (photo, account, theme, language, password).
 - Light and dark, English and Bangla, desktop and phone.
-- **Unit of Measurement** (`/SystemSetup/UnitOfMeasurement/Index`): client-side list, 3 stat cards
-  (Total and Inactive set the status filter), search, status filter, sortable columns, page sizes
-  10/25/50/100/All, create/edit modal (code upper-cased, live duplicate hint, locked after create),
-  status by re-posting `EditUOM` with `IsActive` flipped, Excel export
-  (`UnitOfMeasurement_YYYYMMDD.xlsx`, all filtered rows). Actions follow the menu flags.
+- **Unit of Measurement** (`/SystemSetup/UnitOfMeasurement/Index`), styled like the all-in-one
+  ERP: client-side list with SL, name (initials tile), code chip, decimal quantity, description,
+  item count, create date, created by, updated, status, then edit and a status switch (a
+  `RowAction` with `checked` renders as a small antd Switch; on phones it stays a menu item).
+  Status and actions stay pinned on the right. All columns show by default (owner's choice).
+  Search (code, name, description), view filter (no quantity filter, owner's choice), sortable
+  columns, 25 rows by default, create/edit modal (two columns, code upper-cased, live
+  duplicate hint, locked after create), status by re-posting `EditUOM` with `IsActive` flipped,
+  Excel export (`UnitOfMeasurement_YYYYMMDD.xlsx`, all filtered rows). Actions follow the menu
+  flags. No stat cards, no row menu and no bulk select (owner's choice, 10 December 2026).
 
-Checks: `pnpm check` (types, lint, 137 unit tests) passes. The UOM smoke test
-(`e2e/smoke/uom.spec.ts`) passes against the real server. The 6 auth smoke tests
+Checks: `pnpm check` (types, lint, 141 unit tests) passes. The UOM smoke test
+(`e2e/smoke/uom.spec.ts`) passed against the real server before the restyle; its selectors were
+updated for the new form and list, so run it again with a test account. The 6 auth smoke tests
 (`e2e/smoke/auth.spec.ts`) pass on the session server. They time out on the full-page loader when
 run in parallel on the original PC, so `playwright.config.ts` uses `workers: 1`; try more workers
 on a faster machine. `pnpm build` was not run yet: run it on the next machine.
@@ -196,6 +202,44 @@ command palette, theme panel, profile menu, business-unit switcher), login layou
 (list, form, details, wizard, section tabs), data table with column picker, fields, filters, form
 modal, drawer, confirm, upload, status tags, stat cards, charts, result pages and hooks
 (`useListState`, `useDisclosure`, `useUnsavedGuard`, `useHotkey`).
+
+Copy in tables: every `DataTable` cell shows a copy button on hover and copies the text the user
+sees (decorative parts marked `aria-hidden`, like initials tiles, are skipped). Set
+`isCopy: false` on a column to turn it off; SL, Status, Actions and the column picker already do.
+`isCopy` is added to antd's `ColumnType` in `DataTable.tsx`.
+
+The CSS came from an antd 5 project. antd 6 renamed some inner classes, so a copied rule can
+silently stop matching. Fixed on 10 December 2026:
+
+| antd 5                                            | antd 6                                               |
+| ------------------------------------------------- | ---------------------------------------------------- |
+| `.ant-modal-content`                              | `.ant-modal-container`                               |
+| `.ant-table-cell-fix-right`, `-right-first`       | `.ant-table-cell-fix-end`, `-end-shadow`             |
+| `.ant-checkbox-inner` (the box)                   | `.ant-checkbox` itself                               |
+| `.ant-select-selector` (the box)                  | `.ant-select` itself                                 |
+| `.ant-select-selection-item` (single value)       | `.ant-select-content`                                |
+| `.ant-select-arrow` wrapping `.ant-select-suffix` | `.ant-select-suffix` wrapping `.anticon`             |
+| `.ant-steps-item-description`                     | `.ant-steps-item-content`                            |
+| `.ant-table-measure-cell` (padding reset by antd) | no class: our row padding hit the hidden measure row |
+
+Two antd 6 behaviour changes are undone too: a selected option that is also active now uses the
+global `controlItemBgActiveHover` (dark), so the Select theme sets it to `primarySoft`; and an
+open Select dims its value to `opacity: 0.25`, so `fields.css` shows it in the placeholder colour
+as antd 5 did. The table container's fixed-column shadows (`::before`, `::after`) reach 1px below
+the table, which gave every list a vertical scrollbar; they now stop at the bottom edge.
+
+Cross-check on 11 December 2026 (same theme and CSS rendered with antd 5 and antd 6, 77
+measurements of fields, buttons, tables, modal, drawer, menus, tooltips, toasts and more). Four
+more fixes made them match: the form label gap (antd 6's vertical label rule out-ranked
+`.erp-form`, 8px instead of 2px); select height (antd 6 sizes it from padding, 28.4px instead of
+30px, so `fields.css` sets a minimum); popover and tooltip shadows (antd 6 uses a `filter` drop
+shadow and ignores `boxShadowSecondary`); toast offset (`App` `message.top`, 16px as before).
+
+If a copied component looks off, check its selectors first. Server-rendering a component with
+`react-dom/server` shows its real class names quickly.
+
+Menu icons: the database stores Remix names without the `ri-` prefix (the Razor menu adds it), so
+`iconNameFor` accepts both forms.
 
 ## References
 

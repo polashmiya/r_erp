@@ -8,6 +8,7 @@ import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { EmptyState } from '@/shared/ui/feedback/EmptyState';
 import { ColumnPicker } from './ColumnPicker';
+import { CopyCell } from './CopyCell';
 import {
   PAGE_SIZE_ALL,
   PAGE_SIZE_OPTIONS,
@@ -18,6 +19,12 @@ import {
 import { ResizableHeaderCell } from './ResizableHeaderCell';
 import { CardList } from './CardList';
 import { arrange, useTableSettings } from './table-settings';
+
+declare module 'antd/es/table/interface' {
+  interface ColumnType {
+    isCopy?: boolean;
+  }
+}
 
 export interface DataTablePagination {
   page: number;
@@ -59,6 +66,18 @@ const movable = <T,>(column: ColumnType<T>) => !column.fixed && typeof column.ti
 
 const sizable = <T,>(column: ColumnType<T>) =>
   column.fixed !== 'right' && typeof column.title === 'string';
+
+const copyable = <T,>(column: ColumnType<T>): ColumnType<T> =>
+  column.isCopy === false
+    ? column
+    : {
+        ...column,
+        render: (value, row, index) => (
+          <CopyCell end={column.align === 'end' || column.align === 'right'}>
+            {(column.render ? column.render(value, row, index) : value) as ReactNode}
+          </CopyCell>
+        ),
+      };
 
 export function DataTable<T extends object>({
   header,
@@ -184,6 +203,7 @@ export function DataTable<T extends object>({
           {
             key: PICKER_COLUMN_KEY,
             title: picker,
+            isCopy: false,
             align: 'end',
             width: ROW_ACTION_SIZE + ROW_ACTION_PADDING,
             fixed: screens.md === false ? undefined : 'right',
@@ -251,7 +271,7 @@ export function DataTable<T extends object>({
         <div className="erp-table__scroll">
           <Table<T>
             size="middle"
-            columns={tableColumns}
+            columns={tableColumns.map(copyable)}
             pagination={false}
             scroll={{ x: 'max-content' }}
             rowSelection={

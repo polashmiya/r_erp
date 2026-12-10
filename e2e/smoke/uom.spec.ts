@@ -61,16 +61,16 @@ test('UOM on the real server: list, create, edit, status and a server message', 
     expect(new URL(response.url()).searchParams.get('branchId')).toBeTruthy();
     expect((await response.json()).success).toBe(true);
     await expect(page.getByRole('heading', { name: 'Unit of Measurement' })).toBeVisible();
-    await expect(page.getByText('Total UOMs')).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'UOM name' })).toBeVisible();
   });
 
   await test.step('create a UOM; the code is upper-cased', async () => {
     await page.getByRole('button', { name: 'New UOM' }).click();
-    await dialog.getByLabel('UOM Code').fill(code.toLowerCase());
-    await expect(dialog.getByLabel('UOM Code')).toHaveValue(code);
+    await dialog.getByLabel('UOM code').fill(code.toLowerCase());
+    await expect(dialog.getByLabel('UOM code')).toHaveValue(code);
     await expect(dialog.getByText('Looks good — this code is available.')).toBeVisible();
-    await dialog.getByLabel('Name').fill(name);
-    await dialog.getByText('Allow decimal').click();
+    await dialog.getByLabel('UOM name').fill(name);
+    await dialog.getByRole('switch', { name: 'Allow decimal quantity' }).click();
     const create = page.waitForRequest(isUomPost('CreateUOM'));
     await dialog.getByRole('button', { name: 'Create', exact: true }).click();
     expect((await create).postDataJSON()).toMatchObject({ UomCode: code, IsDecimalAllowed: true });
@@ -81,9 +81,9 @@ test('UOM on the real server: list, create, edit, status and a server message', 
 
   await test.step('a duplicate code shows the server message as sent', async () => {
     await page.getByRole('button', { name: 'New UOM' }).click();
-    await dialog.getByLabel('UOM Code').fill(code);
+    await dialog.getByLabel('UOM code').fill(code);
     await expect(dialog.getByText('This UOM Code already exists.')).toBeVisible();
-    await dialog.getByLabel('Name').fill(name);
+    await dialog.getByLabel('UOM name').fill(name);
     const response = page.waitForResponse((r) => isUomPost('CreateUOM')(r.request()));
     await dialog.getByRole('button', { name: 'Create', exact: true }).click();
     expect(await (await response).json()).toMatchObject({
@@ -97,8 +97,8 @@ test('UOM on the real server: list, create, edit, status and a server message', 
 
   await test.step('edit keeps the code locked and sends the whole record', async () => {
     await row.getByRole('button', { name: 'Edit' }).click();
-    await expect(dialog.getByLabel('UOM Code')).toBeDisabled();
-    await dialog.getByLabel('Name').fill(`${name} edited`);
+    await expect(dialog.getByLabel('UOM code')).toBeDisabled();
+    await dialog.getByLabel('UOM name').fill(`${name} edited`);
     await dialog.getByLabel('Description').fill('ZZT smoke description');
     const edit = page.waitForRequest(isUomPost('EditUOM'));
     await dialog.getByRole('button', { name: 'Save changes' }).click();
@@ -115,7 +115,7 @@ test('UOM on the real server: list, create, edit, status and a server message', 
 
   await test.step('deactivate re-posts EditUOM with IsActive flipped', async () => {
     const edit = page.waitForRequest(isUomPost('EditUOM'));
-    await row.getByRole('button', { name: 'Deactivate' }).click();
+    await row.getByRole('switch', { name: 'Deactivate' }).click();
     expect((await edit).postDataJSON()).toMatchObject({
       UomCode: code,
       UomDescription: 'ZZT smoke description',

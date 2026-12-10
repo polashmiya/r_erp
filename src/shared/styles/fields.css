@@ -14,7 +14,7 @@
   margin-bottom: var(--erp-space-sm);
 }
 
-.erp-form .ant-form-item-label {
+.erp-form .ant-form-item > .ant-form-item-row > .ant-form-item-label {
   padding-bottom: var(--erp-space-xxs);
   line-height: 18px;
 }
@@ -42,7 +42,7 @@
   display: none;
 }
 
-.ant-select-arrow .ant-select-suffix,
+.ant-select-suffix .anticon,
 .ant-select-clear .anticon,
 .ant-picker-clear .anticon,
 .ant-input-clear-icon .anticon {
@@ -54,18 +54,18 @@
   mask: var(--erp-icon-clear) center / contain no-repeat;
 }
 
-.ant-select-arrow .ant-select-suffix {
+.ant-select-suffix .anticon {
   mask-image: var(--erp-icon-updown);
 }
 
-.ant-select-arrow .ant-select-suffix svg,
+.ant-select-suffix .anticon svg,
 .ant-select-clear svg,
 .ant-picker-clear svg,
 .ant-input-clear-icon svg {
   display: none;
 }
 
-.ant-select .ant-select-arrow,
+.ant-select .ant-select-suffix,
 .ant-picker .ant-picker-suffix {
   color: var(--erp-field-icon);
 }
@@ -84,10 +84,9 @@
   mask: var(--erp-icon-check) center / contain no-repeat;
 }
 
-.ant-select .ant-select-arrow {
+.ant-select .ant-select-suffix {
   width: var(--erp-field-icon-size);
   height: var(--erp-field-icon-size);
-  margin-top: calc(var(--erp-field-icon-size) / -2);
 }
 
 .ant-select .ant-select-clear,
@@ -105,14 +104,31 @@
   opacity: 1;
 }
 
-.ant-select:hover .ant-select-arrow:not(:last-child),
+.ant-select:hover .ant-select-suffix:not(:last-child),
 .ant-picker:hover .ant-picker-suffix:not(:last-child) {
   opacity: 1;
 }
 
-.ant-select-single:has(> .ant-select-clear) .ant-select-selection-item,
-.ant-select-multiple:has(> .ant-select-clear) .ant-select-selector {
-  padding-inline-end: calc(2 * var(--erp-field-icon-size) + var(--erp-space-xs));
+.ant-select {
+  min-height: var(--erp-control-input);
+}
+
+.ant-select-sm {
+  min-height: var(--erp-control-sm);
+}
+
+.ant-select-lg {
+  min-height: var(--erp-control-lg);
+}
+
+.ant-select:has(> .ant-select-clear) .ant-select-content {
+  padding-inline-end: calc(var(--erp-field-icon-size) + var(--erp-space-xs));
+}
+
+.ant-select.ant-select-open
+  .ant-select-content.ant-select-content-has-value:not(.ant-select-content-has-search-value) {
+  opacity: 1;
+  color: var(--erp-placeholder);
 }
 
 .ant-picker .ant-picker-clear {

@@ -8,19 +8,21 @@ interface Row {
   Name: string;
   Count: number | null;
   IsActive: boolean;
+  Updated: string | null;
 }
 
 const rows: Row[] = [
-  { Id: 1, Code: 'PCS', Name: 'Pieces', Count: 40, IsActive: true },
-  { Id: 2, Code: 'KG', Name: 'Kilogram', Count: 7, IsActive: false },
-  { Id: 3, Code: 'BOX', Name: 'Box of pieces', Count: null, IsActive: true },
-  { Id: 4, Code: 'LTR', Name: 'Litre', Count: 12, IsActive: true },
+  { Id: 1, Code: 'PCS', Name: 'Pieces', Count: 40, IsActive: true, Updated: '2026-12-02' },
+  { Id: 2, Code: 'KG', Name: 'Kilogram', Count: 7, IsActive: false, Updated: null },
+  { Id: 3, Code: 'BOX', Name: 'Box of pieces', Count: null, IsActive: true, Updated: '2026-12-09' },
+  { Id: 4, Code: 'LTR', Name: 'Litre', Count: 12, IsActive: true, Updated: '2026-12-05' },
 ];
 
 const record: MasterRecord<Row> = {
   id: (row) => row.Id,
   name: (row) => row.Name,
   isActive: (row) => row.IsActive,
+  updatedAt: (row) => row.Updated,
   search: (row) => [row.Code, row.Name],
   sort: { code: (row) => row.Code, count: (row) => row.Count },
 };
@@ -51,6 +53,11 @@ describe('clientList', () => {
     const desc = clientList(rows, query({ sort: { field: 'count', order: 'desc' } }), record);
     expect(ids(asc.rows)).toEqual([2, 4, 1, 3]);
     expect(ids(desc.rows)).toEqual([1, 4, 2, 3]);
+  });
+
+  it('sorts by the updated date with empty dates last', () => {
+    const sort = { field: 'updatedAt', order: 'desc' } as const;
+    expect(ids(clientList(rows, query({ sort }), record).rows)).toEqual([3, 4, 1, 2]);
   });
 
   it('sorts by id and status without a getter from the screen', () => {
