@@ -12,4 +12,7 @@ IDs match Appendix B of the guide. B-20 is new.
 | B-1        | Server-side permission checks on every JSON action                                                                                     | Go-live                                              | The app hides actions by flag; that is not security                        |
 | B-20       | Profile photo: `POST /Account/ProfilePhoto` (multipart, returns a `/Document/View/{key}` URL), `DELETE` to remove, and the URL in `Me` | Photos shared across devices                         | Photo kept on this device only                                             |
 
+B-2 status (10 December 2026): written in `RetailErp` on branch `retail-erp-web`, checked against a
+local backend, not deployed to the test server yet.
+
 Test accounts we need: a full admin, a restricted user, a forced-change user and the backup operator.

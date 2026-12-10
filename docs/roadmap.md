@@ -10,6 +10,10 @@ P1 (setup) and P2 (auth and shell) are done on mock data. **P4 pilot 1, Unit of 
 done on real data** from the test server, through the dev sign-in bridge (see below). The
 master-data kit (P3 item 1) was built for it.
 
+**B-2 is written in the backend** (branch `retail-erp-web` in `RetailErp`, not committed or
+deployed yet): `Antiforgery`, `LoginApi`, `Me`, `Menu`, `LogoutApi`. Against a local backend the
+app's own sign-in is real (see "Running against a local backend").
+
 What works today:
 
 - Login with "Remember me", server messages on the right field, remaining attempts before lock.
@@ -73,66 +77,7 @@ Until B-2 ships, the app's own login is still mocked. To read real data:
 The bridge needed one fix: the legacy form posts to `/`, which the proxy did not forward. A
 `POST /` rule in `vite.config.ts` sends it to the server.
 
-Careful: the account locks after 3 wrong passwords. The test password contains `#` and `# Roadmap
-
-Read this first when you start on a new machine or a new session.
-
-## Where we are
-
-Last updated: 10 December 2026.
-
-P1 (setup) and P2 (auth and shell) are done on mock data. **P4 pilot 1, Unit of Measurement, is
-done on real data** from the test server, through the dev sign-in bridge (see below). The
-master-data kit (P3 item 1) was built for it.
-
-What works today:
-
-- Login with "Remember me", server messages on the right field, remaining attempts before lock.
-- Optional 4-digit site-code step (shown when `LoginOptions.SecretLoginEnabled` is true).
-- Forced password change, voluntary change, forgot password (email link) and reset password.
-- Session boot: `Me` → `Menu` + `GetUserScopes` → business unit. No token is stored in JavaScript.
-- A 401 anywhere ends the session and returns to the same screen after sign-in.
-- Keep-alive every 10 minutes while the user is active; sign-out.
-- Business-unit switcher in the top bar (kept for the browser session, clears cached data, reloads
-  the menu).
-- Sidebar menu from `/Account/Menu`, Remix icon names mapped to Hugeicons.
-- Screens outside the user's menu show Access Denied; menu screens not built yet show
-  "coming soon".
-- Dashboard built from the menu, profile page (photo, account, theme, language, password).
-- Light and dark, English and Bangla, desktop and phone.
-- **Unit of Measurement** (`/SystemSetup/UnitOfMeasurement/Index`): client-side list, 3 stat cards
-  (Total and Inactive set the status filter), search, status filter, sortable columns, page sizes
-  10/25/50/100/All, create/edit modal (code upper-cased, live duplicate hint, locked after create),
-  status by re-posting `EditUOM` with `IsActive` flipped, Excel export
-  (`UnitOfMeasurement_YYYYMMDD.xlsx`, all filtered rows). Actions follow the menu flags.
-
-Checks: `pnpm check` (types, lint, 137 unit tests) passes. The UOM smoke test
-(`e2e/smoke/uom.spec.ts`) passes against the real server. Still to re-run on the next machine:
-`pnpm build` and the 6 auth smoke tests (`e2e/smoke/auth.spec.ts`) with the new two-server
-Playwright config.
-
-## What is real and what is mocked
-
-`VITE_MOCKS` decides this. The committed default in `.env` is `session`; put
-`VITE_MOCKS=proposed` in `.env.local` to read real data. (`.env.development` was renamed to
-`.env` on 10 December 2026, because Vite ranks `.env.development` above `.env.local` and the
-override never took effect.)
-
-In `proposed` mode:
-
-| Data                                       | Source today                            | Why                              |
-| ------------------------------------------ | --------------------------------------- | -------------------------------- |
-| Login, Me, Menu, logout, antiforgery token | Mock (MSW in the browser)               | Not on the test server yet (B-2) |
-| Business units (`GetUserScopes`)           | **Real** in `proposed` mode             | Real cookie from the bridge      |
-| Unit of Measurement (all calls)            | **Real** in `proposed` mode             |                                  |
-| Forgot/reset password, LoginOptions        | Mock                                    | Not on the test server yet (B-3) |
-| Change password, keep-alive, site code     | Mock                                    | They need a real session         |
-| "Server online" dot on the login page      | **Real** (`/health` on the test server) |                                  |
-| Everything else (future screens)           | Real, through the proxy                 | MSW lets unknown calls pass      |
-
-Mock users and menus are in `src/mocks/data.ts`, handlers in `src/mocks/auth-handlers.ts`.
-
-;
+Careful: the account locks after 3 wrong passwords. The test password contains `#` and `$`;
 dotenv and shell `source` both mangle it, so the smoke test reads `.env.local` literally.
 
 ### Browser tests
@@ -158,7 +103,31 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "X-Requested-With: XMLHttpRequest" \
   https://test.ovijansolution.com/Account/Antiforgery
 ```
 
-On 10 December 2026: `/health` 200; `Antiforgery`, `LoginOptions` 401 (not deployed).
+On 10 December 2026: `/health` 200; `Antiforgery`, `LoginOptions` 401 (not deployed). Until the
+`retail-erp-web` backend branch is deployed, `VITE_MOCKS=off` cannot sign in on the test server:
+the first call, `Antiforgery`, gets 401.
+
+The browser can reach the test server only through the dev proxy (`API_PROXY_TARGET`). The server
+sends no CORS headers, so pointing `VITE_API_ORIGIN` at it fails in the browser.
+
+### Running against a local backend
+
+1. Run the backend (`RetailErp`, branch `retail-erp-web`) with `dotnet run` in `RetailErp.UI`. It
+   listens on http://localhost:5055.
+2. `.env.local`: `API_PROXY_TARGET=http://localhost:5055` and `VITE_MOCKS=off`. Vite restarts by
+   itself when the file changes.
+3. Reload the page. If DevTools shows "(from service worker)" on `/Account/*` calls, the mock
+   worker from an earlier mode is still registered: Application → Service workers → Unregister,
+   then reload.
+
+Notes from the first run (10 December 2026):
+
+- Forgot and reset password still need B-3; on `off` they fail.
+- For a signed-out user the backend answers a bad antiforgery token with 401, not the 400 the
+  guide gives: `UseStatusCodePagesWithReExecute("/Home/Error")` sends the error to an action that
+  needs sign-in. The app's retry on 400 does not fire then; a page reload gets a fresh token.
+- `GET /Account/ForgotPassword` and `/Account/ResetPassword` (Razor) answer 500 on `Dev` too: their
+  views are missing from the backend repository.
 
 ## Working on another machine
 
