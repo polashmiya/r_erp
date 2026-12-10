@@ -3,6 +3,7 @@ import { loginUrl, paths } from '@/config/paths';
 import { authRoutes, clearSession, ensureSession } from '@/modules/auth';
 import { dashboardRoutes } from '@/modules/dashboard';
 import { profileRoutes } from '@/modules/profile';
+import { systemSetupRoutes } from '@/modules/system-setup';
 import { setUnauthorizedHandler } from '@/shared/api';
 import { isSignedIn, useSessionStore } from '@/shared/session';
 import { FullPageLoader, RouteErrorResult } from '@/shared/ui';
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
         children: [
           ...dashboardRoutes,
           ...profileRoutes,
+          ...systemSetupRoutes,
           {
             path: paths.accessDenied,
             lazy: lazyPage(() => import('./pages/AccessDeniedPage'), 'AccessDeniedPage'),

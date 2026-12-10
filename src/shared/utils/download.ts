@@ -25,3 +25,18 @@ export function downloadCsv<T>(fileName: string, rows: T[], columns: CsvColumn<T
   link.click();
   URL.revokeObjectURL(url);
 }
+
+const XLSX_EXTENSION = '.xlsx';
+
+export function toSheetRows<T>(rows: T[], columns: CsvColumn<T>[]) {
+  return [
+    columns.map((c) => ({ value: c.header, fontWeight: 'bold' as const })),
+    ...rows.map((row) => columns.map((c) => c.value(row) ?? null)),
+  ];
+}
+
+export async function downloadXlsx<T>(fileName: string, rows: T[], columns: CsvColumn<T>[]) {
+  const { default: writeXlsxFile } = await import('write-excel-file/browser');
+  const name = fileName.endsWith(XLSX_EXTENSION) ? fileName : `${fileName}${XLSX_EXTENSION}`;
+  await writeXlsxFile(toSheetRows(rows, columns)).toFile(name);
+}

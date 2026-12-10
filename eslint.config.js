@@ -49,8 +49,26 @@ export default tseslint.config(
             { group: ['../../*'], message: 'Use the @/ alias instead of deep relative imports.' },
             { group: ['@ant-design/icons'], message: 'Use AppIcon from @/shared/ui.' },
             {
+              group: ['@/app/*', '@/modules/*', '@/kits/*'],
+              message: 'shared/ must not import from app/, kits/ or modules/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/kits/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['../../*'], message: 'Use the @/ alias instead of deep relative imports.' },
+            { group: ['@ant-design/icons'], message: 'Use AppIcon from @/shared/ui.' },
+            {
               group: ['@/app/*', '@/modules/*'],
-              message: 'shared/ must not import from app/ or modules/.',
+              message: 'kits/ must not import from app/ or modules/.',
             },
           ],
         },

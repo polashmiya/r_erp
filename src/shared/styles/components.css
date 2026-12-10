@@ -712,6 +712,15 @@ html[data-content-width='boxed'] .erp-page {
   gap: var(--erp-space-md);
 }
 
+.erp-stat.is-clickable {
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.erp-stat.is-clickable:hover {
+  border-color: var(--erp-primary);
+}
+
 .erp-stat__head {
   display: flex;
   align-items: flex-start;

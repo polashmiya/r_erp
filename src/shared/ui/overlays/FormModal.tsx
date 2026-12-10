@@ -1,6 +1,6 @@
 import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { App, Form, type FormInstance } from 'antd';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHotkey } from '@/shared/hooks/useHotkey';
 import type { ActionItem } from '@/shared/ui/actions/types';
@@ -44,6 +44,7 @@ export function FormModal<T extends object>({
   const [own] = Form.useForm<T>();
   const form = external ?? own;
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
 
   const reset = useCallback(() => {
     form.resetFields();
@@ -56,13 +57,16 @@ export function FormModal<T extends object>({
   }, [open, reset]);
 
   const submit = async (addAnother = false) => {
-    const values = await form.validateFields();
-    setSaving(true);
+    if (busy.current) return;
+    busy.current = true;
     try {
+      const values = await form.validateFields();
+      setSaving(true);
       await onSubmit(values);
       if (addAnother) reset();
       else onClose();
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   };

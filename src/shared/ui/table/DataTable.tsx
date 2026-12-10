@@ -9,6 +9,7 @@ import type { ActionItem } from '@/shared/ui/actions/types';
 import { EmptyState } from '@/shared/ui/feedback/EmptyState';
 import { ColumnPicker } from './ColumnPicker';
 import {
+  PAGE_SIZE_ALL,
   PAGE_SIZE_OPTIONS,
   PICKER_COLUMN_KEY,
   ROW_ACTION_PADDING,
@@ -144,9 +145,10 @@ export function DataTable<T extends object>({
     tableProps.onChange?.(pag, filters, sorter, extra);
   };
 
-  const range = pagination
-    ? pageRange(pagination.page, pagination.pageSize, pagination.total)
-    : null;
+  const pageSize =
+    pagination?.pageSize === PAGE_SIZE_ALL ? Math.max(pagination.total, 1) : pagination?.pageSize;
+  const range =
+    pagination && pageSize ? pageRange(pagination.page, pageSize, pagination.total) : null;
 
   const picker = hideable.length > 0 && (
     <span className="erp-table__picker" onClick={(e) => e.stopPropagation()}>
@@ -294,7 +296,7 @@ export function DataTable<T extends object>({
               onChange={(size) => pagination.onChange(1, size)}
               options={(pagination.pageSizeOptions ?? PAGE_SIZE_OPTIONS).map((n) => ({
                 value: n,
-                label: String(n),
+                label: n === PAGE_SIZE_ALL ? t('table.all') : String(n),
               }))}
             />
             <Pagination
@@ -303,9 +305,9 @@ export function DataTable<T extends object>({
               simple={screens.sm === false}
               showSizeChanger={false}
               current={pagination.page}
-              pageSize={pagination.pageSize}
+              pageSize={pageSize}
               total={pagination.total}
-              onChange={pagination.onChange}
+              onChange={(page) => pagination.onChange(page, pagination.pageSize)}
             />
           </span>
         </footer>

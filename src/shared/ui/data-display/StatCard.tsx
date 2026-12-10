@@ -1,5 +1,5 @@
 import type { Tint } from '@/shared/theme/design-tokens';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { Sparkline } from '@/shared/ui/charts/Sparkline';
 import { StatusTag, type StatusTone } from './StatusTag';
 
@@ -13,7 +13,10 @@ export interface StatCardProps {
   caption?: ReactNode;
   delta?: { text: string; tone: StatusTone };
   trend?: number[];
+  onClick?: () => void;
 }
+
+const ACTIVATE_KEYS = ['Enter', ' '];
 
 export function StatCard({
   icon,
@@ -23,9 +26,21 @@ export function StatCard({
   caption,
   delta,
   trend,
+  onClick,
 }: StatCardProps) {
+  const clickable = onClick && {
+    role: 'button',
+    tabIndex: 0,
+    onClick,
+    onKeyDown: (event: KeyboardEvent) => {
+      if (!ACTIVATE_KEYS.includes(event.key)) return;
+      event.preventDefault();
+      onClick();
+    },
+  };
+
   return (
-    <section className="erp-card erp-stat">
+    <section className={`erp-card erp-stat${onClick ? ' is-clickable' : ''}`} {...clickable}>
       <div className="erp-stat__head">
         <div className="erp-stat__values">
           <span className="erp-stat__label">{label}</span>

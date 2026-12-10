@@ -66,6 +66,8 @@ export interface ListPageLayoutProps<
   extra?: ReactNode;
   body?: ReactNode;
   mobileCards?: boolean;
+  pageSizeOptions?: number[];
+  defaultHidden?: string[];
 }
 
 const SEARCH_KEY = '/';
@@ -114,6 +116,8 @@ export function ListPageLayout<
   extra,
   body,
   mobileCards = true,
+  pageSizeOptions,
+  defaultHidden = DEFAULT_HIDDEN,
 }: ListPageLayoutProps<T, F, V, S>) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -142,7 +146,7 @@ export function ListPageLayout<
     title: t('table.sl'),
     width: SERIAL_COLUMN_WIDTH,
     align: 'center',
-    render: (_value, _row, index) => (state.page - 1) * state.pageSize + index + 1,
+    render: (_value, _row, index) => (state.page - 1) * Math.max(state.pageSize, 0) + index + 1,
   };
   const actionColumns: TableColumnsType<T> = rowActions
     ? [
@@ -242,7 +246,7 @@ export function ListPageLayout<
         </Tooltip>
       )}
       {(search || hasPanel) && !showDrafts && !body && (
-        <SavedViews settingsKey={pathname} defaultHidden={DEFAULT_HIDDEN} onOpen={state.load} />
+        <SavedViews settingsKey={pathname} defaultHidden={defaultHidden} onOpen={state.load} />
       )}
       {state.hasActiveFilters && (
         <button type="button" className="erp-linkbtn" onClick={state.reset}>
@@ -265,7 +269,7 @@ export function ListPageLayout<
           mobileCards={mobileCards}
           header={filterRow}
           settingsKey={pathname}
-          defaultHidden={DEFAULT_HIDDEN}
+          defaultHidden={defaultHidden}
           rowKey={rowKey}
           columns={[serialColumn, ...columns, ...actionColumns]}
           dataSource={rows}
@@ -288,6 +292,7 @@ export function ListPageLayout<
             pageSize: state.pageSize,
             total,
             onChange: state.changePage,
+            pageSizeOptions,
           }}
         />
       )}

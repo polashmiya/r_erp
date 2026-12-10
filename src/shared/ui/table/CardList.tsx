@@ -56,6 +56,8 @@ export function CardList<T>({
       { value: `${c.key}:desc`, label: t('table.sortDesc', { column: c.title }) },
     ]);
 
+  const sortValue = sort ? `${sort.field}:${sort.order}` : undefined;
+
   const toggle = (key: Key, checked: boolean) =>
     selection?.onChange(checked ? [...selected, key] : selected.filter((k) => k !== key));
 
@@ -71,7 +73,7 @@ export function CardList<T>({
             placeholder={t('table.sortBy')}
             aria-label={t('table.sortBy')}
             options={sortOptions}
-            value={sort ? `${sort.field}:${sort.order}` : undefined}
+            value={sortOptions.find((o) => o.value === sortValue)?.value}
             onChange={(value) => {
               const [field, order] = value?.split(':') ?? [];
               onSortChange(field ? { field, order: order as ListSort['order'] } : undefined);

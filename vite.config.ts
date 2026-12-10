@@ -18,6 +18,10 @@ function backendProxy(target: string): Record<string, ProxyOptions> {
       ...shared,
       rewrite: (path) => path.slice(LEGACY_PREFIX.length),
     },
+    '^/$': {
+      ...shared,
+      bypass: (req) => (req.method === 'POST' ? undefined : req.url),
+    },
     [BACKEND_PATHS]: {
       ...shared,
       bypass: (req) => (isPageLoad(req) ? '/index.html' : undefined),
@@ -33,6 +37,7 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins: [react(), command === 'serve' && msw({ mode: 'worker-only' })],
+    cacheDir: env.VITE_CACHE_DIR || undefined,
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },

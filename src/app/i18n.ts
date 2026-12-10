@@ -1,6 +1,8 @@
+import { masterDataResources } from '@/kits/master-data';
 import { authResources } from '@/modules/auth';
 import { dashboardResources } from '@/modules/dashboard';
 import { profileResources } from '@/modules/profile';
+import { systemSetupResources } from '@/modules/system-setup';
 import { mergeResources, type AppResources } from '@/shared/i18n';
 
 const appShellResources: AppResources = {
@@ -36,4 +38,6 @@ export const appResources = mergeResources(
   authResources,
   dashboardResources,
   profileResources,
+  masterDataResources,
+  systemSetupResources,
 );

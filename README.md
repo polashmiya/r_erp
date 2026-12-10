@@ -50,8 +50,8 @@ A pre-commit hook runs ESLint and Prettier on staged files.
 The browser only ever talks to `localhost:5173`, so cookies and the antiforgery token work exactly
 as they will in production.
 
-- `.env.development` sets `API_PROXY_TARGET` (today `https://test.ovijansolution.com`). Put a
-  personal override in `.env.local`.
+- `.env` sets `API_PROXY_TARGET` (today `https://test.ovijansolution.com`) and the default
+  `VITE_MOCKS`. Put personal overrides in `.env.local`; it wins over `.env`.
 - A page load (`GET` that accepts HTML) gets the app. Every other request to a backend path is
   forwarded to `API_PROXY_TARGET`. Production uses the same rule on the front web server.
 - `VITE_MOCKS` decides what MSW answers in the browser:
@@ -81,6 +81,7 @@ src/
 │  ├─ i18n/          i18next setup and the shared English/Bangla texts
 │  ├─ hooks/         useListState, useDisclosure, useUnsavedGuard, useHotkey…
 │  └─ utils/         format, menu helpers, download, lazyPage
+├─ kits/             reusable screen kits on top of shared/ (master-data: list page, form modal)
 ├─ modules/          the business, one folder per module
 │  ├─ auth/          login (+ site code), change/forgot/reset password, session, keep-alive
 │  ├─ dashboard/
@@ -89,7 +90,7 @@ src/
 └─ test/             test setup and project-wide tests
 ```
 
-Imports only point down: `app → modules → shared → config`. `shared/` never imports from `app/`
+Imports only point down: `app → modules → kits → shared → config`. `shared/` never imports from `app/`
 or `modules/` (ESLint blocks it). Use the `@/` alias instead of `../../`.
 
 ## Adding a screen
@@ -116,6 +117,8 @@ features.
 
 ## More
 
+- [docs/workflow.md](docs/workflow.md) — how we build one feature at a time, daily start, git
+- [docs/prompts/](docs/prompts/) — one task prompt per feature, plus a template
 - [docs/decisions.md](docs/decisions.md) — what was decided and why
 - [docs/conventions.md](docs/conventions.md) — how code is written here
 - [docs/roadmap.md](docs/roadmap.md) — phases and where we are
