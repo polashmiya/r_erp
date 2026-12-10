@@ -1,0 +1,59 @@
+.profile-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--erp-space-xs);
+  text-align: center;
+}
+
+.profile-photo__avatar .erp-avatar {
+  width: calc(var(--erp-space-huge) * 2);
+  height: calc(var(--erp-space-huge) * 2);
+  font-size: var(--erp-font-display);
+}
+
+.profile-photo__name {
+  margin-top: var(--erp-space-sm);
+  color: var(--erp-text-strong);
+  font-size: var(--erp-font-lg);
+  font-weight: 600;
+}
+
+.profile-photo__meta,
+.profile-photo__hint {
+  color: var(--erp-text-muted);
+  font-size: var(--erp-font-sm);
+}
+
+.profile-photo__actions {
+  display: flex;
+  gap: var(--erp-space-sm);
+  margin-top: var(--erp-space-md);
+}
+
+.profile-photo__hint {
+  margin: var(--erp-space-sm) 0 0;
+}
+
+.profile-pref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--erp-space-lg);
+  padding-block: var(--erp-space-sm);
+}
+
+.profile-pref + .profile-pref {
+  border-top: 1px solid var(--erp-divider);
+}
+
+.profile-pref__label {
+  color: var(--erp-text-strong);
+  font-weight: 500;
+}
+
+.profile-note {
+  margin: var(--erp-space-md) 0 0;
+  color: var(--erp-text-muted);
+  font-size: var(--erp-font-sm);
+}

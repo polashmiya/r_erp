@@ -1,0 +1,199 @@
+import type { Me, MenuFeatureDto, MenuModuleDto, UserAccessScopeDto } from '@/shared/session';
+
+export const MOCK_PASSWORD = 'Admin@123';
+export const MOCK_SECRET_CODE = '4821';
+export const MAX_ATTEMPTS = 5;
+
+export const loginOptions = {
+  SecretLoginEnabled: false,
+  LoginPage: null,
+  DisplayName: null,
+};
+
+type Flags = Pick<MenuFeatureDto, 'IsView' | 'IsCreate' | 'IsEdit' | 'IsDelete'>;
+
+const FULL: Flags = { IsView: 1, IsCreate: true, IsEdit: 1, IsDelete: 1 };
+const READ_ONLY: Flags = { IsView: 1, IsCreate: false, IsEdit: 0, IsDelete: 0 };
+
+let nextFeatureId = 1;
+
+function feature(name: string, location: string, flags: Flags = FULL): MenuFeatureDto {
+  return {
+    FeatureID: nextFeatureId++,
+    FeatureName: name,
+    FeatureLocation: location,
+    ModuleID: 1,
+    SubModuleID: 0,
+    Remarks: null,
+    ...flags,
+  };
+}
+
+function subModule(id: number, name: string, icon: string, features: MenuFeatureDto[]) {
+  return {
+    SubModuleID: id,
+    SubModuleName: name,
+    ModuleID: 1,
+    SubModuleIcon: icon,
+    Location: null,
+    SubModuleSerial: id,
+    Remarks: null,
+    Features: features.map((f) => ({ ...f, SubModuleID: id })),
+  };
+}
+
+function systemSetup(subModules: MenuModuleDto['SubModules']): MenuModuleDto {
+  return {
+    ModuleID: 1,
+    ModuleName: 'System Setup',
+    ModuleIcon: 'ri-settings-3-line',
+    ModuleSerial: 1,
+    Location: null,
+    Remarks: null,
+    SubModules: subModules,
+  };
+}
+
+const adminMenu = [
+  systemSetup([
+    subModule(1, 'User Management', 'ri-user-settings-line', [
+      feature('User', '/SystemSetup/User/Index'),
+      feature('User Role', '/SystemSetup/UserRole/Index'),
+      feature('User Activity', '/SystemSetup/UserActivity/Index', READ_ONLY),
+    ]),
+    subModule(2, 'Organization', 'ri-building-line', [
+      feature('Business Configuration', '/SystemSetup/BusinessConfig/Index'),
+      feature('Location Group', '/SystemSetup/LocationGroup'),
+      feature('Location', '/SystemSetup/Location'),
+    ]),
+    subModule(3, 'Item Configuration', 'ri-price-tag-3-line', [
+      feature('Item Department', '/SystemSetup/Department'),
+      feature('Item Category', '/SystemSetup/Category'),
+      feature('Item Sub Category', '/SystemSetup/SubCategory'),
+      feature('Item Minor Category', '/SystemSetup/MinorCategory'),
+      feature('Unit of Measurement', '/SystemSetup/UnitOfMeasurement/Index'),
+      feature('VAT Setup', '/SystemSetup/VatSetup/Index'),
+      feature('Metal Profile', '/SystemSetup/MetalProfile'),
+      feature('Item Profile', '/SystemSetup/ItemProfile'),
+    ]),
+    subModule(4, 'Partners', 'ri-team-line', [
+      feature('Supplier Group', '/SystemSetup/SupplierGroup'),
+      feature('Customer Group', '/SystemSetup/CustomerGroup'),
+      feature('Supplier Profile', '/SystemSetup/SupplierProfile'),
+      feature('Customer Profile', '/SystemSetup/CustomerProfile'),
+    ]),
+    subModule(5, 'POS', 'ri-store-2-line', [
+      feature('POS Counter Setup', '/POS/CounterSetup'),
+      feature('Counter Message Setup', '/POS/CounterMessageSetup'),
+      feature('Wallet', '/POS/WalletSetup'),
+    ]),
+  ]),
+];
+
+const cashierMenu = [
+  systemSetup([
+    subModule(3, 'Item Configuration', 'ri-price-tag-3-line', [
+      feature('Unit of Measurement', '/SystemSetup/UnitOfMeasurement/Index', READ_ONLY),
+      feature('VAT Setup', '/SystemSetup/VatSetup/Index', READ_ONLY),
+      feature('Item Profile', '/SystemSetup/ItemProfile', READ_ONLY),
+    ]),
+    subModule(5, 'POS', 'ri-store-2-line', [
+      feature('POS Counter Setup', '/POS/CounterSetup', READ_ONLY),
+    ]),
+  ]),
+];
+
+const backupMenu = [
+  systemSetup([
+    subModule(6, 'Maintenance', 'ri-database-2-line', [
+      feature('Database Backup', '/SystemSetup/Backup/Index'),
+    ]),
+  ]),
+];
+
+const scope = (
+  accountId: number,
+  businessUnitId: number,
+  businessUnitName: string,
+  address: string,
+  warehouseId: number,
+  warehouseName: string,
+): UserAccessScopeDto => ({
+  AccountId: accountId,
+  AccountName: 'Green Mart Limited',
+  BusinessUnitId: businessUnitId,
+  BusinessUnitName: businessUnitName,
+  BusinessUnitAddress: address,
+  BranchId: businessUnitId + 10,
+  BranchName: businessUnitName.split(' - ')[1] ?? businessUnitName,
+  WarehouseId: warehouseId,
+  WarehouseName: warehouseName,
+});
+
+const allScopes = [
+  scope(1, 3, 'Green Mart - Mirpur', 'Mirpur-1, Dhaka', 9, 'Mirpur Main Store'),
+  scope(1, 3, 'Green Mart - Mirpur', 'Mirpur-1, Dhaka', 10, 'Mirpur Back Store'),
+  scope(1, 4, 'Green Mart - Gulshan', 'Gulshan Avenue, Dhaka', 11, 'Gulshan Store'),
+  scope(1, 5, 'Green Mart - Chattogram', 'GEC Circle, Chattogram', 12, 'Chattogram Store'),
+];
+
+export interface MockUser {
+  me: Me;
+  menu: MenuModuleDto[];
+  scopes: UserAccessScopeDto[];
+  mustChangePassword?: boolean;
+}
+
+const me = (overrides: Partial<Me> & Pick<Me, 'UserId' | 'UserLoginId' | 'UserFirstName'>): Me => ({
+  Email: `${overrides.UserLoginId}@example.com`,
+  RoleId: 1,
+  RoleName: 'Administrator',
+  AccountID: 1,
+  BusinessUnitID: 3,
+  BranchID: 13,
+  IsBackupOperator: false,
+  ...overrides,
+});
+
+export const mockUsers: Record<string, MockUser> = {
+  admin: {
+    me: me({ UserId: 1, UserLoginId: 'admin', UserFirstName: 'Rahim' }),
+    menu: adminMenu,
+    scopes: allScopes,
+  },
+  cashier: {
+    me: me({
+      UserId: 2,
+      UserLoginId: 'cashier',
+      UserFirstName: 'Karim',
+      RoleId: 3,
+      RoleName: 'Cashier',
+      BusinessUnitID: 4,
+    }),
+    menu: cashierMenu,
+    scopes: allScopes.filter((s) => s.BusinessUnitId === 4),
+  },
+  newuser: {
+    me: me({
+      UserId: 3,
+      UserLoginId: 'newuser',
+      UserFirstName: 'Nadia',
+      RoleId: 2,
+      RoleName: 'Store Manager',
+    }),
+    menu: adminMenu,
+    scopes: allScopes.slice(0, 2),
+    mustChangePassword: true,
+  },
+  backup: {
+    me: me({
+      UserId: 4,
+      UserLoginId: 'backup',
+      UserFirstName: 'Backup',
+      RoleName: 'Backup Operator',
+      IsBackupOperator: true,
+    }),
+    menu: backupMenu,
+    scopes: allScopes.slice(0, 1),
+  },
+};
