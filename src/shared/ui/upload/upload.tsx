@@ -3,6 +3,7 @@ import { Button, Upload, type UploadFile, type UploadProps } from 'antd';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProgressBar } from '@/shared/ui/data-display/BarList';
+import { formatBytes } from '@/shared/utils/format';
 
 export interface DropzoneProps {
   value?: UploadFile[];
@@ -63,12 +64,6 @@ function fileIcon(name: string) {
   return { icon: <AppIcon name="file" />, tone: 'neutral' };
 }
 
-function fileSize(bytes?: number) {
-  if (!bytes) return '';
-  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
-
 export function FileItem({
   file,
   extra,
@@ -91,7 +86,9 @@ export function FileItem({
           <ProgressBar percent={file.percent ?? 0} label={file.name} />
         ) : (
           <span className="erp-file__meta">
-            {[fileSize(file.size), !extra && t('upload.ready')].filter(Boolean).join(' · ')}
+            {[file.size ? formatBytes(file.size) : null, !extra && t('upload.ready')]
+              .filter(Boolean)
+              .join(' · ')}
           </span>
         )}
       </div>

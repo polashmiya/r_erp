@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   currencyCode,
+  formatBytes,
   formatDate,
   formatDelta,
   formatMoney,
@@ -61,6 +62,13 @@ describe('text helpers', () => {
     expect(pageRange(1, 25, 1248)).toEqual({ from: 1, to: 25 });
     expect(pageRange(50, 25, 1248)).toEqual({ from: 1226, to: 1248 });
     expect(pageRange(1, 25, 0)).toEqual({ from: 0, to: 0 });
+  });
+
+  it('formats file sizes', () => {
+    expect(formatBytes(0)).toBe('0 B');
+    expect(formatBytes(2048)).toBe('2 KB');
+    expect(formatBytes(1.5 * 1024 ** 3)).toBe('1.5 GB');
+    expect(formatBytes(null)).toBe('—');
   });
 
   it('formats dates in the design format', () => {

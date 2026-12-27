@@ -236,7 +236,7 @@ export function DataTable<T extends object>({
       className={`erp-card erp-table${fill ? ' is-fill' : ''}${refreshing ? ' is-refreshing' : ''}${cards ? ' is-cards' : ''}`}
       aria-busy={loading}
     >
-      {refreshing && <div className="erp-progress" />}
+      {refreshing && <div className="erp-loadline" />}
       {header && <div className="erp-table__head">{header}</div>}
       {selected.length > 0 && (
         <div className="erp-table__bar has-selection">

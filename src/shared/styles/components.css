@@ -1030,6 +1030,11 @@ html[data-content-width='boxed'] .erp-page {
   border-bottom: 0;
 }
 
+.erp-modal .erp-detail-section,
+.erp-drawer .erp-detail-section {
+  padding-inline: 0;
+}
+
 .erp-detail-section__head {
   display: flex;
   align-items: flex-start;
@@ -2733,7 +2738,7 @@ body .ant-tooltip .ant-tooltip-container {
   flex: 0 0 auto;
 }
 
-.erp-progress {
+.erp-loadline {
   position: absolute;
   inset: 0 0 auto;
   z-index: 5;
@@ -2742,25 +2747,25 @@ body .ant-tooltip .ant-tooltip-container {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  animation: erp-progress-show 0s linear 150ms forwards;
+  animation: erp-loadline-show 0s linear 150ms forwards;
 }
 
-.erp-progress::after {
+.erp-loadline::after {
   content: '';
   position: absolute;
   inset: 0;
   width: 40%;
   background: var(--erp-primary);
-  animation: erp-progress-slide 1.1s ease-in-out infinite;
+  animation: erp-loadline-slide 1.1s ease-in-out infinite;
 }
 
-@keyframes erp-progress-show {
+@keyframes erp-loadline-show {
   to {
     opacity: 1;
   }
 }
 
-@keyframes erp-progress-slide {
+@keyframes erp-loadline-slide {
   from {
     transform: translateX(-100%);
   }

@@ -4,6 +4,7 @@ export {
   currencySymbol,
   DATE_FORMAT,
   DATE_TIME_FORMAT,
+  formatBytes,
   formatDate,
   formatDateTime,
   formatDelta,

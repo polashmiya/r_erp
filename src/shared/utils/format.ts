@@ -66,6 +66,16 @@ export function formatPercent(value: number | null | undefined, fractionDigits =
   return `${value.toFixed(fractionDigits)} %`;
 }
 
+const KILOBYTE = 1024;
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
+
+export function formatBytes(value: number | null | undefined): string {
+  if (!isNumber(value)) return '—';
+  const power = value < 1 ? 0 : Math.floor(Math.log(value) / Math.log(KILOBYTE));
+  const unit = Math.min(power, BYTE_UNITS.length - 1);
+  return `${formatNumber(value / KILOBYTE ** unit, unit > 1 ? 1 : 0)} ${BYTE_UNITS[unit]}`;
+}
+
 export function formatDelta(value: number, suffix = '%'): string {
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
   return `${sign}${Math.abs(value)}${suffix}`;

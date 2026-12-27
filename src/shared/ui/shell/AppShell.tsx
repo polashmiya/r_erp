@@ -130,7 +130,7 @@ export function AppShell({
         )}
         <div className="erp-main">
           <div className="erp-panel">
-            {navigating && <div className="erp-progress" />}
+            {navigating && <div className="erp-loadline" />}
             <Topbar
               crumbs={crumbs}
               user={user}
