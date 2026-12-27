@@ -1,3 +1,38 @@
 import type { AppResources } from '@/shared/i18n';
 
-export const supplierGroupResources: AppResources = { en: {}, bn: {} };
+export const supplierGroupResources: AppResources = {
+  en: {
+    'supplierGroup.title': 'Supplier Group',
+    'supplierGroup.subtitle': 'Group suppliers to filter and report on them together.',
+    'supplierGroup.new': 'New supplier group',
+    'supplierGroup.searchLabel': 'Search supplier groups',
+    'supplierGroup.searchPlaceholder': 'Search group name',
+    'supplierGroup.colSuppliers': 'Suppliers',
+    'supplierGroup.colCreated': 'Create Date',
+    'supplierGroup.colCreatedBy': 'Created By',
+    'supplierGroup.emptyTitle': 'No supplier groups yet',
+    'supplierGroup.emptyText': 'Add a group to sort your suppliers.',
+    'supplierGroup.createTitle': 'New supplier group',
+    'supplierGroup.editTitle': 'Edit {{name}}',
+    'supplierGroup.formSubtitle': 'Shared by every business unit',
+    'supplierGroup.fieldName': 'Group name',
+    'supplierGroup.namePlaceholder': 'e.g. Importers',
+  },
+  bn: {
+    'supplierGroup.title': 'সরবরাহকারী গ্রুপ',
+    'supplierGroup.subtitle': 'একসঙ্গে ফিল্টার ও রিপোর্ট দেখতে সরবরাহকারীদের গ্রুপে সাজান।',
+    'supplierGroup.new': 'নতুন সরবরাহকারী গ্রুপ',
+    'supplierGroup.searchLabel': 'সরবরাহকারী গ্রুপ খুঁজুন',
+    'supplierGroup.searchPlaceholder': 'গ্রুপের নাম দিয়ে খুঁজুন',
+    'supplierGroup.colSuppliers': 'সরবরাহকারী',
+    'supplierGroup.colCreated': 'তৈরির তারিখ',
+    'supplierGroup.colCreatedBy': 'তৈরি করেছেন',
+    'supplierGroup.emptyTitle': 'এখনও কোনো সরবরাহকারী গ্রুপ নেই',
+    'supplierGroup.emptyText': 'সরবরাহকারীদের সাজাতে একটি গ্রুপ যোগ করুন।',
+    'supplierGroup.createTitle': 'নতুন সরবরাহকারী গ্রুপ',
+    'supplierGroup.editTitle': '{{name}} সম্পাদনা',
+    'supplierGroup.formSubtitle': 'সব বিজনেস ইউনিটে একই গ্রুপ ব্যবহৃত হয়',
+    'supplierGroup.fieldName': 'গ্রুপের নাম',
+    'supplierGroup.namePlaceholder': 'যেমন: আমদানিকারক',
+  },
+};
