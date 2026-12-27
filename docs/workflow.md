@@ -29,11 +29,11 @@ pnpm dev              # http://localhost:5173
 
 Then sign in, depending on `VITE_MOCKS` in `.env.local`:
 
-| `VITE_MOCKS` | Data                  | How to sign in                                                                                                         |
-| ------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `session`    | All mock              | App login page: `admin` / `Admin@123`                                                                                  |
-| `proposed`   | Real data, mock login | 1. `http://localhost:5173/__legacy/Account/Login` with your real account, 2. app login page with `admin` / `Admin@123` |
-| `off`        | All real              | App login page with your real account (only after the backend ships B-2)                                               |
+| `VITE_MOCKS` | Data                          | How to sign in                                                           |
+| ------------ | ----------------------------- | ------------------------------------------------------------------------ |
+| `session`    | All mock                      | App login page: `admin` / `Admin@123`                                    |
+| `proposed`   | Real data, mock name and menu | App login page with your real account                                    |
+| `off`        | All real                      | App login page with your real account (only after the backend ships B-2) |
 
 Restart `pnpm dev` after changing any env file.
 

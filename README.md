@@ -60,8 +60,8 @@ as they will in production.
   - `proposed`: only the endpoints the backend has not built yet are mocked; the rest go to the
     real server.
   - `off`: everything goes to the real server.
-- Dev sign-in bridge: open `/__legacy/Account/Login` to sign in on the old Razor page through the
-  proxy. The real auth cookie is then set on localhost, and `proposed` mode reads real data with it.
+- Dev sign-in bridge: in `proposed` mode the app's login page signs in with a real account through the
+  old Razor login (`src/mocks/legacy.ts`). The real auth cookie is then set on localhost.
 
 Delete each mock handler in `src/mocks/auth-handlers.ts` the day its real endpoint goes live.
 

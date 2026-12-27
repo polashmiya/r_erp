@@ -1,19 +1,18 @@
 import { setupWorker } from 'msw/browser';
 import type { MockMode } from '@/config/env';
-import { proposedHandlers, sessionHandlers } from './auth-handlers';
-import { legacyAntiforgeryHandler } from './legacy-antiforgery';
+import { endMockSession, proposedHandlers, sessionHandlers } from './auth-handlers';
+import { legacyHandlers } from './legacy';
 
-const LEGACY_LOGIN = '/__legacy/Account/Login';
 const UNAUTHORIZED = 401;
 
 export async function startMocks(mode: Exclude<MockMode, 'off'>) {
   const handlers =
     mode === 'session'
       ? [...proposedHandlers, ...sessionHandlers]
-      : [legacyAntiforgeryHandler, ...proposedHandlers];
+      : [...legacyHandlers, ...proposedHandlers];
   const worker = setupWorker(...handlers);
   worker.events.on('response:bypass', ({ response }) => {
-    if (response.status === UNAUTHORIZED) window.location.assign(LEGACY_LOGIN);
+    if (response.status === UNAUTHORIZED) endMockSession();
   });
   await worker.start({ onUnhandledFrame: 'bypass', quiet: true });
 }

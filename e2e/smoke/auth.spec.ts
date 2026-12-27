@@ -37,11 +37,11 @@ test('a signed-out visit comes back to the same screen after sign-in', async ({ 
   await expect(page).toHaveURL(/\/Account\/Profile$/);
 });
 
-test('real data without a real session opens the old sign-in page', async ({ page }) => {
+test('real data without a real session goes back to the sign-in page', async ({ page }) => {
   await signIn(page, 'admin');
   await expect(page.getByText('Your modules')).toBeVisible();
   await page.goto('/SystemSetup/Department');
-  await expect(page).toHaveURL(/\/__legacy\/Account\/Login$/);
+  await expect(page).toHaveURL(/\/Account\/Login\?returnUrl=%2FSystemSetup%2FDepartment$/);
 });
 
 test('a restricted user cannot open screens outside the menu', async ({ page }) => {

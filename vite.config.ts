@@ -7,6 +7,7 @@ import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
 
 const BACKEND_PATHS = '^/(?:[A-Z]|health)';
 const LEGACY_PREFIX = '/__legacy';
+const LOGIN_PAGE = '/Account/Login';
 
 const isPageLoad = (req: IncomingMessage) =>
   req.method === 'GET' && (req.headers.accept ?? '').includes('text/html');
@@ -17,10 +18,11 @@ function backendProxy(target: string): Record<string, ProxyOptions> {
     [`^${LEGACY_PREFIX}/`]: {
       ...shared,
       rewrite: (path) => path.slice(LEGACY_PREFIX.length),
-    },
-    '^/$': {
-      ...shared,
-      bypass: (req) => (req.method === 'POST' ? undefined : req.url),
+      bypass: (req, res) => {
+        if (!res || !isPageLoad(req)) return undefined;
+        res.writeHead(302, { Location: LOGIN_PAGE }).end();
+        return req.url;
+      },
     },
     [BACKEND_PATHS]: {
       ...shared,

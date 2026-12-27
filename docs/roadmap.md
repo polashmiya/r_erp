@@ -75,7 +75,8 @@ In `proposed` mode:
 
 | Data                                   | Source today                            | Why                              |
 | -------------------------------------- | --------------------------------------- | -------------------------------- |
-| Login, Me, Menu, logout                | Mock (MSW in the browser)               | Not on the test server yet (B-2) |
+| Login                                  | **Real**, through the old Razor login   | Until `LoginApi` is live (B-2)   |
+| Me, Menu, logout                       | Mock (MSW in the browser)               | Not on the test server yet (B-2) |
 | Antiforgery token                      | **Real**, read from a legacy page       | Writes need the server's token   |
 | Business units (`GetUserScopes`)       | **Real**                                | Real cookie from the bridge      |
 | Every System Setup screen              | **Real**                                |                                  |
@@ -87,21 +88,20 @@ Mock users and menus are in `src/mocks/data.ts`, handlers in `src/mocks/auth-han
 
 ### Signing in on real data (dev sign-in bridge)
 
-Until B-2 ships, the app's own login is still mocked. To read real data:
+Until B-2 ships, the server has no login endpoint for the app. In `proposed` mode the app's own
+login page signs in through the old Razor login instead (`src/mocks/legacy.ts`):
 
 1. `.env.local`: `VITE_MOCKS=proposed`, plus `E2E_USER` and `E2E_PASSWORD` (your test account,
    never committed). Restart `pnpm dev`.
-2. Open http://localhost:5173/__legacy/Account/Login and sign in with the real account. The page
-   is unstyled (its assets are not proxied); that is fine. The server sets the real auth cookie
-   on localhost and redirects to `/Home/Index`.
-3. Open http://localhost:5173/Account/Login and sign in as `admin` / `Admin@123` (mock login).
-   The top bar now shows the real business unit (Prince Bazar Limited) and screens read real data.
+2. Open http://localhost:5173/Account/Login and sign in with the real account. The server sets the
+   real auth cookie on localhost, and its messages show on the form.
 
-When the real session is missing or has ended, the first data call opens the page of step 2 by
-itself.
+The name and the menu in the app still come from the mock `admin`. When the real session is missing
+or has ended, the login page opens and returns to the same screen after sign-in. Signing out ends
+only the mocked session; the real cookie stays until it expires.
 
-The bridge needed one fix: the legacy form posts to `/`, which the proxy did not forward. A
-`POST /` rule in `vite.config.ts` sends it to the server.
+A mock user (`backup`, `cashier` with `Admin@123`) works only while a real session is open. Its
+password is never sent to the server. The old address `/__legacy/Account/Login` opens the login page.
 
 Careful: the account locks after 3 wrong passwords. The test password contains `#` and `$`;
 dotenv and shell `source` both mangle it, so the smoke test reads `.env.local` literally.

@@ -18,9 +18,9 @@ const keys = {
   attempts: (login: string) => `mock.attempts.${login}`,
 };
 
-const ok = (data: unknown = null, message = '') =>
+export const ok = (data: unknown = null, message = '') =>
   HttpResponse.json({ success: true, message, data });
-const fail = (message: string, data: unknown = null) =>
+export const fail = (message: string, data: unknown = null) =>
   HttpResponse.json({ success: false, message, data });
 const unauthorized = () => new HttpResponse(null, { status: 401 });
 
@@ -71,8 +71,28 @@ function checkLogin({ UserLoginId = '', Password = '' }: LoginBody) {
   sessionStorage.removeItem(keys.attempts(login));
   const mustChange = !!user.mustChangePassword && !sessionStorage.getItem(keys.changed(login));
   if (mustChange) sessionStorage.setItem(keys.pending, login);
-  else sessionStorage.setItem(keys.user, login);
-  return { login, user, mustChange };
+  return { login, mustChange };
+}
+
+export const isMockLogin = ({ UserLoginId = '', Password }: LoginBody) =>
+  UserLoginId.trim().toLowerCase() in mockUsers && Password === MOCK_PASSWORD;
+
+export const endMockSession = () => sessionStorage.removeItem(keys.user);
+
+export function loginAnswer(login: string, mustChange: boolean) {
+  const user = mockUsers[login]!;
+  if (!mustChange) sessionStorage.setItem(keys.user, login);
+  return ok(
+    {
+      MustChangePassword: mustChange,
+      IsBackupOperator: user.me.IsBackupOperator,
+      ErrorField: null,
+      RemainingAttempts: null,
+      User: mustChange ? null : user.me,
+      BusinessUnits: mustChange ? [] : user.scopes,
+    },
+    'Login successful',
+  );
 }
 
 export const proposedHandlers = [
@@ -85,19 +105,7 @@ export const proposedHandlers = [
   http.post(AUTH_API.login, async ({ request }) => {
     await delay();
     const result = checkLogin((await request.json()) as LoginBody);
-    if (result.error) return result.error;
-    const { user, mustChange } = result;
-    return ok(
-      {
-        MustChangePassword: mustChange,
-        IsBackupOperator: user.me.IsBackupOperator,
-        ErrorField: null,
-        RemainingAttempts: null,
-        User: mustChange ? null : user.me,
-        BusinessUnits: mustChange ? [] : user.scopes,
-      },
-      'Login successful',
-    );
+    return result.error ?? loginAnswer(result.login, result.mustChange);
   }),
 
   http.get(AUTH_API.me, () => {
@@ -216,6 +224,7 @@ export const sessionHandlers = [
       const body = (await result.error.json()) as { message: string; data: unknown };
       return HttpResponse.json({ Success: false, Message: body.message, Data: body.data });
     }
+    loginAnswer(result.login, result.mustChange);
     return HttpResponse.json({
       Success: true,
       Message: '',

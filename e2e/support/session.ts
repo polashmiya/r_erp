@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
-const MOCK_LOGIN = { user: 'admin', password: 'Admin@123' };
+export const MOCK_PASSWORD = 'Admin@123';
 
 function localEnv(): Record<string, string> {
   if (!existsSync('.env.local')) return {};
@@ -25,19 +25,21 @@ const account = {
 export const hasAccount = !!account.user && !!account.password;
 export const NEEDS_ACCOUNT = 'Set E2E_USER and E2E_PASSWORD in .env.local';
 
-export async function signIn(page: Page, mockUser = MOCK_LOGIN.user) {
-  await page.goto('/__legacy/Account/Login');
-  await page.locator('input[name=UserLoginId]').fill(account.user ?? '');
-  await page.locator('input[name=Password]').fill(account.password ?? '');
-  await Promise.all([
-    page.waitForURL('**/Home/Index'),
-    page.locator('#formAuthentication button[type=submit]').click(),
-  ]);
-
-  await page.goto('/Account/Login');
-  await page.getByLabel('Email or username').fill(mockUser);
-  await page.getByLabel('Password', { exact: true }).fill(MOCK_LOGIN.password);
+export async function submitLogin(page: Page, login = account.user, password = account.password) {
+  await page.getByLabel('Email or username').fill(login ?? '');
+  await page.getByLabel('Password', { exact: true }).fill(password ?? '');
   await page.getByRole('button', { name: /sign in/i }).click();
+}
+
+export async function signIn(page: Page, mockUser?: string) {
+  await page.goto('/Account/Login');
+  await submitLogin(page);
+  await expect(page.getByText('Your modules')).toBeVisible({ timeout: 20_000 });
+  if (!mockUser) return;
+
+  await page.getByRole('button', { name: /account menu/i }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await submitLogin(page, mockUser, MOCK_PASSWORD);
   await expect(page.getByText('Your modules')).toBeVisible();
 }
 
