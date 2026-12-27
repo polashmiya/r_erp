@@ -25,7 +25,7 @@ const account = {
 export const hasAccount = !!account.user && !!account.password;
 export const NEEDS_ACCOUNT = 'Set E2E_USER and E2E_PASSWORD in .env.local';
 
-export async function signIn(page: Page) {
+export async function signIn(page: Page, mockUser = MOCK_LOGIN.user) {
   await page.goto('/__legacy/Account/Login');
   await page.locator('input[name=UserLoginId]').fill(account.user ?? '');
   await page.locator('input[name=Password]').fill(account.password ?? '');
@@ -35,7 +35,7 @@ export async function signIn(page: Page) {
   ]);
 
   await page.goto('/Account/Login');
-  await page.getByLabel('Email or username').fill(MOCK_LOGIN.user);
+  await page.getByLabel('Email or username').fill(mockUser);
   await page.getByLabel('Password', { exact: true }).fill(MOCK_LOGIN.password);
   await page.getByRole('button', { name: /sign in/i }).click();
   await expect(page.getByText('Your modules')).toBeVisible();
