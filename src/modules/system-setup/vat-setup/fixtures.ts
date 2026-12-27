@@ -1,0 +1,47 @@
+import type { Envelope } from '@/shared/api';
+import type { VatSetupDto } from './types';
+
+export const vatListResponse: Envelope<VatSetupDto[]> = {
+  success: true,
+  message: 'VAT list fetched successfully.',
+  data: [
+    {
+      VatID: 1,
+      VatName: 'Purchase VAT 15%',
+      VatPercentage: 15,
+      PurchaseSupplyTypeID: '3',
+      SalesSupplyTypeID: '0',
+      TransactionType: 'Purchase',
+      SupplyTypeName: 'Standard Rated Goods/Service',
+      IsActive: true,
+      ItemCount: 0,
+      AccountID: 1,
+      BusinessUnitID: 1,
+      CreatedByID: 1,
+      CreatedByName: 'System Administrator',
+      CreatedAt: '2026-10-22T20:44:46.267',
+      ModifiedByID: 0,
+      ModifiedByName: '',
+      ModifiedAt: null,
+    },
+    {
+      VatID: 2,
+      VatName: 'Retail VAT 5%',
+      VatPercentage: 5,
+      PurchaseSupplyTypeID: '0',
+      SalesSupplyTypeID: '7',
+      TransactionType: 'Sales',
+      SupplyTypeName: 'Retail/Wholesale/Trade Based Supply',
+      IsActive: true,
+      ItemCount: 12,
+      AccountID: 1,
+      BusinessUnitID: 0,
+      CreatedByID: 1,
+      CreatedByName: 'System Administrator',
+      CreatedAt: '2026-10-22T20:44:46.267',
+      ModifiedByID: 0,
+      ModifiedByName: '',
+      ModifiedAt: null,
+    },
+  ],
+};
