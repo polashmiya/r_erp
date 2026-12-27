@@ -29,13 +29,19 @@ test('admin signs in, switches business unit and signs out', async ({ page }) =>
 });
 
 test('a signed-out visit comes back to the same screen after sign-in', async ({ page }) => {
-  await page.goto('/SystemSetup/Department');
-  await expect(page).toHaveURL(/returnUrl=%2FSystemSetup%2FDepartment/);
+  await page.goto('/Account/Profile');
+  await expect(page).toHaveURL(/returnUrl=%2FAccount%2FProfile/);
   await page.getByLabel('Email or username').fill('admin');
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: /sign in/i }).click();
-  await expect(page).toHaveURL(/\/SystemSetup\/Department$/);
-  await expect(page.getByText('This screen is on its way')).toBeVisible();
+  await expect(page).toHaveURL(/\/Account\/Profile$/);
+});
+
+test('real data without a real session opens the old sign-in page', async ({ page }) => {
+  await signIn(page, 'admin');
+  await expect(page.getByText('Your modules')).toBeVisible();
+  await page.goto('/SystemSetup/Department');
+  await expect(page).toHaveURL(/\/__legacy\/Account\/Login$/);
 });
 
 test('a restricted user cannot open screens outside the menu', async ({ page }) => {
