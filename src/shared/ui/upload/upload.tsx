@@ -148,7 +148,12 @@ export function ImageDrop({
         onChange={({ fileList }) => onChange?.(fileList.slice(-1))}
       >
         {preview ? (
-          <img src={preview} alt={file?.name ?? ''} className="erp-imagedrop__img" />
+          <img
+            src={preview}
+            alt={file?.name ?? ''}
+            className="erp-imagedrop__img"
+            onError={() => setPreview(null)}
+          />
         ) : (
           <span className="erp-imagedrop__empty">
             <AppIcon name="image" className="erp-imagedrop__icon" />

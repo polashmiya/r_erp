@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { Dropzone } from './upload';
+import { Dropzone, ImageDrop } from './upload';
 
 const file = (name: string) => new File(['demo'], name, { type: 'image/png' });
 
@@ -25,4 +25,11 @@ it('replaces the file when only one is allowed', async () => {
   const onChange = pick([file('new.png')], false);
   await waitFor(() => expect(onChange).toHaveBeenCalled());
   expect(namesOf(onChange)).toEqual([['new.png']]);
+});
+
+it('shows the empty box when the saved image is missing', () => {
+  const { container } = render(<ImageDrop value={[{ uid: 'a', name: 'a', url: '/gone.png' }]} />);
+  fireEvent.error(container.querySelector('img')!);
+  expect(container.querySelector('img')).toBeNull();
+  expect(container.querySelector('.erp-imagedrop__empty')).not.toBeNull();
 });
