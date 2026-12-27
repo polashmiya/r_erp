@@ -1,3 +1,38 @@
 import type { AppResources } from '@/shared/i18n';
 
-export const customerGroupResources: AppResources = { en: {}, bn: {} };
+export const customerGroupResources: AppResources = {
+  en: {
+    'customerGroup.title': 'Customer Group',
+    'customerGroup.subtitle': 'Group customers to filter and report on them together.',
+    'customerGroup.new': 'New customer group',
+    'customerGroup.searchLabel': 'Search customer groups',
+    'customerGroup.searchPlaceholder': 'Search group name',
+    'customerGroup.colCustomers': 'Customers',
+    'customerGroup.colCreated': 'Create Date',
+    'customerGroup.colCreatedBy': 'Created By',
+    'customerGroup.emptyTitle': 'No customer groups yet',
+    'customerGroup.emptyText': 'Add a group to sort your customers.',
+    'customerGroup.createTitle': 'New customer group',
+    'customerGroup.editTitle': 'Edit {{name}}',
+    'customerGroup.formSubtitle': 'Shared by every business unit',
+    'customerGroup.fieldName': 'Group name',
+    'customerGroup.namePlaceholder': 'e.g. Wholesale',
+  },
+  bn: {
+    'customerGroup.title': 'গ্রাহক গ্রুপ',
+    'customerGroup.subtitle': 'একসঙ্গে ফিল্টার ও রিপোর্ট দেখতে গ্রাহকদের গ্রুপে সাজান।',
+    'customerGroup.new': 'নতুন গ্রাহক গ্রুপ',
+    'customerGroup.searchLabel': 'গ্রাহক গ্রুপ খুঁজুন',
+    'customerGroup.searchPlaceholder': 'গ্রুপের নাম দিয়ে খুঁজুন',
+    'customerGroup.colCustomers': 'গ্রাহক',
+    'customerGroup.colCreated': 'তৈরির তারিখ',
+    'customerGroup.colCreatedBy': 'তৈরি করেছেন',
+    'customerGroup.emptyTitle': 'এখনও কোনো গ্রাহক গ্রুপ নেই',
+    'customerGroup.emptyText': 'গ্রাহকদের সাজাতে একটি গ্রুপ যোগ করুন।',
+    'customerGroup.createTitle': 'নতুন গ্রাহক গ্রুপ',
+    'customerGroup.editTitle': '{{name}} সম্পাদনা',
+    'customerGroup.formSubtitle': 'সব বিজনেস ইউনিটে একই গ্রুপ ব্যবহৃত হয়',
+    'customerGroup.fieldName': 'গ্রুপের নাম',
+    'customerGroup.namePlaceholder': 'যেমন: পাইকারি',
+  },
+};
