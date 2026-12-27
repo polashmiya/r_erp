@@ -57,9 +57,10 @@ pnpm test:e2e         # browser smoke tests (run `pnpm exec playwright install c
 
 ## Git
 
-- Work on a branch per feature: `git checkout -b feature/unit-of-measurement`.
+- Work on the branch the owner names. Do not make a branch per feature.
+- One commit per finished screen, with its smoke test.
 - Commit messages say what changed for the user: `Add Unit of Measurement screen`.
-- Merge to `main` when the feature is done and the checks pass.
+- The owner pushes and merges to `main` when the checks pass.
 - `.env.local`, `node_modules` and `dist` are ignored. Never commit passwords.
 
 ## When the backend changes

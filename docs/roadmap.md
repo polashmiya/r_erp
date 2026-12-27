@@ -4,14 +4,14 @@ Read this first when you start on a new machine or a new session.
 
 ## Where we are
 
-Last updated: 10 December 2026.
+Last updated: 27 December 2026.
 
-P1 (setup) and P2 (auth and shell) are done on mock data. **P4 pilot 1, Unit of Measurement, is
-done on real data** from the test server, through the dev sign-in bridge (see below). The
-master-data kit (P3 item 1) was built for it.
+**Every System Setup screen is built (P3 to P6)** and reads and writes the real test server, one
+commit per screen on branch `new-development-27`. Sign-in, `Me` and `Menu` are still mocked, because
+the backend has not deployed them (B-2, B-3). What is left is P7, and most of it is backend work.
 
-**B-2 is written in the backend** (branch `retail-erp-web` in `RetailErp`, not committed or
-deployed yet): `Antiforgery`, `LoginApi`, `Me`, `Menu`, `LogoutApi`. Against a local backend the
+**B-2 is written in the backend** (branch `retail-erp-web` in `RetailErp`, not deployed on 27
+December 2026): `Antiforgery`, `LoginApi`, `Me`, `Menu`, `LogoutApi`. Against a local backend the
 app's own sign-in is real (see "Running against a local backend").
 
 What works today:
@@ -25,27 +25,44 @@ What works today:
 - Business-unit switcher in the top bar (kept for the browser session, clears cached data, reloads
   the menu).
 - Sidebar menu from `/Account/Menu`, Remix icon names mapped to Hugeicons.
-- Screens outside the user's menu show Access Denied; menu screens not built yet show
-  "coming soon".
+- Screens outside the user's menu show Access Denied. Form and details pages follow the permission
+  of their list screen.
 - Dashboard built from the menu, profile page (photo, account, theme, language, password).
 - Light and dark, English and Bangla, desktop and phone.
-- **Unit of Measurement** (`/SystemSetup/UnitOfMeasurement/Index`), styled like the all-in-one
-  ERP: client-side list with SL, name (initials tile), code chip, decimal quantity, description,
-  item count, create date, created by, updated, status, then edit and a status switch (a
-  `RowAction` with `checked` renders as a small antd Switch; on phones it stays a menu item).
-  Status and actions stay pinned on the right. All columns show by default (owner's choice).
+- The screens in the table below. They share one look, set by **Unit of Measurement**
+  (`/SystemSetup/UnitOfMeasurement/Index`): client-side list with SL, name (initials tile), code
+  chip, decimal quantity, description, item count, create date, created by, updated, status, then
+  edit and a status switch (a `RowAction` with `checked` renders as a small antd Switch; on phones
+  it stays a menu item). Status and actions stay pinned on the right. All columns show by default (owner's choice).
   Search (code, name, description), view filter (no quantity filter, owner's choice), sortable
   columns, 25 rows by default, create/edit modal (two columns, code upper-cased, live
   duplicate hint, locked after create), status by re-posting `EditUOM` with `IsActive` flipped,
   Excel export (`UnitOfMeasurement_YYYYMMDD.xlsx`, all filtered rows). Actions follow the menu
   flags. No stat cards, no row menu and no bulk select (owner's choice, 10 December 2026).
 
-Checks: `pnpm check` (types, lint, 141 unit tests) passes. The UOM smoke test
-(`e2e/smoke/uom.spec.ts`) passed against the real server before the restyle; its selectors were
-updated for the new form and list, so run it again with a test account. The 6 auth smoke tests
-(`e2e/smoke/auth.spec.ts`) pass on the session server. They time out on the full-page loader when
-run in parallel on the original PC, so `playwright.config.ts` uses `workers: 1`; try more workers
-on a faster machine. `pnpm build` was not run yet: run it on the next machine.
+### Screens
+
+| Group              | Screens                                                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| User Management    | User (access scope, lock), User Role (permission matrix, assign users), User Activity (log, details, summary)   |
+| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                   |
+| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile |
+| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                            |
+| POS                | POS Counter, Counter Message, Wallet                                                                            |
+
+Left out on purpose, because the server or the plan has no place for it yet:
+
+- Saving Business Configuration: the server has only the read endpoint.
+- Category images, and the display order and e-commerce switch of a category: not on the server.
+- Customer import (`ImportCustomers` with a dry run) and the Payment Ledger button of a supplier
+  (it belongs to Accounts): not built.
+- The e-commerce part of an item (extra images, counts and its filter): not on the server.
+- A full customer or item export: the server returns at most 10,000 rows per call, so a longer list
+  must be filtered first.
+
+Not checked on real data: running, cancelling and downloading a database backup (the test account
+gets 403), assigning a counter message to a counter, a user who may see only some branches, an item
+barcode made by the server, and saving a child item.
 
 ## What is real and what is mocked
 
@@ -56,15 +73,15 @@ override never took effect.)
 
 In `proposed` mode:
 
-| Data                                       | Source today                            | Why                              |
-| ------------------------------------------ | --------------------------------------- | -------------------------------- |
-| Login, Me, Menu, logout, antiforgery token | Mock (MSW in the browser)               | Not on the test server yet (B-2) |
-| Business units (`GetUserScopes`)           | **Real** in `proposed` mode             | Real cookie from the bridge      |
-| Unit of Measurement (all calls)            | **Real** in `proposed` mode             |                                  |
-| Forgot/reset password, LoginOptions        | Mock                                    | Not on the test server yet (B-3) |
-| Change password, keep-alive, site code     | Mock                                    | They need a real session         |
-| "Server online" dot on the login page      | **Real** (`/health` on the test server) |                                  |
-| Everything else (future screens)           | Real, through the proxy                 | MSW lets unknown calls pass      |
+| Data                                   | Source today                            | Why                              |
+| -------------------------------------- | --------------------------------------- | -------------------------------- |
+| Login, Me, Menu, logout                | Mock (MSW in the browser)               | Not on the test server yet (B-2) |
+| Antiforgery token                      | **Real**, read from a legacy page       | Writes need the server's token   |
+| Business units (`GetUserScopes`)       | **Real**                                | Real cookie from the bridge      |
+| Every System Setup screen              | **Real**                                |                                  |
+| Forgot/reset password, LoginOptions    | Mock                                    | Not on the test server yet (B-3) |
+| Change password, keep-alive, site code | Mock                                    | They need a real session         |
+| "Server online" dot on the login page  | **Real** (`/health` on the test server) |                                  |
 
 Mock users and menus are in `src/mocks/data.ts`, handlers in `src/mocks/auth-handlers.ts`.
 
@@ -80,6 +97,9 @@ Until B-2 ships, the app's own login is still mocked. To read real data:
 3. Open http://localhost:5173/Account/Login and sign in as `admin` / `Admin@123` (mock login).
    The top bar now shows the real business unit (Prince Bazar Limited) and screens read real data.
 
+When the real session is missing or has ended, the first data call opens the page of step 2 by
+itself.
+
 The bridge needed one fix: the legacy form posts to `/`, which the proxy did not forward. A
 `POST /` rule in `vite.config.ts` sends it to the server.
 
@@ -89,10 +109,21 @@ dotenv and shell `source` both mangle it, so the smoke test reads `.env.local` l
 ### Browser tests
 
 `pnpm test:e2e` starts two dev servers of its own: port 5180 with `VITE_MOCKS=session` for
-`auth.spec.ts` and port 5181 with `VITE_MOCKS=proposed` for `uom.spec.ts` (each with
-`--bypass-lock` and its own Vite cache). Your `pnpm dev` on 5173 can keep running.
-`uom.spec.ts` is skipped when `E2E_USER`/`E2E_PASSWORD` are missing. Each run creates one UOM
-named `ZZT…` and leaves it inactive (there is no delete endpoint).
+`auth.spec.ts` and port 5181 with `VITE_MOCKS=proposed` for every other spec (each with
+`--bypass-lock` and its own Vite cache). Your `pnpm dev` on 5173 can keep running. Run one spec with
+`pnpm exec playwright test wallet.spec --project=mocks-proposed`. The specs on real data are skipped
+when `E2E_USER`/`E2E_PASSWORD` are missing.
+
+The test database is a copy of a real shop, so the specs only touch records named `ZZT…`. They delete
+them when the API can. Where it cannot, they reuse one record and leave it inactive; only
+`uom.spec.ts` leaves a new inactive unit on every run.
+
+Two things to know when you write a spec:
+
+- Requests of the app pass the mock service worker. Block or fake them with
+  `page.context().route(…)`; `page.route(…)` does not see them, and a "blocked" write reaches the
+  server.
+- Wait for the search answer and for the status message before the next click.
 
 ### Switching to the real server
 
@@ -109,7 +140,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "X-Requested-With: XMLHttpRequest" \
   https://test.ovijansolution.com/Account/Antiforgery
 ```
 
-On 10 December 2026: `/health` 200; `Antiforgery`, `LoginOptions` 401 (not deployed). Until the
+On 27 December 2026: `/health` 200; `Antiforgery`, `LoginOptions` 401 (not deployed). Until the
 `retail-erp-web` backend branch is deployed, `VITE_MOCKS=off` cannot sign in on the test server:
 the first call, `Antiforgery`, gets 401.
 
@@ -155,32 +186,26 @@ Notes:
 
 ## Next steps
 
-### P3 — kits
+1. **P7, go-live.** Needs the backend: B-1, B-2, B-3, B-4 and B-6 in `docs/backend-requests.md`. When
+   B-2 is deployed, follow "Switching to the real server" and run every smoke test again.
+2. **The owner tries each screen** on the test server and lists what should change.
+3. **The next module** of the menu (Procurement, Inventory, POS, Accounts, Reports). Choose it with
+   the owner; the kits below are ready for it.
 
-1. Done for UOM: `src/kits/master-data` (`MasterListPage`, `MasterFormModal`, `clientList`,
-   `CrudApi`). Only what UOM uses was built: `CrudApi` has `mode: 'client'`, `useList`,
-   `useSave`, `useSetStatus`. Department adds `mode: 'server'` (paged `useList` with the list
-   query), `useDelete` and server stats; add `useOne` when a screen needs get-by-id.
-2. `src/kits/lookups`: a `useOptions` hook and `LookupSelect` with `dependsOn` for cascades
-   (Department → Category → Sub → Minor; Branch → Warehouse).
-3. Export: `downloadXlsx` in `@/shared/utils` (write-excel-file, loaded on demand) and the kit's
-   Export button are done for client lists. Server lists still need the `pageSize = TotalCount`
-   call.
-4. Attachments upload step after save, with its own error and retry.
+The kits in `src/kits`:
 
-### P4 — first screens
-
-Pilot 1, Unit of Measurement, is done (`docs/prompts/01-unit-of-measurement.md`).
-
-**Next: Pilot 2, Department** (server-paged, delete, stats). Write
-`docs/prompts/02-department.md` from the template. Follow the recipe in
-`docs/conventions.md` and the feature shape in the README.
+| Kit           | What it gives                                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `master-data` | `MasterListPage` and `MasterFormModal`, lists in the browser (`CrudApi`) or paged by the server (`createPagedList`), status, export |
+| `lookups`     | `OptionSelect` for dropdowns that depend on each other, `withSaved` to keep a saved value that is no longer in the list             |
+| `attachments` | `createAttachments` and `AttachmentsPanel`: list, upload, download and remove the files of a record                                 |
 
 ### Open items
 
-- Backend requests B-2, B-3, B-4, B-6 (see `docs/backend-requests.md`).
+- Backend requests (see `docs/backend-requests.md`).
 - Profile photo is stored on the device until the backend adds B-20.
-- The owner decides per-business-unit permissions before P6.
+- The owner still decides per-business-unit permissions (B-5). Until then the menu flags of the
+  sign-in unit count for every unit.
 
 ## Phases
 
@@ -189,11 +214,11 @@ Pilot 1, Unit of Measurement, is done (`docs/prompts/01-unit-of-measurement.md`)
 | P0 Kickoff        | Decisions written down, backend requests, test accounts                                                                                                | Decisions and requests written; test accounts still needed |
 | P1 Setup          | Vite, React 19, TypeScript, lint, tests, theme and styles from the all-in-one ERP, i18n, HTTP layer, dev proxy, MSW                                    | Done                                                       |
 | P2 Auth and shell | Login (+ site code), forced change, forgot/reset, session boot, menu → sidebar, business-unit switcher, permission gate, keep-alive, sign-out, profile | Done on mocks; re-test on the real server when B-2 is live |
-| P3 Kits           | Master-data kit on `CrudApi`, lookups with `dependsOn`, export, attachments step                                                                       | Master-data kit and export started (client mode)           |
-| P4 Simple masters | UOM, Department (pilots), then VAT, Category, Sub/Minor Category, Location Group, Location, Supplier/Customer Group                                    |                                                            |
-| P5 Profiles       | Supplier, Customer, Item, Metal Profile, Wallet                                                                                                        |                                                            |
-| P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Owner decides per-unit permissions first                   |
-| P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 |                                                            |
+| P3 Kits           | Master-data kit on `CrudApi`, lookups with `dependsOn`, export, attachments step                                                                       | Done                                                       |
+| P4 Simple masters | UOM, Department (pilots), then VAT, Category, Sub/Minor Category, Location Group, Location, Supplier/Customer Group                                    | Done on real data                                          |
+| P5 Profiles       | Supplier, Customer, Item, Metal Profile, Wallet                                                                                                        | Done on real data                                          |
+| P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Done on real data; backup actions not verified (403)       |
+| P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Next; needs the backend                                    |
 
 ## What the shared kit already has
 
