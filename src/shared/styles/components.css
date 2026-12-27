@@ -2213,7 +2213,7 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
   background: var(--erp-table-head);
 }
 
-.erp-dropzone .ant-upload-btn {
+.erp-dropzone .ant-upload-drag-container {
   display: flex !important;
   flex-direction: column;
   align-items: center;

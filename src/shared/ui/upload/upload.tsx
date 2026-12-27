@@ -28,9 +28,13 @@ export function Dropzone({
     multiple,
     disabled,
     fileList: value,
+    maxCount: multiple ? undefined : 1,
     showUploadList: false,
     beforeUpload: () => false,
-    onChange: ({ fileList }) => onChange?.(fileList),
+    onChange: ({ file, fileList }) => {
+      const isLastOfBatch = file.uid === fileList.at(-1)?.uid;
+      if (isLastOfBatch) onChange?.(fileList);
+    },
   };
 
   return (

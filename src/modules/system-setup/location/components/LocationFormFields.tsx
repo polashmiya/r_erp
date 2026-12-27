@@ -1,6 +1,6 @@
 import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { OptionSelect, withCurrent, type LookupItem, type OptionSource } from '@/kits/lookups';
+import { OptionSelect, withSaved } from '@/kits/lookups';
 import {
   useLocationGroupOptions,
   useLocationTypeOptions,
@@ -10,9 +10,6 @@ import { formatNumber } from '@/shared/utils';
 import { useBranchOptions, useWarehouseOptions } from '../api';
 import { LOCATION_MAX_LENGTH } from '../constants';
 import type { LocationDto, LocationFormValues } from '../types';
-
-const including = (source: OptionSource, current: LookupItem | false | undefined) =>
-  current ? { ...source, data: withCurrent(source.data ?? [], current) } : source;
 
 export function LocationFormFields({ editing }: { editing?: LocationDto }) {
   const { t } = useTranslation();
@@ -51,10 +48,7 @@ export function LocationFormFields({ editing }: { editing?: LocationDto }) {
         rules={[required(t('location.fieldBranch'))]}
       >
         <OptionSelect
-          source={including(
-            branches,
-            editing && { value: editing.BranchID, label: editing.BranchName },
-          )}
+          source={withSaved(branches, editing?.BranchID, editing?.BranchName)}
           disabled={locked}
           onChange={() => form.setFieldValue('WarehouseID', undefined)}
         />
@@ -65,11 +59,11 @@ export function LocationFormFields({ editing }: { editing?: LocationDto }) {
         rules={[required(t('location.fieldWarehouse'))]}
       >
         <OptionSelect
-          source={including(
-            warehouses,
-            editing?.BranchID === branchId &&
-              editing && { value: editing.WarehouseID, label: editing.WarehouseName },
-          )}
+          source={
+            editing?.BranchID === branchId
+              ? withSaved(warehouses, editing?.WarehouseID, editing?.WarehouseName)
+              : warehouses
+          }
           waitingFor={branchId ? undefined : t('location.branchFirst')}
           disabled={locked}
         />
@@ -87,14 +81,11 @@ export function LocationFormFields({ editing }: { editing?: LocationDto }) {
       </Field>
       <Field name="LocationGroupID" label={t('location.fieldGroup')}>
         <OptionSelect
-          source={including(
-            groups,
-            editing?.LocationTypeID === typeId &&
-              !!editing?.LocationGroupID && {
-                value: editing.LocationGroupID,
-                label: editing.LocationGroupName ?? '',
-              },
-          )}
+          source={
+            editing?.LocationTypeID === typeId
+              ? withSaved(groups, editing?.LocationGroupID, editing?.LocationGroupName)
+              : groups
+          }
           waitingFor={typeId ? undefined : t('location.typeFirst')}
         />
       </Field>

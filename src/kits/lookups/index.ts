@@ -5,4 +5,4 @@ export {
   type OptionSelectProps,
   type OptionSource,
 } from './OptionSelect';
-export { toFilterOptions, toItems, withCurrent } from './options';
+export { toFilterOptions, toItems, withCurrent, withSaved } from './options';

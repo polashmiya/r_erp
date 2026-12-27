@@ -1,4 +1,4 @@
-import type { LookupItem } from './OptionSelect';
+import type { LookupItem, OptionSource } from './OptionSelect';
 
 export const toItems = <Row>(
   rows: Row[],
@@ -13,6 +13,11 @@ export const withCurrent = (
   !items || !current || items.some((item) => item.value === current.value)
     ? items
     : [current, ...items];
+
+export const withSaved = (source: OptionSource, value?: number | null, label?: string | null) =>
+  value
+    ? { ...source, data: withCurrent(source.data ?? [], { value, label: label ?? '' }) }
+    : source;
 
 export const toFilterOptions = (items: LookupItem[] = []) =>
   items.map((item) => ({ value: String(item.value), label: item.label }));

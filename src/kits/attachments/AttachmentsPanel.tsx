@@ -4,6 +4,7 @@ import { messageOf } from '@/kits/master-data';
 import { AppIcon, Dropzone, EmptyState, FileItem, useConfirm } from '@/shared/ui';
 import { saveBlob } from '@/shared/utils';
 import type { AttachmentDto, AttachmentsApi } from './api';
+import { ATTACHMENT_ACCEPT } from './constants';
 import { filesOf } from './files';
 
 export interface AttachmentsPanelProps {
@@ -58,7 +59,14 @@ export function AttachmentsPanel({ api, ownerId, editable = false }: Attachments
   return (
     <Spin spinning={isPending || upload.isPending || remove.isPending}>
       <div className="erp-stack">
-        {editable && <Dropzone value={[]} onChange={add} hint={t('attachments.hint')} />}
+        {editable && (
+          <Dropzone
+            value={[]}
+            onChange={add}
+            accept={ATTACHMENT_ACCEPT}
+            hint={t('attachments.hint')}
+          />
+        )}
         {data.map((row) => (
           <FileItem
             key={row.AttachmentId}
