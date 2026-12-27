@@ -1,7 +1,7 @@
 import { App } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useNavigate } from 'react-router';
+import { Outlet, useMatches, useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { appConfig } from '@/config/app.config';
 import { paths } from '@/config/paths';
@@ -10,6 +10,7 @@ import { useAvatar } from '@/modules/profile';
 import { useSessionStore } from '@/shared/session';
 import { AppShell, BusinessUnitSwitcher } from '@/shared/ui';
 import { dashboardNode, toMenuNodes } from '../menu';
+import { routeFeature } from '../route-handle';
 import { FeatureGate } from './FeatureGate';
 import { NoBusinessUnit } from './NoBusinessUnit';
 
@@ -17,6 +18,7 @@ export function AppLayout() {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const navigate = useNavigate();
+  const activePath = routeFeature(useMatches())?.feature;
   const { me, menu, units, unit } = useSessionStore(
     useShallow((s) => ({ me: s.me, menu: s.menu, units: s.units, unit: s.unit })),
   );
@@ -52,6 +54,7 @@ export function AppLayout() {
     <AppShell
       workspace={{ name: appConfig.name, subtitle: unit?.accountName }}
       menu={nodes}
+      activePath={activePath}
       user={{
         name,
         email: me.Email,

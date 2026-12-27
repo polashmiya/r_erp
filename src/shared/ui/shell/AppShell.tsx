@@ -23,6 +23,7 @@ import { Topbar, type ShellNotifications } from './Topbar';
 export interface AppShellProps {
   workspace: SidebarWorkspace;
   menu: MenuNode[];
+  activePath?: string;
   footerMenu?: MenuNode[];
   menuLoading?: boolean;
   user: ShellUser;
@@ -39,6 +40,7 @@ export interface AppShellProps {
 export function AppShell({
   workspace,
   menu,
+  activePath,
   footerMenu = [],
   menuLoading = false,
   user,
@@ -65,7 +67,8 @@ export function AppShell({
   const [crumbs, setCrumbs] = useState<string[]>([]);
 
   const allMenu = useMemo(() => [...menu, ...footerMenu], [menu, footerMenu]);
-  const trail = useMemo(() => findTrail(allMenu, pathname), [allMenu, pathname]);
+  const activeMenuPath = activePath ?? pathname;
+  const trail = useMemo(() => findTrail(allMenu, activeMenuPath), [allMenu, activeMenuPath]);
   const stableSetCrumbs = useCallback((next: string[]) => setCrumbs(next), []);
   const shell = useMemo(
     () => ({ menu: allMenu, trail, setCrumbs: stableSetCrumbs }),

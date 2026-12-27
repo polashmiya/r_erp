@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type Key } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigation, useSearchParams } from 'react-router';
 import { useDebouncedValue } from './useDebouncedValue';
 
 export type SortOrder = 'asc' | 'desc';
@@ -33,6 +33,7 @@ export function useListState<
   SortField extends string = string,
 >(options: ListStateOptions<Filters, View, SortField>) {
   const [params, setParams] = useSearchParams();
+  const leaving = useNavigation().state !== 'idle';
   const [initial] = useState(() => ({ ...options, pageSize: options.pageSize ?? 25 }));
   const [search, setSearchValue] = useState(() => params.get('q') ?? '');
   const filtersFrom = (source: URLSearchParams) =>
@@ -52,6 +53,7 @@ export function useListState<
   const debouncedSearch = useDebouncedValue(search.trim());
 
   useEffect(() => {
+    if (leaving) return;
     const next = new URLSearchParams();
     const put = (key: string, value: string | number | null | undefined, fallback?: unknown) => {
       if (value != null && value !== '' && value !== fallback) next.set(key, String(value));
@@ -63,7 +65,7 @@ export function useListState<
     put('page', page, 1);
     put('size', pageSize, initial.pageSize);
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
-  }, [debouncedSearch, filters, view, sort, page, pageSize, initial, params, setParams]);
+  }, [debouncedSearch, filters, view, sort, page, pageSize, initial, params, setParams, leaving]);
 
   const setSearch = useCallback((value: string) => {
     setSearchValue(value);
