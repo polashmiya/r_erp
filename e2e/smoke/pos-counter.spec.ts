@@ -57,6 +57,7 @@ async function chooseUser(page: Page, name: string) {
   await page.getByRole('combobox', { name: 'Users' }).click();
   await optionsOf(page).filter({ hasText: name }).click();
   await page.getByRole('combobox', { name: 'Users' }).press('Escape');
+  await expect(optionsOf(page)).toHaveCount(0);
 }
 
 async function fillCounter(page: Page) {

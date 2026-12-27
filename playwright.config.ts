@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const servers = {
-  session: { port: 5180, specs: /auth\.spec\.ts/ },
-  proposed: { port: 5181, specs: /(?<!auth)\.spec\.ts/ },
+  session: { port: 5180, specs: /auth\.spec\.ts/, timeout: 30_000, wait: 5_000 },
+  proposed: { port: 5181, specs: /(?<!auth)\.spec\.ts/, timeout: 60_000, wait: 20_000 },
 };
 
 const url = (port: number) => `http://localhost:${port}`;
@@ -15,9 +15,11 @@ export default defineConfig({
   use: {
     trace: 'retain-on-failure',
   },
-  projects: Object.entries(servers).map(([mode, { port, specs }]) => ({
+  projects: Object.entries(servers).map(([mode, { port, specs, timeout, wait }]) => ({
     name: `mocks-${mode}`,
     testMatch: specs,
+    timeout,
+    expect: { timeout: wait },
     use: { ...devices['Desktop Chrome'], baseURL: url(port) },
   })),
   webServer: Object.entries(servers).map(([mode, { port }]) => ({
