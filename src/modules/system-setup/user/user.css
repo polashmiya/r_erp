@@ -1,0 +1,19 @@
+.user-scope {
+  display: flex;
+  flex-direction: column;
+  gap: var(--erp-space-sm);
+}
+
+.user-scope__level {
+  display: flex;
+  flex-direction: column;
+  gap: var(--erp-space-sm);
+  min-width: 0;
+  padding-bottom: var(--erp-space-md);
+}
+
+.user-scope__hint {
+  margin: 0;
+  color: var(--erp-text-muted);
+  font-size: var(--erp-font-sm);
+}

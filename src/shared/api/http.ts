@@ -30,10 +30,12 @@ export function setUnauthorizedHandler(handler: () => void) {
   onUnauthorized = handler;
 }
 
+const isWrite = (method?: string) => method === 'post' || method === 'put';
+
 const isEmpty = (body: unknown) => body === undefined || body === null || body === '';
 
 http.interceptors.request.use(async (config) => {
-  if (config.method === 'post') {
+  if (isWrite(config.method)) {
     const { token, headerName } = await antiforgery.get();
     config.headers.set(headerName, token);
   }
@@ -47,7 +49,7 @@ http.interceptors.response.use(
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     const body = axios.isAxiosError(error) ? error.response?.data : undefined;
 
-    if (status === 400 && request?.method === 'post' && !request.retried && isEmpty(body)) {
+    if (status === 400 && isWrite(request?.method) && !request?.retried && isEmpty(body)) {
       request.retried = true;
       await antiforgery.refresh();
       return http(request);
@@ -69,4 +71,8 @@ export function getFile(url: string, params?: object): Promise<Blob> {
 
 export function post<T>(url: string, body?: unknown, options?: RequestOptions): Promise<T> {
   return http.post(url, body, options).then((response) => unwrap<T>(response.data));
+}
+
+export function put<T>(url: string, body?: unknown, options?: RequestOptions): Promise<T> {
+  return http.put(url, body, options).then((response) => unwrap<T>(response.data));
 }
