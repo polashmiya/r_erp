@@ -1,0 +1,106 @@
+.role-matrix {
+  --role-check-w: calc(var(--erp-space-huge) * 2);
+  display: flex;
+  flex-direction: column;
+}
+
+.role-matrix__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--erp-space-sm) var(--erp-space-lg);
+  padding-bottom: var(--erp-space-md);
+}
+
+.role-matrix__count {
+  color: var(--erp-text-muted);
+  font-size: var(--erp-font-sm);
+  font-weight: 400;
+}
+
+.role-matrix__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(5, var(--role-check-w));
+  align-items: center;
+  min-height: var(--erp-control-md);
+  padding-inline: var(--erp-space-md);
+  border-bottom: 1px solid var(--erp-divider);
+}
+
+.role-matrix__row.is-total,
+.role-matrix__row.is-module {
+  color: var(--erp-text-strong);
+  font-weight: 600;
+}
+
+.role-matrix__row.is-total,
+.role-matrix__row.is-group {
+  background: var(--erp-panel);
+}
+
+.role-matrix__row.is-group .role-matrix__name {
+  padding-inline-start: var(--erp-space-xl);
+  color: var(--erp-text-2);
+  font-weight: 500;
+}
+
+.role-matrix__row.is-screen .role-matrix__name {
+  padding-inline-start: calc(var(--erp-space-xl) * 2);
+}
+
+.role-matrix__row.is-screen:hover {
+  background: var(--erp-row-hover);
+}
+
+.role-matrix__check.ant-checkbox-wrapper {
+  font-weight: 400;
+}
+
+.role-matrix__toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--erp-space-xxs) var(--erp-space-sm);
+  padding: var(--erp-space-xs) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.role-matrix__toggle:disabled {
+  cursor: default;
+}
+
+.role-matrix__toggle:focus-visible {
+  outline: 2px solid var(--erp-primary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .role-matrix__row.is-group .ant-checkbox-label,
+  .role-matrix__row.is-screen .ant-checkbox-label {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .role-matrix__row {
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    gap: var(--erp-space-xs);
+    padding-block: var(--erp-space-sm);
+    padding-inline: 0;
+  }
+
+  .role-matrix__row .role-matrix__name {
+    grid-column: 1 / -1;
+    padding-inline-start: 0;
+  }
+
+  .role-matrix__check.ant-checkbox-wrapper {
+    font-size: var(--erp-font-sm);
+  }
+}
