@@ -1,3 +1,68 @@
 import type { AppResources } from '@/shared/i18n';
 
-export const businessConfigResources: AppResources = { en: {}, bn: {} };
+export const businessConfigResources: AppResources = {
+  en: {
+    'businessConfig.title': 'Business Configuration',
+    'businessConfig.subtitle': 'The rules {{unit}} runs on. They can only be viewed here.',
+    'businessConfig.colName': 'Rule',
+    'businessConfig.colEffect': 'What it does',
+    'businessConfig.colCode': 'Code',
+    'businessConfig.colStatus': 'Status',
+    'businessConfig.on': 'On',
+    'businessConfig.off': 'Off',
+    'businessConfig.loadFailed': 'Could not load the configuration',
+    'businessConfig.emptyTitle': 'No rules set',
+    'businessConfig.emptyText': 'This business unit has no configuration yet.',
+    'businessConfig.name.IsHidePriceInOrderBasedReceive': 'Hide price on order-based receive',
+    'businessConfig.effect.IsHidePriceInOrderBasedReceive':
+      'Prices stay hidden while receiving goods against a purchase order.',
+    'businessConfig.name.IsShowStockInPurchaseOrder': 'Show stock in purchase order',
+    'businessConfig.effect.IsShowStockInPurchaseOrder':
+      'The purchase order shows the current stock of each item.',
+    'businessConfig.name.IsMultiLayerApproval': 'Multi-layer approval',
+    'businessConfig.effect.IsMultiLayerApproval': 'Documents pass through more than one approver.',
+    'businessConfig.name.IsGrossWithVAT': 'Gross sales with VAT',
+    'businessConfig.effect.IsGrossWithVAT': 'Gross sales figures include VAT.',
+    'businessConfig.name.IsReturnWithoutRef': 'Return without invoice',
+    'businessConfig.effect.IsReturnWithoutRef':
+      'POS can take a return or an exchange without the original invoice.',
+    'businessConfig.name.IsEmployeeIDManaged': 'Sign in with employee ID',
+    'businessConfig.effect.IsEmployeeIDManaged': 'Users sign in with their employee ID.',
+    'businessConfig.name.IsCatalogDesignItem': 'Link catalog designs to items',
+    'businessConfig.effect.IsCatalogDesignItem':
+      'A design in the catalog can be linked to an item.',
+    'businessConfig.name.IsBOMForDesign': 'Bill of materials for designs',
+    'businessConfig.effect.IsBOMForDesign': 'A catalog design can have a bill of materials.',
+  },
+  bn: {
+    'businessConfig.title': 'বিজনেস কনফিগারেশন',
+    'businessConfig.subtitle': '{{unit}} যে নিয়মে চলে। এখানে এগুলো শুধু দেখা যায়।',
+    'businessConfig.colName': 'নিয়ম',
+    'businessConfig.colEffect': 'কী করে',
+    'businessConfig.colCode': 'কোড',
+    'businessConfig.colStatus': 'অবস্থা',
+    'businessConfig.on': 'চালু',
+    'businessConfig.off': 'বন্ধ',
+    'businessConfig.loadFailed': 'কনফিগারেশন আনা যায়নি',
+    'businessConfig.emptyTitle': 'কোনো নিয়ম ঠিক করা নেই',
+    'businessConfig.emptyText': 'এই বিজনেস ইউনিটের জন্য এখনও কোনো কনফিগারেশন নেই।',
+    'businessConfig.name.IsHidePriceInOrderBasedReceive': 'অর্ডার ধরে মাল গ্রহণে দাম লুকানো',
+    'businessConfig.effect.IsHidePriceInOrderBasedReceive':
+      'পারচেজ অর্ডার ধরে মাল গ্রহণের সময় দাম দেখানো হয় না।',
+    'businessConfig.name.IsShowStockInPurchaseOrder': 'পারচেজ অর্ডারে স্টক দেখানো',
+    'businessConfig.effect.IsShowStockInPurchaseOrder':
+      'পারচেজ অর্ডারে প্রতিটি পণ্যের বর্তমান স্টক দেখা যায়।',
+    'businessConfig.name.IsMultiLayerApproval': 'একাধিক ধাপে অনুমোদন',
+    'businessConfig.effect.IsMultiLayerApproval': 'ডকুমেন্ট একের বেশি অনুমোদনকারীর কাছে যায়।',
+    'businessConfig.name.IsGrossWithVAT': 'ভ্যাটসহ মোট বিক্রি',
+    'businessConfig.effect.IsGrossWithVAT': 'মোট বিক্রির হিসাবে ভ্যাট ধরা থাকে।',
+    'businessConfig.name.IsReturnWithoutRef': 'ইনভয়েস ছাড়া ফেরত',
+    'businessConfig.effect.IsReturnWithoutRef': 'মূল ইনভয়েস ছাড়াই POS-এ পণ্য ফেরত বা বদল নেওয়া যায়।',
+    'businessConfig.name.IsEmployeeIDManaged': 'এমপ্লয়ি আইডি দিয়ে সাইন ইন',
+    'businessConfig.effect.IsEmployeeIDManaged': 'ব্যবহারকারীরা এমপ্লয়ি আইডি দিয়ে সাইন ইন করেন।',
+    'businessConfig.name.IsCatalogDesignItem': 'ক্যাটালগ ডিজাইনের সঙ্গে পণ্য যুক্ত করা',
+    'businessConfig.effect.IsCatalogDesignItem': 'ক্যাটালগের ডিজাইন কোনো পণ্যের সঙ্গে যুক্ত করা যায়।',
+    'businessConfig.name.IsBOMForDesign': 'ডিজাইনের কাঁচামালের তালিকা (BOM)',
+    'businessConfig.effect.IsBOMForDesign': 'ক্যাটালগ ডিজাইনের জন্য কাঁচামালের তালিকা রাখা যায়।',
+  },
+};
