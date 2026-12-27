@@ -2118,7 +2118,7 @@ html[data-table-header='solid'] .erp-table .ant-table-thead .ant-checkbox {
   text-overflow: ellipsis;
 }
 
-.erp-cards__info > span + span::before {
+.erp-cards__info > span:not(:empty) ~ span:not(:empty)::before {
   content: '·';
   margin-inline: var(--erp-space-xs);
 }
