@@ -16,14 +16,18 @@ export function toCsv<T>(rows: T[], columns: CsvColumn<T>[]): string {
   return `\uFEFF${lines.join('\r\n')}`;
 }
 
-export function downloadCsv<T>(fileName: string, rows: T[], columns: CsvColumn<T>[]) {
-  const blob = new Blob([toCsv(rows, columns)], { type: 'text/csv;charset=utf-8' });
+export function saveBlob(fileName: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = fileName.endsWith('.csv') ? fileName : `${fileName}.csv`;
+  link.download = fileName;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+export function downloadCsv<T>(fileName: string, rows: T[], columns: CsvColumn<T>[]) {
+  const blob = new Blob([toCsv(rows, columns)], { type: 'text/csv;charset=utf-8' });
+  saveBlob(fileName.endsWith('.csv') ? fileName : `${fileName}.csv`, blob);
 }
 
 const XLSX_EXTENSION = '.xlsx';

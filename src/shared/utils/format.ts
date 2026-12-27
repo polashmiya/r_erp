@@ -71,6 +71,9 @@ export function formatDelta(value: number, suffix = '%'): string {
   return `${sign}${Math.abs(value)}${suffix}`;
 }
 
+export const upperText = (value: unknown) =>
+  typeof value === 'string' ? value.toUpperCase() : value;
+
 export const DATE_FORMAT = 'D MMM YYYY';
 export const API_DATE_FORMAT = 'YYYY-MM-DD';
 export const DATE_TIME_FORMAT = 'D MMM YYYY, HH:mm';

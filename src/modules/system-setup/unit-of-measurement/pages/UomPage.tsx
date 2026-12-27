@@ -134,7 +134,7 @@ export function UomPage() {
 
   return (
     <>
-      <MasterListPage<UomDto, UomFormValues>
+      <MasterListPage<UomDto>
         location={UOM_LOCATION}
         api={uomApi}
         record={uomRecord}

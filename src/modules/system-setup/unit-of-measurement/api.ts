@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CrudApi, SaveInput, StatusInput } from '@/kits/master-data';
+import type { ClientListApi, SaveApi, SaveInput, StatusInput } from '@/kits/master-data';
 import { get, post, type ApiError } from '@/shared/api';
 import { useBu, type BusinessUnit } from '@/shared/session';
 import { UOM_API } from './constants';
@@ -76,9 +76,10 @@ function useSetUomStatus() {
   });
 }
 
-export const uomApi: CrudApi<UomDto, UomFormValues> = {
+export const uomApi: ClientListApi<UomDto> & SaveApi<UomDto, UomFormValues> = {
   mode: 'client',
   useList: useUomList,
   useSave: useSaveUom,
   useSetStatus: useSetUomStatus,
+  useDelete: () => null,
 };

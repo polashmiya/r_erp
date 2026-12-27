@@ -1,11 +1,10 @@
 import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldGrid, FieldInput } from '@/shared/ui';
+import { upperText } from '@/shared/utils';
 import { uomApi } from '../api';
 import { UOM_MAX_LENGTH } from '../constants';
 import type { UomDto, UomFormValues } from '../types';
-
-const toUpper = (value: unknown) => (typeof value === 'string' ? value.toUpperCase() : value);
 
 export function UomFormFields({ editing }: { editing?: UomDto }) {
   const { t } = useTranslation();
@@ -27,7 +26,7 @@ export function UomFormFields({ editing }: { editing?: UomDto }) {
         name="UomCode"
         label={t('uom.fieldCode')}
         rules={[required(t('uom.fieldCode'))]}
-        normalize={toUpper}
+        normalize={upperText}
         help={hint}
         validateStatus={hint ? (taken ? 'warning' : 'success') : undefined}
         extra={editing ? t('uom.codeLocked') : undefined}

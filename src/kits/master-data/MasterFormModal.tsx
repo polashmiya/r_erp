@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormModal } from '@/shared/ui';
 import type { MasterRecord } from './client-list';
-import type { CrudApi } from './crud-api';
+import type { SaveApi } from './crud-api';
 import { messageOf } from './message';
 
 export interface MasterFormModalProps<Row, Values> {
@@ -12,7 +12,7 @@ export interface MasterFormModalProps<Row, Values> {
   title: string;
   subtitle?: ReactNode;
   form: FormInstance<Values>;
-  api: CrudApi<Row, Values>;
+  api: SaveApi<Row, Values>;
   record: MasterRecord<Row>;
   row?: Row;
   initialValues: Partial<Values>;

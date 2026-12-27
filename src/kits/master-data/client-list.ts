@@ -9,9 +9,9 @@ export interface MasterRecord<Row> {
   id: (row: Row) => number;
   name: (row: Row) => string;
   isActive: (row: Row) => boolean;
-  updatedAt: (row: Row) => string | null;
-  search: (row: Row) => (string | null | undefined)[];
-  sort: Record<string, (row: Row) => SortValue>;
+  updatedAt?: (row: Row) => string | null;
+  search?: (row: Row) => (string | null | undefined)[];
+  sort?: Record<string, (row: Row) => SortValue>;
 }
 
 export interface ClientListQuery {
@@ -37,7 +37,7 @@ function compare(a: SortValue, b: SortValue) {
 export function clientList<Row>(all: Row[], query: ClientListQuery, record: MasterRecord<Row>) {
   const text = query.search.trim().toLowerCase();
   const matches = text
-    ? all.filter((row) => record.search(row).some((value) => value?.toLowerCase().includes(text)))
+    ? all.filter((row) => record.search?.(row).some((value) => value?.toLowerCase().includes(text)))
     : all;
   const active = matches.filter(record.isActive);
   const counts = {
@@ -53,11 +53,11 @@ export function clientList<Row>(all: Row[], query: ClientListQuery, record: Mast
         ? matches.filter((row) => !record.isActive(row))
         : matches;
 
-  const getters: MasterRecord<Row>['sort'] = {
+  const getters: Record<string, (row: Row) => SortValue> = {
     [ID_SORT]: record.id,
     [STATUS_SORT]: (row) => Number(record.isActive(row)),
     [UPDATED_SORT]: (row) => {
-      const updated = record.updatedAt(row);
+      const updated = record.updatedAt?.(row);
       return updated ? Date.parse(updated) : null;
     },
     ...record.sort,

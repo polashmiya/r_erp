@@ -12,7 +12,10 @@ declare module 'axios' {
   }
 }
 
-export type RequestOptions = Pick<AxiosRequestConfig, 'allowUnauthorized' | 'signal' | 'headers'>;
+export type RequestOptions = Pick<
+  AxiosRequestConfig,
+  'allowUnauthorized' | 'signal' | 'headers' | 'params' | 'timeout'
+>;
 
 export const http = axios.create({
   baseURL: env.apiOrigin,
@@ -56,6 +59,12 @@ http.interceptors.response.use(
 
 export function get<T>(url: string, params?: object, options?: RequestOptions): Promise<T> {
   return http.get(url, { params, ...options }).then((response) => unwrap<T>(response.data));
+}
+
+export function getFile(url: string, params?: object): Promise<Blob> {
+  return http
+    .get<Blob>(url, { params, responseType: 'blob', timeout: appConfig.uploadTimeout })
+    .then((response) => response.data);
 }
 
 export function post<T>(url: string, body?: unknown, options?: RequestOptions): Promise<T> {

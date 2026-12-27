@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const servers = {
   session: { port: 5180, specs: /auth\.spec\.ts/ },
-  proposed: { port: 5181, specs: /uom\.spec\.ts/ },
+  proposed: { port: 5181, specs: /(?<!auth)\.spec\.ts/ },
 };
 
 const url = (port: number) => `http://localhost:${port}`;

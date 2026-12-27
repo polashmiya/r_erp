@@ -1,3 +1,5 @@
+import { attachmentResources } from '@/kits/attachments';
+import { lookupResources } from '@/kits/lookups';
 import { masterDataResources } from '@/kits/master-data';
 import { authResources } from '@/modules/auth';
 import { dashboardResources } from '@/modules/dashboard';
@@ -39,5 +41,7 @@ export const appResources = mergeResources(
   dashboardResources,
   profileResources,
   masterDataResources,
+  lookupResources,
+  attachmentResources,
   systemSetupResources,
 );

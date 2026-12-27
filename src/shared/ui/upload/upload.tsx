@@ -1,6 +1,6 @@
 import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { Button, Upload, type UploadFile, type UploadProps } from 'antd';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProgressBar } from '@/shared/ui/data-display/BarList';
 
@@ -69,7 +69,15 @@ function fileSize(bytes?: number) {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-export function FileItem({ file, onRemove }: { file: UploadFile; onRemove?: () => void }) {
+export function FileItem({
+  file,
+  extra,
+  onRemove,
+}: {
+  file: UploadFile;
+  extra?: ReactNode;
+  onRemove?: () => void;
+}) {
   const { t } = useTranslation();
   const { icon, tone } = fileIcon(file.name);
   const uploading = file.status === 'uploading';
@@ -83,10 +91,11 @@ export function FileItem({ file, onRemove }: { file: UploadFile; onRemove?: () =
           <ProgressBar percent={file.percent ?? 0} label={file.name} />
         ) : (
           <span className="erp-file__meta">
-            {[fileSize(file.size), t('upload.ready')].filter(Boolean).join(' · ')}
+            {[fileSize(file.size), !extra && t('upload.ready')].filter(Boolean).join(' · ')}
           </span>
         )}
       </div>
+      {extra}
       {onRemove && (
         <Button
           type="text"
