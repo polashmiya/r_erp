@@ -12,6 +12,7 @@ export {
   formatMoneyCompact,
   formatNumber,
   formatPercent,
+  formatUtcDateTime,
   initials,
   pageRange,
   setCurrency,

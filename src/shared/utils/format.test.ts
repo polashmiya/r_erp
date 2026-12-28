@@ -3,11 +3,13 @@ import {
   currencyCode,
   formatBytes,
   formatDate,
+  formatDateTime,
   formatDelta,
   formatMoney,
   formatMoneyCompact,
   formatNumber,
   formatPercent,
+  formatUtcDateTime,
   initials,
   pageRange,
   setCurrency,
@@ -73,5 +75,12 @@ describe('text helpers', () => {
 
   it('formats dates in the design format', () => {
     expect(formatDate('2026-11-02')).toBe('2 Nov 2026');
+  });
+
+  it('shows a UTC time of the server in local time', () => {
+    const local = formatDateTime(new Date(Date.UTC(2026, 11, 28, 10, 20)));
+    expect(formatUtcDateTime('2026-12-28T10:20:00.123')).toBe(local);
+    expect(formatUtcDateTime('2026-12-28T10:20:00Z')).toBe(local);
+    expect(formatUtcDateTime(null)).toBe('—');
   });
 });

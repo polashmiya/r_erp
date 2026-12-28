@@ -98,6 +98,11 @@ export function formatDateTime(value: ConfigType): string {
   return formatDate(value, DATE_TIME_FORMAT);
 }
 
+const HAS_ZONE = /(Z|[+-]\d{2}:\d{2})$/;
+
+export const formatUtcDateTime = (value: string | null | undefined): string =>
+  formatDateTime(value && !HAS_ZONE.test(value) ? `${value}Z` : value);
+
 export function initials(name: string | null | undefined, max = 2): string {
   const all = (name ?? '').trim().split(/\s+/).filter(Boolean);
   const lettered = all.filter((w) => /^\p{L}/u.test(w));

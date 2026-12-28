@@ -12,7 +12,7 @@ import { useRoleOptions } from '@/modules/system-setup/user-role/api';
 import { useListState, type ListState } from '@/shared/hooks';
 import { usePermission } from '@/shared/session';
 import { AppIcon, InitialsTile, StatusTag, TitleCell, type RowAction } from '@/shared/ui';
-import { formatDateTime, type CsvColumn } from '@/shared/utils';
+import { formatUtcDateTime, type CsvColumn } from '@/shared/utils';
 import { userApi, useSetUserLock } from '../api';
 import { LOCKED, USER_CREATE, USER_EXPORT_FILE, USER_LOCATION, userEditPath } from '../constants';
 import type { UserRow } from '../types';
@@ -87,7 +87,7 @@ export function UserListPage() {
     {
       key: 'lastLogin',
       title: t('user.colLastLogin'),
-      render: (_value, row) => formatDateTime(row.lastLoginDate),
+      render: (_value, row) => formatUtcDateTime(row.lastLoginDate),
     },
     {
       key: 'lock',
@@ -103,7 +103,7 @@ export function UserListPage() {
     { header: t('user.fieldEmail'), value: (row) => row.email },
     { header: t('user.fieldPhone'), value: (row) => row.phoneNumber },
     { header: t('user.fieldRole'), value: (row) => row.role },
-    { header: t('user.colLastLogin'), value: (row) => formatDateTime(row.lastLoginDate) },
+    { header: t('user.colLastLogin'), value: (row) => formatUtcDateTime(row.lastLoginDate) },
     { header: t('user.colLock'), value: lockText },
   ];
 

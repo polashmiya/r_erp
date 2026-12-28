@@ -13,7 +13,7 @@ import {
   FormPageLayout,
   SwitchList,
 } from '@/shared/ui';
-import { formatDateTime } from '@/shared/utils';
+import { formatUtcDateTime } from '@/shared/utils';
 import { fieldErrors, newLoginId, useSaveUser } from '../api';
 import { USER_LOCATION } from '../constants';
 import { EMPTY_SCOPE, scopeProblem, toScopeValue, type ScopeValue } from '../scope';
@@ -134,13 +134,14 @@ export function UserForm({ row, tree }: { row?: UserDetailsDto; tree: ScopeTreeD
                     {
                       key: 'lastLogin',
                       label: t('user.colLastLogin'),
-                      value: row.LastLoginDate && formatDateTime(row.LastLoginDate),
+                      value: row.LastLoginDate && formatUtcDateTime(row.LastLoginDate),
                     },
                     {
                       key: 'passwordChanged',
                       label: t('user.passwordChanged'),
                       value:
-                        row.LastPasswordChangedDate && formatDateTime(row.LastPasswordChangedDate),
+                        row.LastPasswordChangedDate &&
+                        formatUtcDateTime(row.LastPasswordChangedDate),
                     },
                   ]}
                 />
