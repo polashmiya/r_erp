@@ -46,7 +46,8 @@ export function CardList<T>({
   const selected = selection?.selectedKeys ?? [];
   const [title, ...rest] = columns.filter((c) => c.key !== SERIAL_COLUMN_KEY);
   const status = rest.find((c) => STATUS_COLUMN_KEYS.includes(String(c.key)));
-  const amount = rest.find((c) => c !== status && c.align === 'end');
+  const amount =
+    rest.find((c) => c.isAmount) ?? rest.find((c) => c !== status && c.align === 'end');
   const meta = rest.filter((c) => c !== status && c !== amount).slice(0, CARD_META_COLUMNS);
 
   const sortOptions = columns

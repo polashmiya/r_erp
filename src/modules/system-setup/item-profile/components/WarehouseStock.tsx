@@ -1,8 +1,8 @@
 import type { TableColumnsType } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { DataTable } from '@/shared/ui';
+import { formatQuantity } from '@/shared/utils';
 import { useItemStock } from '../api';
-import { formatQuantity } from '../format';
 import type { ItemWarehouseStockDto } from '../types';
 
 export function WarehouseStock({ itemId }: { itemId: number }) {

@@ -11,6 +11,7 @@ export * from './icons';
 export * from './navigation';
 export * from './overlays';
 export * from './page';
+export * from './print';
 export * from './shell';
 export * from './table';
 export * from './templates';

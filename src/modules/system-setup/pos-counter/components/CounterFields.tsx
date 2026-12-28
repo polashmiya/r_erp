@@ -1,11 +1,14 @@
 import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { OptionSelect, toItems, withSaved, type OptionSource } from '@/kits/lookups';
 import {
+  OptionSelect,
+  toItems,
   useBranchOptions,
-  useLocationOptions,
   useWarehouseOptions,
-} from '@/modules/system-setup/location/api';
+  withSaved,
+  type OptionSource,
+} from '@/kits/lookups';
+import { useLocationOptions } from '@/modules/system-setup/location/api';
 import { Field, FieldInput, FieldSection } from '@/shared/ui';
 import { useCounterMessages, useNextCounterCode } from '../api';
 import { COUNTER_LOCATION_TYPE, COUNTER_NAME_MAX } from '../constants';

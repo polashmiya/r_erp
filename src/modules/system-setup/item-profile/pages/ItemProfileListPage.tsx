@@ -22,7 +22,7 @@ import {
   TitleCell,
   type ListFilterDef,
 } from '@/shared/ui';
-import { formatMoney, formatPercent, type CsvColumn } from '@/shared/utils';
+import { formatMoney, formatPercent, formatQuantity, type CsvColumn } from '@/shared/utils';
 import { itemApi, useItemTypeOptions, useSupplierOptions } from '../api';
 import { ItemImage } from '../components/ItemImage';
 import { WarehouseStock } from '../components/WarehouseStock';
@@ -34,7 +34,6 @@ import {
   itemViewPath,
   STOCK_LEVELS,
 } from '../constants';
-import { formatQuantity } from '../format';
 import { managerCode } from '../request';
 import type { ItemFilters, ItemListDto } from '../types';
 

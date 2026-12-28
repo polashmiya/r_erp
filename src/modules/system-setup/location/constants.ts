@@ -8,8 +8,6 @@ export const LOCATION_API = {
   create: `${base}/CreateLocation`,
   edit: `${base}/EditLocation`,
   toggleStatus: `${base}/ToggleLocationStatus`,
-  branches: '/Reports/GetBranchListByUserPermission',
-  warehouses: '/Reports/GetWarehouseListByUserPermission',
 };
 
 export const LOCATION_EXPORT_FILE = 'Location';

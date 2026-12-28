@@ -42,17 +42,25 @@ function subModule(id: number, name: string, icon: string, features: MenuFeature
   };
 }
 
-function systemSetup(subModules: MenuModuleDto['SubModules']): MenuModuleDto {
+function module(
+  id: number,
+  name: string,
+  icon: string,
+  subModules: MenuModuleDto['SubModules'],
+): MenuModuleDto {
   return {
-    ModuleID: 1,
-    ModuleName: 'System Setup',
-    ModuleIcon: 'ri-settings-3-line',
-    ModuleSerial: 1,
+    ModuleID: id,
+    ModuleName: name,
+    ModuleIcon: icon,
+    ModuleSerial: id,
     Location: null,
     Remarks: null,
     SubModules: subModules,
   };
 }
+
+const systemSetup = (subModules: MenuModuleDto['SubModules']) =>
+  module(1, 'System Setup', 'ri-settings-3-line', subModules);
 
 const adminMenu = [
   systemSetup([
@@ -86,6 +94,11 @@ const adminMenu = [
       feature('POS Counter Setup', '/POS/CounterSetup'),
       feature('Counter Message Setup', '/POS/CounterMessageSetup'),
       feature('Wallet', '/POS/WalletSetup'),
+    ]),
+  ]),
+  module(2, 'Procurement', 'ri-shopping-cart-line', [
+    subModule(20, 'Purchase', 'ri-shopping-cart-line', [
+      feature('Purchase Receive', '/Procurement/PurchaseReceive'),
     ]),
   ]),
 ];

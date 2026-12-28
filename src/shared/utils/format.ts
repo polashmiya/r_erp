@@ -43,6 +43,11 @@ export function formatNumber(value: number | null | undefined, fractionDigits = 
   }).format(value);
 }
 
+const QUANTITY_DECIMALS = 2;
+
+export const formatQuantity = (value: number | null | undefined): string =>
+  formatNumber(value, Number.isInteger(value) ? 0 : QUANTITY_DECIMALS);
+
 export function formatMoney(
   value: number | null | undefined,
   { symbol = true }: { symbol?: boolean } = {},

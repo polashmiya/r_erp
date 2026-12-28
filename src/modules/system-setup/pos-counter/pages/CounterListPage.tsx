@@ -2,7 +2,7 @@ import { App, type TableColumnsType } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { toFilterOptions } from '@/kits/lookups';
+import { toFilterOptions, useBranchOptions, useWarehouseOptions } from '@/kits/lookups';
 import {
   MASTER_PAGE_SIZE,
   MasterListPage,
@@ -10,7 +10,6 @@ import {
   type MasterRecord,
   type StatusView,
 } from '@/kits/master-data';
-import { useBranchOptions, useWarehouseOptions } from '@/modules/system-setup/location/api';
 import { useListState, type ListState } from '@/shared/hooks';
 import { usePermission } from '@/shared/session';
 import { AppIcon, InitialsTile, SoftTag, TitleCell } from '@/shared/ui';

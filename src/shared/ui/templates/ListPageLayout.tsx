@@ -68,6 +68,7 @@ export interface ListPageLayoutProps<
   mobileCards?: boolean;
   pageSizeOptions?: number[];
   defaultHidden?: string[];
+  totals?: Record<string, ReactNode>;
 }
 
 const SEARCH_KEY = '/';
@@ -118,6 +119,7 @@ export function ListPageLayout<
   mobileCards = true,
   pageSizeOptions,
   defaultHidden = DEFAULT_HIDDEN,
+  totals,
 }: ListPageLayoutProps<T, F, V, S>) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -157,7 +159,9 @@ export function ListPageLayout<
           isCopy: false,
           align: 'end',
           fixed: 'right',
-          width: rowActionsWidth(rows?.[0] && rowActions(rows[0])),
+          width: rows?.length
+            ? Math.max(...rows.map((row) => rowActionsWidth(rowActions(row))))
+            : rowActionsWidth(),
           render: (_value, row) => <RowActions actions={rowActions(row)} compact={phone} />,
         },
       ]
@@ -272,6 +276,7 @@ export function ListPageLayout<
           header={filterRow}
           settingsKey={pathname}
           defaultHidden={defaultHidden}
+          totals={totals}
           rowKey={rowKey}
           columns={[serialColumn, ...columns, ...actionColumns]}
           dataSource={rows}

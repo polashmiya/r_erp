@@ -1,7 +1,7 @@
 import { Form, type TableColumnsType } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toFilterOptions } from '@/kits/lookups';
+import { toFilterOptions, useBranchOptions } from '@/kits/lookups';
 import {
   MASTER_PAGE_SIZE,
   MasterFormModal,
@@ -17,7 +17,7 @@ import { useListState } from '@/shared/hooks';
 import { useBu } from '@/shared/session';
 import { FilterSelect, InitialsTile, SoftTag, TitleCell } from '@/shared/ui';
 import { formatDate, formatNumber, type CsvColumn } from '@/shared/utils';
-import { locationApi, useBranchOptions } from '../api';
+import { locationApi } from '../api';
 import { LocationFormFields } from '../components/LocationFormFields';
 import { LOCATION_EXPORT_FILE, LOCATION_LOCATION } from '../constants';
 import type { LocationDto, LocationFormValues } from '../types';

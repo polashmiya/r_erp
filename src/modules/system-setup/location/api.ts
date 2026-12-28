@@ -5,12 +5,10 @@ import { get, post, type ApiError, type Paged } from '@/shared/api';
 import { useBu, type BusinessUnit } from '@/shared/session';
 import { LOCATION_API } from './constants';
 import type {
-  BranchDto,
   LocationDto,
   LocationFormValues,
   LocationLookupDto,
   LocationRequestDto,
-  WarehouseDto,
 } from './types';
 
 export function toLocationRequest(
@@ -81,36 +79,5 @@ export function useLocationOptions(
         (row) => row.LocationID,
         (row) => row.LocationName,
       ),
-  });
-}
-
-export function useBranchOptions() {
-  const bu = useBu();
-  return useQuery<LookupItem[], ApiError>({
-    queryKey: unitQueryKey(bu, 'branch', 'options'),
-    queryFn: async ({ signal }) =>
-      toItems(
-        await get<BranchDto[]>(LOCATION_API.branches, unitParams(bu), { signal }),
-        (row) => row.BranchID,
-        (row) => row.BranchName.trim(),
-      ),
-  });
-}
-
-export function useWarehouseOptions(branchId?: number) {
-  const bu = useBu();
-  return useQuery<LookupItem[], ApiError>({
-    queryKey: unitQueryKey(bu, 'warehouse', 'options', branchId),
-    queryFn: async ({ signal }) =>
-      toItems(
-        await get<WarehouseDto[]>(
-          LOCATION_API.warehouses,
-          { ...unitParams(bu), branchIds: branchId },
-          { signal },
-        ),
-        (row) => row.WarehouseID,
-        (row) => row.WarehouseName.trim(),
-      ),
-    enabled: !!branchId,
   });
 }

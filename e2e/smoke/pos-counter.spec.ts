@@ -203,6 +203,7 @@ test('POS Counter with faked answers: create, edit, assign users, status and cop
     await expect(page.getByRole('combobox', { name: 'Counter location' })).toBeEnabled();
     await page.getByRole('combobox', { name: 'Branch' }).click();
     await optionsOf(page).nth(1).click();
+    await expect(optionsOf(page)).toHaveCount(0);
     await expect(page.getByRole('combobox', { name: 'Counter location' })).toBeDisabled();
     await chooseFirst(page, 'Warehouse');
     await chooseFirst(page, 'Message');

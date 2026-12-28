@@ -3,6 +3,7 @@ import { lookupResources } from '@/kits/lookups';
 import { masterDataResources } from '@/kits/master-data';
 import { authResources } from '@/modules/auth';
 import { dashboardResources } from '@/modules/dashboard';
+import { procurementResources } from '@/modules/procurement';
 import { profileResources } from '@/modules/profile';
 import { systemSetupResources } from '@/modules/system-setup';
 import { mergeResources, type AppResources } from '@/shared/i18n';
@@ -43,5 +44,6 @@ export const appResources = mergeResources(
   masterDataResources,
   lookupResources,
   attachmentResources,
+  procurementResources,
   systemSetupResources,
 );

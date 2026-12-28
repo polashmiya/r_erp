@@ -1,6 +1,6 @@
 import { Grid, Pagination, Select, Skeleton, Table, type TableProps } from 'antd';
 import type { ColumnType } from 'antd/es/table';
-import { useState, type HTMLAttributes, type Key, type ReactNode } from 'react';
+import { Fragment, useState, type HTMLAttributes, type Key, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ListSort } from '@/shared/hooks/useListState';
 import { formatNumber, pageRange } from '@/shared/utils/format';
@@ -15,6 +15,7 @@ import {
   PICKER_COLUMN_KEY,
   ROW_ACTION_PADDING,
   ROW_ACTION_SIZE,
+  SERIAL_COLUMN_KEY,
 } from './constants';
 import { ResizableHeaderCell } from './ResizableHeaderCell';
 import { CardList } from './CardList';
@@ -23,6 +24,7 @@ import { arrange, useTableSettings } from './table-settings';
 declare module 'antd/es/table/interface' {
   interface ColumnType {
     isCopy?: boolean;
+    isAmount?: boolean;
   }
 }
 
@@ -57,6 +59,7 @@ export interface DataTableProps<T> extends Omit<
   defaultHidden?: string[];
   lockedColumns?: string[];
   mobileCards?: boolean;
+  totals?: Record<string, ReactNode>;
 }
 
 const columnKey = <T,>(column: ColumnType<T>, index: number) =>
@@ -93,6 +96,7 @@ export function DataTable<T extends object>({
   defaultHidden,
   lockedColumns = [],
   mobileCards = false,
+  totals,
   columns = [],
   locale,
   ...tableProps
@@ -223,6 +227,19 @@ export function DataTable<T extends object>({
   ) : (
     locale?.emptyText
   );
+  const hasTotals = !!totals && !!tableProps.dataSource?.length;
+  const totalLabelKey = visibleColumns.find(
+    ({ key }) => key !== SERIAL_COLUMN_KEY && totals?.[String(key)] === undefined,
+  )?.key;
+  const totalsRow = () => (
+    <Table.Summary.Row>
+      {tableColumns.map((column, index) => (
+        <Table.Summary.Cell key={String(column.key)} index={index} align={column.align}>
+          {column.key === totalLabelKey ? t('table.total') : totals?.[String(column.key)]}
+        </Table.Summary.Cell>
+      ))}
+    </Table.Summary.Row>
+  );
   const { rowKey } = tableProps;
   const keyOf = (row: T, index: number): Key =>
     typeof rowKey === 'function'
@@ -285,6 +302,7 @@ export function DataTable<T extends object>({
                 : undefined
             }
             locale={{ ...locale, emptyText }}
+            summary={hasTotals ? totalsRow : undefined}
             {...tableProps}
             components={{
               ...tableProps.components,
@@ -293,6 +311,19 @@ export function DataTable<T extends object>({
             onChange={onChange}
           />
         </div>
+      )}
+
+      {cards && hasTotals && (
+        <dl className="erp-dl-inline erp-table__totals">
+          {visibleColumns
+            .filter((column) => totals[String(column.key)] !== undefined)
+            .map((column) => (
+              <Fragment key={column.key}>
+                <dt>{column.title as ReactNode}</dt>
+                <dd>{totals[String(column.key)]}</dd>
+              </Fragment>
+            ))}
+        </dl>
       )}
 
       {pagination && range && (

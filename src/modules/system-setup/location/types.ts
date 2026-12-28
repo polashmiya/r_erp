@@ -33,18 +33,6 @@ export interface LocationLookupDto {
   IsActive: boolean;
 }
 
-export interface BranchDto {
-  BranchID: number;
-  BranchName: string;
-  BranchCode: string;
-}
-
-export interface WarehouseDto {
-  WarehouseID: number;
-  WarehouseName: string;
-  WarehouseCode: string;
-}
-
 export interface LocationRequestDto {
   AccountID: number;
   BusinessUnitID: number;

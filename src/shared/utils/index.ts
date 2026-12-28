@@ -1,3 +1,4 @@
+export { amountInWords } from './amount-in-words';
 export {
   API_DATE_FORMAT,
   currencyCode,
@@ -12,6 +13,7 @@ export {
   formatMoneyCompact,
   formatNumber,
   formatPercent,
+  formatQuantity,
   formatUtcDateTime,
   initials,
   pageRange,

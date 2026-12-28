@@ -49,6 +49,7 @@ What works today:
 | Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile               |
 | Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                          |
 | POS                | POS Counter, Counter Message, Wallet                                                                                          |
+| Purchase           | Purchase Receive (drafts, receive, batches, free items, print)                                                                |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -62,7 +63,9 @@ Left out on purpose, because the server or the plan has no place for it yet:
 
 Not checked on real data: running, cancelling and downloading a database backup (the test account
 gets 403), assigning a counter message to a counter, a user who may see only some branches, an item
-barcode made by the server, and saving a child item.
+barcode made by the server, and saving a child item. The final Receive of a Purchase Receive posts
+stock and can never be undone, so it was checked with faked answers only; drafts were checked on
+real data.
 
 ## What is real and what is mocked
 
@@ -214,7 +217,7 @@ normal screen, L a screen with many rules.
 
 | #   | Screen                   | URL                                   | What it does                                                                                      | Size | Status |
 | --- | ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- | ------ |
-| 2   | Purchase Receive         | `/Procurement/PurchaseReceive`        | List, view, print; form with item search and barcode, free items, VAT, discount; Draft → Received | L    | To do  |
+| 2   | Purchase Receive         | `/Procurement/PurchaseReceive`        | List, view, print; form with item search and barcode, free items, VAT, discount; Draft → Received | L    | Done   |
 | 3   | Purchase Return          | `/Procurement/PurchaseReturn`         | With a GRN or without one; Pending → Approved, Rejected or Cancelled; history, print              | L    | To do  |
 | 4   | Purchase Return Approval | `/Procurement/PurchaseReturnApproval` | Approve, or reject with a reason                                                                  | S    | To do  |
 | 5   | Supplier Payment         | `/Accounts/SupplierPayment`           | Due, invoice and paid lists; pay a supplier or chosen GRNs; cancel a payment; voucher PDF         | L    | To do  |
@@ -307,11 +310,11 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 
 ### Kits in `src/kits`
 
-| Kit           | What it gives                                                                                                                       |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `master-data` | `MasterListPage` and `MasterFormModal`, lists in the browser (`CrudApi`) or paged by the server (`createPagedList`), status, export |
-| `lookups`     | `OptionSelect` for dropdowns that depend on each other, `withSaved` to keep a saved value that is no longer in the list             |
-| `attachments` | `createAttachments` and `AttachmentsPanel`: list, upload, download and remove the files of a record                                 |
+| Kit           | What it gives                                                                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `master-data` | `MasterListPage` and `MasterFormModal`, lists in the browser (`CrudApi`) or paged by the server (`createPagedList`), status, export                                                  |
+| `lookups`     | `OptionSelect` for dropdowns that depend on each other, `withSaved` to keep a saved value that is no longer in the list, options of branches, warehouses, departments and categories |
+| `attachments` | `createAttachments` and `AttachmentsPanel`: list, upload, download and remove the files of a record                                                                                  |
 
 ### Open items
 
@@ -333,7 +336,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Done on real data; backup actions not verified (403)       |
 | P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Waits for the backend                                      |
 | P8 Password reset | An admin resets a user's password                                                                                                                      | Done on real data                                          |
-| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | To do                                                      |
+| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | In progress (1 of 4)                                       |
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | To do                                                      |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | To do                                                      |
 | P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | To do                                                      |
@@ -346,6 +349,11 @@ command palette, theme panel, profile menu, business-unit switcher), login layou
 (list, form, details, wizard, section tabs), data table with column picker, fields, filters, form
 modal, drawer, confirm, upload, status tags, stat cards, charts, result pages and hooks
 (`useListState`, `useDisclosure`, `useUnsavedGuard`, `useHotkey`).
+
+Added for the document screens (Purchase Receive is the example): a `totals` row on `DataTable` and
+`ListPageLayout`, `isAmount` on the column a phone card shows as its amount, `standalone` on a form
+submit action (its own button beside the main one, also Ctrl+Enter), `PrintSheet` (A4, always
+light), `amountInWords` (Lakh and Crore, both languages) and `formatQuantity`.
 
 Copy in tables: every `DataTable` cell shows a copy button on hover and copies the text the user
 sees (decorative parts marked `aria-hidden`, like initials tiles, are skipped). Set

@@ -12,13 +12,12 @@ import {
   StatusTag,
   type RecordHeaderProps,
 } from '@/shared/ui';
-import { formatMoney, formatNumber, formatPercent, initials } from '@/shared/utils';
+import { formatMoney, formatNumber, formatPercent, formatQuantity, initials } from '@/shared/utils';
 import { itemAttachments, useItem } from '../api';
 import { ItemImage } from '../components/ItemImage';
 import { ManagedNotice } from '../components/ManagedNotice';
 import { WarehouseStock } from '../components/WarehouseStock';
 import { ITEM_PROFILE_LOCATION, itemCopyPath, itemEditPath } from '../constants';
-import { formatQuantity } from '../format';
 import { managerCode } from '../request';
 import type { ItemDto } from '../types';
 

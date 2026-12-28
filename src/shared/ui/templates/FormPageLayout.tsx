@@ -24,6 +24,7 @@ export interface FormSubmitAction {
   variant?: ActionVariant;
   validate?: 'all' | string[];
   hidden?: boolean;
+  standalone?: boolean;
 }
 
 export interface FormPageLayoutProps<T> {
@@ -129,6 +130,24 @@ export function FormPageLayout<T extends object>({
     enabled: !saving,
   });
 
+  const toItem = (action: FormSubmitAction): ActionItem => ({
+    key: action.key,
+    label: action.label,
+    icon: action.icon,
+    description: action.description,
+    onClick: () => submit(action),
+  });
+
+  const standalone = submitActions.filter(
+    (action) => action.standalone && !action.hidden && action !== saveAction,
+  );
+
+  useHotkey(
+    'Enter',
+    (event) => standalone[0] && !isInDialog(event.target) && void submit(standalone[0]),
+    { mod: true, enabled: !saving && standalone.length > 0 },
+  );
+
   const saveDraft = async () => {
     if (!draft) return;
     try {
@@ -143,14 +162,8 @@ export function FormPageLayout<T extends object>({
   const cancel: ActionItem = { key: 'cancel', label: t('common.cancel'), onClick: goBack };
   const extra: ActionItem[] = [
     ...submitActions
-      .filter((action) => action !== saveAction && !action.hidden)
-      .map((action) => ({
-        key: action.key,
-        label: action.label,
-        icon: action.icon,
-        description: action.description,
-        onClick: () => submit(action),
-      })),
+      .filter((action) => action !== saveAction && !action.hidden && !action.standalone)
+      .map(toItem),
     ...(draft
       ? [
           {
@@ -176,20 +189,16 @@ export function FormPageLayout<T extends object>({
   ];
   const menu: ActionItem[] =
     saveAction && extra.length
-      ? [
-          {
-            key: saveAction.key,
-            label: saveAction.label,
-            icon: saveAction.icon,
-            description: t('common.saveHint'),
-            onClick: () => submit(saveAction),
-          },
-          ...extra,
-        ]
+      ? [{ ...toItem(saveAction), description: t('common.saveHint') }, ...extra]
       : [];
 
   const actions: ActionItem[] = saveAction
     ? [
+        ...standalone.map((action) => ({
+          ...toItem(action),
+          variant: action.variant,
+          disabled: saving,
+        })),
         {
           key: saveAction.key,
           label: saveAction.label,

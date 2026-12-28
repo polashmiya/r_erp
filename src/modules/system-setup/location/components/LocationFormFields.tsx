@@ -1,13 +1,12 @@
 import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { OptionSelect, withSaved } from '@/kits/lookups';
+import { OptionSelect, useBranchOptions, useWarehouseOptions, withSaved } from '@/kits/lookups';
 import {
   useLocationGroupOptions,
   useLocationTypeOptions,
 } from '@/modules/system-setup/location-group/api';
 import { Field, FieldGrid, FieldInput } from '@/shared/ui';
 import { formatNumber } from '@/shared/utils';
-import { useBranchOptions, useWarehouseOptions } from '../api';
 import { LOCATION_MAX_LENGTH } from '../constants';
 import type { LocationDto, LocationFormValues } from '../types';
 
