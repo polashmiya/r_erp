@@ -6,12 +6,15 @@ export interface HotkeyOptions {
   enabled?: boolean;
 }
 
+export const isInDialog = (target: EventTarget | null) =>
+  target instanceof Element && !!target.closest('[role="dialog"]');
+
 function isTyping(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
   return (
     target.isContentEditable ||
     ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
-    !!target.closest('[role="dialog"]')
+    isInDialog(target)
   );
 }
 

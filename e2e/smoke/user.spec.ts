@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
+import { hasAccount, NEEDS_ACCOUNT, signIn, submitLogin, testCode } from '../support/session';
 
 const USER_ROOT = '/SystemSetup/User';
 const USER_URL = `${USER_ROOT}/Index`;
@@ -11,8 +11,9 @@ const PHONE = '01000000000';
 
 test.skip(!hasAccount, NEEDS_ACCOUNT);
 
-test('User on the real server: list, one reused test user, edit, lock and status', async ({
+test('User on the real server: list, one reused test user, edit, password reset, lock and status', async ({
   page,
+  browser,
 }) => {
   test.slow();
   const lastName = `smoke ${testCode()}`;
@@ -112,6 +113,47 @@ test('User on the real server: list, one reused test user, edit, lock and status
     await expect(page.getByText(`“ZZT ${lastName}” saved`)).toBeVisible();
     await expect(row).toContainText(`ZZT ${lastName}`);
     await expect(row).toContainText(ROLE);
+  });
+
+  await test.step('reset the password; the shortcut saves the dialog, not the page', async () => {
+    const password = `Zz1!${randomUUID()}`;
+    const newPassword = dialog.getByRole('textbox', { name: 'New password', exact: true });
+    const confirmPassword = dialog.getByRole('textbox', { name: 'Confirm new password' });
+    const updates: string[] = [];
+    page.on('request', (r) => r.url().includes('/UpdateUser?') && updates.push(r.url()));
+
+    await row.getByRole('button', { name: 'Edit' }).click();
+    await field('Last name').fill('not saved');
+    await page.getByRole('button', { name: 'Reset password' }).click();
+    await newPassword.fill('weak');
+    await dialog.getByRole('button', { name: 'Reset password' }).click();
+    await expect(dialog.getByText('The passwords do not match')).toBeVisible();
+
+    await newPassword.fill(password);
+    await confirmPassword.fill(password);
+    await confirmPassword.press('Control+s');
+    await expect(page.getByText(`Password of “ZZT ${lastName}” reset`)).toBeVisible();
+    await expect(dialog).toBeHidden();
+    await expect(field('Last name')).toHaveValue('not saved');
+    expect(updates).toEqual([]);
+
+    await page.getByRole('button', { name: 'Reset password' }).click();
+    await newPassword.fill(password);
+    await confirmPassword.fill(password);
+    await dialog.getByRole('button', { name: 'Reset password' }).click();
+    await expect(page.getByText(/cannot be same as current password/)).toBeVisible();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+    const other = await browser.newContext();
+    const userPage = await other.newPage();
+    await userPage.goto(new URL('/Account/Login', page.url()).href);
+    await submitLogin(userPage, LOGIN_ID, password);
+    await expect(userPage.getByText(/Your modules|Your password has to be changed/)).toBeVisible();
+    await other.close();
+
+    await field('Last name').fill(lastName);
+    expect(await findUser()).toBe(1);
   });
 
   await test.step('leave the user inactive and locked', async () => {

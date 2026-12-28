@@ -4,11 +4,11 @@ Read this first when you start on a new machine or a new session.
 
 ## Where we are
 
-Last updated: 27 December 2026.
+Last updated: 28 December 2026.
 
-**Every System Setup screen is built (P3 to P6)** and reads and writes the real test server, one
-commit per screen on branch `new-development-27`. Sign-in, `Me` and `Menu` are still mocked, because
-the backend has not deployed them (B-2, B-3). What is left is P7, and most of it is backend work.
+**Every System Setup screen is built (P3 to P6)**, reads and writes the real test server, and is on
+`main`. `Me` and `Menu` are still mocked, because the backend has not deployed them (B-2, B-3). Next
+are the other modules, P8 to P13 (see "Plan: the next modules"). P7, go-live, waits for the backend.
 
 **B-2 is written in the backend** (branch `retail-erp-web` in `RetailErp`, not deployed on 27
 December 2026): `Antiforgery`, `LoginApi`, `Me`, `Menu`, `LogoutApi`. Against a local backend the
@@ -42,20 +42,20 @@ What works today:
 
 ### Screens
 
-| Group              | Screens                                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| User Management    | User (access scope, lock), User Role (permission matrix, assign users), User Activity (log, details, summary)   |
-| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                   |
-| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile |
-| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                            |
-| POS                | POS Counter, Counter Message, Wallet                                                                            |
+| Group              | Screens                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| User Management    | User (access scope, lock, password reset), User Role (permission matrix, assign users), User Activity (log, details, summary) |
+| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                                 |
+| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile               |
+| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                          |
+| POS                | POS Counter, Counter Message, Wallet                                                                                          |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
 - Saving Business Configuration: the server has only the read endpoint.
 - Category images, and the display order and e-commerce switch of a category: not on the server.
-- Customer import (`ImportCustomers` with a dry run) and the Payment Ledger button of a supplier
-  (it belongs to Accounts): not built.
+- Customer import (`ImportCustomers` with a dry run): not built.
+- The Payment Ledger button of a supplier: planned, step 16.
 - The e-commerce part of an item (extra images, counts and its filter): not on the server.
 - A full customer or item export: the server returns at most 10,000 rows per call, so a longer list
   must be filtered first.
@@ -186,13 +186,126 @@ Notes:
 
 ## Next steps
 
-1. **P7, go-live.** Needs the backend: B-1, B-2, B-3, B-4 and B-6 in `docs/backend-requests.md`. When
-   B-2 is deployed, follow "Switching to the real server" and run every smoke test again.
-2. **The owner tries each screen** on the test server and lists what should change.
-3. **The next module** of the menu (Procurement, Inventory, POS, Accounts, Reports). Choose it with
-   the owner; the kits below are ready for it.
+1. **The next modules, P8 to P13**, step by step in the order of the plan below.
+2. **P7, go-live.** Waits for the backend: B-1, B-2, B-3, B-4 and B-6 in `docs/backend-requests.md`.
+   When B-2 is deployed, follow "Switching to the real server" and run every smoke test again.
+3. **The owner tries each screen** on the test server and lists what should change.
 
-The kits in `src/kits`:
+## Plan: the next modules
+
+The owner set the order on 28 December 2026: password reset, Procurement, Inventory, Production,
+Accounts, Reports. 28 steps, one commit each. Work from the top and set the status when a step is
+done.
+
+On 28 December 2026 every page below opened in the old app on the test server, and the main list or
+report endpoint of each one answered, except Supplier Analysis: it wants branches and warehouses
+first, so it is not seen with data yet. Saving is not tried yet for any of them.
+
+Size compares the screens with each other: S is a small dialog or a variant of a finished screen, M a
+normal screen, L a screen with many rules.
+
+### P8 Password reset
+
+| #   | Screen               | What it does                                                                | Size | Status |
+| --- | -------------------- | --------------------------------------------------------------------------- | ---- | ------ |
+| 1   | User: reset password | An admin sets a new password for a user (`/SystemSetup/User/ResetPassword`) | S    | Done   |
+
+### P9 Procurement
+
+| #   | Screen                   | URL                                   | What it does                                                                                      | Size | Status |
+| --- | ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- | ------ |
+| 2   | Purchase Receive         | `/Procurement/PurchaseReceive`        | List, view, print; form with item search and barcode, free items, VAT, discount; Draft → Received | L    | To do  |
+| 3   | Purchase Return          | `/Procurement/PurchaseReturn`         | With a GRN or without one; Pending → Approved, Rejected or Cancelled; history, print              | L    | To do  |
+| 4   | Purchase Return Approval | `/Procurement/PurchaseReturnApproval` | Approve, or reject with a reason                                                                  | S    | To do  |
+| 5   | Supplier Payment         | `/Accounts/SupplierPayment`           | Due, invoice and paid lists; pay a supplier or chosen GRNs; cancel a payment; voucher PDF         | L    | To do  |
+
+### P10 Inventory
+
+| #   | Screen                    | URL                                  | What it does                                                                          | Size | Status |
+| --- | ------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------- | ---- | ------ |
+| 6   | Dispose                   | `/Inventory/ItemDispose`             | List and form with stock per item; Draft → Pending → In Review → Approved or Rejected | L    | To do  |
+| 7   | Dispose Approval          | `/Inventory/ItemDisposeApproval`     | Send to review, approve, reject                                                       | S    | To do  |
+| 8   | Stock Adjustment          | `/Inventory/StockAdjustment`         | The same endpoints as Dispose with another type; the counted quantity is entered      | M    | To do  |
+| 9   | Stock Adjustment Approval | `/Inventory/StockAdjustmentApproval` | As step 7                                                                             | S    | To do  |
+
+### P11 Production
+
+| #   | Screen           | URL                          | What it does                                                                                                    | Size | Status |
+| --- | ---------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ---- | ------ |
+| 10  | Catalog Design   | `/Production/CatalogDesign`  | Designs with metals, image, automatic code, Excel import and export; locks design-managed items in Item Profile | L    | To do  |
+| 11  | Bill of Material | `/Production/BillOfMaterial` | Materials, outputs and overheads with a live cost preview from the server; default BOM                          | L    | To do  |
+
+### P12 Accounts
+
+| #   | Screen               | URL                              | What it does                                                                                               | Size | Status |
+| --- | -------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- | ------ |
+| 12  | Chart of Accounts    | `/Accounts/ChartOfAccountsSetup` | Classes, categories and account heads: create, edit, status, delete                                        | L    | To do  |
+| 13  | Bank Account         | `/Accounts/BankAccountSetup`     | List, form, details, new bank branch                                                                       | M    | To do  |
+| 14  | Journal Entry        | `/Accounts/JournalEntry`         | Six voucher types, voucher templates, change the date or delete a posted voucher, audit log                | L    | To do  |
+| 15  | Journal Approval     | `/Accounts/JournalApproval`      | Approve pending vouchers, one or many                                                                      | M    | To do  |
+| 16  | Financial Statements | `/Accounts/FinancialStatements`  | Ledger, Trial Balance, Income Statement, Balance Sheet; also the Payment Ledger button in Supplier Profile | L    | To do  |
+
+### P13 Reports
+
+| #   | Report              | URL                               | Size | Status |
+| --- | ------------------- | --------------------------------- | ---- | ------ |
+| 17  | Purchase Received   | `/Reports/PurchaseReceivedReport` | L    | To do  |
+| 18  | Purchase Return     | `/Reports/PurchaseReturnReport`   | M    | To do  |
+| 19  | Item Disposal       | `/Reports/ItemDisposalReport`     | M    | To do  |
+| 20  | Stock Adjustment    | `/Reports/StockAdjustmentReport`  | M    | To do  |
+| 21  | Supplier Analysis   | `/Reports/SupplierAnalysisReport` | M    | To do  |
+| 22  | Sales Analysis      | `/Reports/SalesAnalysisReport`    | M    | To do  |
+| 23  | Profit/Loss         | `/Reports/NetProfitLossReport`    | M    | To do  |
+| 24  | Discount            | `/Reports/DiscountReport`         | M    | To do  |
+| 25  | Customer Analysis   | `/Reports/CustomerAnalysis`       | M    | To do  |
+| 26  | Item Ledger         | `/Reports/ItemLedger`             | L    | To do  |
+| 27  | Payment Collections | `/Reports/PaymentReport`          | M    | To do  |
+| 28  | Invoice Register    | `/Reports/InvoiceRegisterReport`  | M    | To do  |
+
+Steps 17 to 20 come first because they share the same filters, grouping and totals. Of the four
+months tried for sales (March, June, September, December 2026) only September had data, so test the
+sales reports with September 2026.
+
+### Shared parts
+
+Built inside the first screen that needs them and moved to `src/kits` when the second one does:
+
+- **Documents** (steps 2 to 9): item lines, item search with barcode, totals, status history, the
+  approve and reject dialog, the print page.
+- **Reports** (steps 17 to 28): filters that depend on each other (branch → warehouse, department →
+  minor category), grouped table with subtotals and a grand total, server paging, Excel, print.
+
+### A step is done when
+
+- the screen works in English and Bangla, light and dark, desktop and phone;
+- `pnpm check` passes and its browser test passes on the real server;
+- the mock menu (`src/mocks/data.ts`) has the screen under the module the real menu uses;
+- it is committed and its status here says Done.
+
+### To settle with the owner
+
+| Question                                                                                                                                                                              | Needed before | Until answered                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------- |
+| A received purchase and an approved return, dispose or adjustment change stock and ledger and cannot be deleted. May the tests post small ones with a `ZZT` supplier and `ZZT` items? | Step 2        | Tests save drafts and pending records only; the final step is faked |
+| Journal Entry: must the total equal the Control Amount, or only not exceed it?                                                                                                        | Step 14       | As in the old page: it may not exceed it                            |
+
+### Known limits
+
+- The server lets any signed-in user call `ResetPassword` (B-1), and it does not check how strong the
+  new password is. The app checks the strength and shows the action by the menu flag.
+- The link between a design and an item is off for the test business unit, so the lock in Item Profile
+  can be tested only with made-up answers.
+- Job cards of a BOM are not in the backend, so "used in production" is always no.
+
+### Not in this plan
+
+- Purchase Order and POS Policy Setup: in the menu, but the server answers 404.
+- E-commerce admin: 18 pages in the old code; the three tried on the test server answer 404.
+- Charts on the dashboard: the old ones show made-up numbers and there is no endpoint for them.
+- Customer import, and adding users to many POS counters at once.
+- A POS sales screen: the old app's menu has none.
+
+### Kits in `src/kits`
 
 | Kit           | What it gives                                                                                                                       |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -218,7 +331,13 @@ The kits in `src/kits`:
 | P4 Simple masters | UOM, Department (pilots), then VAT, Category, Sub/Minor Category, Location Group, Location, Supplier/Customer Group                                    | Done on real data                                          |
 | P5 Profiles       | Supplier, Customer, Item, Metal Profile, Wallet                                                                                                        | Done on real data                                          |
 | P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Done on real data; backup actions not verified (403)       |
-| P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Next; needs the backend                                    |
+| P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Waits for the backend                                      |
+| P8 Password reset | An admin resets a user's password                                                                                                                      | Done on real data                                          |
+| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | To do                                                      |
+| P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | To do                                                      |
+| P11 Production    | Catalog Design, Bill of Material                                                                                                                       | To do                                                      |
+| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | To do                                                      |
+| P13 Reports       | 12 reports                                                                                                                                             | To do                                                      |
 
 ## What the shared kit already has
 

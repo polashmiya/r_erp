@@ -12,6 +12,7 @@ import { useBu, type BusinessUnit } from '@/shared/session';
 import { LOGIN_ID_PREFIX, LOGIN_ID_TIME, USER_API } from './constants';
 import { toScopeRequest } from './scope';
 import type {
+  ResetPasswordDTO,
   ScopeHistoryDto,
   ScopeTreeDto,
   UserCreateDto,
@@ -106,6 +107,9 @@ export const useSetUserLock = () =>
   useUnitMutation((_bu, { row, isLock }: { row: UserRow; isLock: boolean }) =>
     post(USER_API.setLock, { UserIds: [row.id], IsLock: isLock }),
   );
+
+export const useResetPassword = () =>
+  useUnitMutation((_bu, body: ResetPasswordDTO) => post<void>(USER_API.resetPassword, body));
 
 export const useSaveUser = () =>
   useUnitMutation((bu, input: SaveUserInput) =>

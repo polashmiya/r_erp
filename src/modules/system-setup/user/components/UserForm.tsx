@@ -20,6 +20,7 @@ import { EMPTY_SCOPE, scopeProblem, toScopeValue, type ScopeValue } from '../sco
 import type { ScopeTreeDto, UserDetailsDto, UserFormValues } from '../types';
 import { AccessScopePicker } from './AccessScopePicker';
 import { ProfileFields, SignInFields } from './ProfileFields';
+import { ResetPassword } from './ResetPassword';
 import { ScopeHistory } from './ScopeHistory';
 
 const toFormValues = (tree: ScopeTreeDto, row?: UserDetailsDto): UserFormValues => ({
@@ -116,7 +117,10 @@ export function UserForm({ row, tree }: { row?: UserDetailsDto; tree: ScopeTreeD
           {
             key: 'account',
             content: (
-              <DetailSection title={t('user.sectionAccount')}>
+              <DetailSection
+                title={t('user.sectionAccount')}
+                extra={<ResetPassword userId={row.UserId} name={row.UserName || row.UserLoginId} />}
+              >
                 <SwitchList
                   options={[
                     { name: 'IsActive', label: t('master.active') },

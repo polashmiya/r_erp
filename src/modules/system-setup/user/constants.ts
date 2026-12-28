@@ -13,6 +13,7 @@ export const USER_API = {
   edit: `${USER_ROOT}/UpdateUser`,
   setActive: `${USER_ROOT}/UserActiveInActiveBulk`,
   setLock: `${USER_ROOT}/UserLockUnLockBulk`,
+  resetPassword: `${USER_ROOT}/ResetPassword`,
   scopeTree: `${USER_ROOT}/GetAccessScopeTree`,
   scopeHistory: `${USER_ROOT}/GetAccessScopeHistory`,
 };

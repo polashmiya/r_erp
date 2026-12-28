@@ -3,7 +3,7 @@ import { App, Form, type FormInstance } from 'antd';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ActionItem, ActionVariant } from '@/shared/ui/actions/types';
-import { useHotkey } from '@/shared/hooks/useHotkey';
+import { isInDialog, useHotkey } from '@/shared/hooks/useHotkey';
 import { useGoBack } from '@/shared/hooks/useGoBack';
 import { useUnsavedGuard } from '@/shared/hooks/useUnsavedGuard';
 import { PageContainer, type PageStatus } from '@/shared/ui/page/PageContainer';
@@ -124,7 +124,10 @@ export function FormPageLayout<T extends object>({
     submitActions.find((a) => a.variant === 'primary' && !a.hidden) ??
     submitActions.find((a) => !a.hidden);
 
-  useHotkey('s', () => saveAction && void submit(saveAction), { mod: true, enabled: !saving });
+  useHotkey('s', (event) => saveAction && !isInDialog(event.target) && void submit(saveAction), {
+    mod: true,
+    enabled: !saving,
+  });
 
   const saveDraft = async () => {
     if (!draft) return;

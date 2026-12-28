@@ -88,6 +88,11 @@ export interface UserCreateDto extends UserRequestBase {
 
 export type UserUpdateDto = UserRequestBase;
 
+export interface ResetPasswordDTO {
+  UserId: number;
+  NewPassword: string;
+}
+
 export interface UserFormValues {
   UserLoginId: string;
   UserFirstName: string;
