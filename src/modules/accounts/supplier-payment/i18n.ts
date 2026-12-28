@@ -64,7 +64,6 @@ export const supplierPaymentResources: AppResources = {
     'supplierPayment.mode_clear': 'Clear',
     'supplierPayment.clearHint':
       'Clears GRN dues that are no longer in the ledger, up to {{amount}}. No money moves and no voucher is made.',
-    'supplierPayment.futureDate': 'The date cannot be later than tomorrow',
     'supplierPayment.bankAccount': 'Bank account',
     'supplierPayment.balanceIs': 'Balance {{amount}}',
     'supplierPayment.lowBalance': 'Only {{amount}} is available',
@@ -185,7 +184,6 @@ export const supplierPaymentResources: AppResources = {
     'supplierPayment.mode_clear': 'ক্লিয়ার',
     'supplierPayment.clearHint':
       'লেজারে আর নেই এমন জিআরএনের বাকি ক্লিয়ার করে, সর্বোচ্চ {{amount}}। কোনো টাকা যাবে না, ভাউচারও হবে না।',
-    'supplierPayment.futureDate': 'তারিখ আগামীকালের পরে হতে পারবে না',
     'supplierPayment.bankAccount': 'ব্যাংক হিসাব',
     'supplierPayment.balanceIs': 'ব্যালেন্স {{amount}}',
     'supplierPayment.lowBalance': 'মাত্র {{amount}} আছে',

@@ -6,6 +6,7 @@ import { voucherResources } from '@/kits/vouchers';
 import { accountsResources } from '@/modules/accounts';
 import { authResources } from '@/modules/auth';
 import { dashboardResources } from '@/modules/dashboard';
+import { inventoryResources } from '@/modules/inventory';
 import { procurementResources } from '@/modules/procurement';
 import { profileResources } from '@/modules/profile';
 import { systemSetupResources } from '@/modules/system-setup';
@@ -50,6 +51,7 @@ export const appResources = mergeResources(
   documentResources,
   voucherResources,
   procurementResources,
+  inventoryResources,
   accountsResources,
   systemSetupResources,
 );

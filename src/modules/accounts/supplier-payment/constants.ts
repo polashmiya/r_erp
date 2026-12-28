@@ -41,4 +41,3 @@ export const MONEY_RECEIPT_MAX = 15;
 export const INSTRUMENT_MAX = 100;
 export const PAYEE_MAX = 200;
 export const REMARKS_MAX = 500;
-export const FUTURE_DAYS = 1;

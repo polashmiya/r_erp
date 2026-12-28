@@ -4,6 +4,7 @@ import { StatusTag, type StatusTagProps } from '@/shared/ui';
 const TONES = {
   Draft: 'warning',
   Pending: 'warning',
+  'In Review': 'info',
   Received: 'success',
   Approved: 'success',
   Rejected: 'danger',

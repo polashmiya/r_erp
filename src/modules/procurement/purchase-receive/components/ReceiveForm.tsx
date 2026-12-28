@@ -87,7 +87,7 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
         receive,
       });
       void message.success(
-        t(receive ? 'purchaseReceive.received' : 'purchaseReceive.draftSaved', {
+        t(receive ? 'purchaseReceive.received' : 'document.savedDraft', {
           code: saved.PurchaseReceiveCode,
         }),
       );

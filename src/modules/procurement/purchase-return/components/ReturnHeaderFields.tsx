@@ -1,14 +1,14 @@
 import { Form, Input, Select } from 'antd';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import {
+  DocumentDateField,
   LocationFields,
   SupplierSelect,
   useRequired,
   VAT_MODES,
   type VatMode,
 } from '@/kits/documents';
-import { Field, FieldInput, FieldSection } from '@/shared/ui';
+import { Field, FieldSection } from '@/shared/ui';
 import { REASON_MAX } from '../constants';
 import type { PurchaseReturnHeaderDto, ReturnFormValues } from '../types';
 
@@ -35,21 +35,7 @@ export function ReturnHeaderFields({
       <Field name="SupplierId" label={t('document.supplier')} rules={required('document.supplier')}>
         <SupplierSelect savedName={saved?.SupplierName} disabled={locked} onPick={forgetLines} />
       </Field>
-      <Field
-        name="TransactionDate"
-        label={t('document.date')}
-        rules={[
-          ...required('document.date'),
-          {
-            validator: (_rule, value?: string) =>
-              value && dayjs(value).isAfter(dayjs(), 'day')
-                ? Promise.reject(new Error(t('document.futureDate')))
-                : Promise.resolve(),
-          },
-        ]}
-      >
-        <FieldInput dataType="date" />
-      </Field>
+      <DocumentDateField />
       <LocationFields saved={saved} disabled={locked} onChange={forgetLines} />
       {!withGrn && (
         <Field name="VatMode" label={t('document.vatMode')}>

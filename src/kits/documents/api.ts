@@ -48,9 +48,10 @@ export function createDocumentListFrom<Row, Totals, Filters extends ListFilters>
 export const createDocumentList = <Row, Totals, Filters extends ListFilters>(
   key: string,
   url: string,
+  params?: object,
 ) =>
   createDocumentListFrom<Row, Totals, Filters>(key, (bu, { filters, ...query }, signal) =>
-    get(url, { ...unitParams(bu), ...filters, ...query }, { signal }),
+    get(url, { ...unitParams(bu), ...params, ...filters, ...query }, { signal }),
   );
 
 export type DocumentListApi<Row, Totals, Filters extends ListFilters> = ReturnType<

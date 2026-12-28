@@ -1,5 +1,6 @@
 export { createDocumentList, createDocumentListFrom, type DocumentListQuery } from './api';
 export { PERCENT_MAX, roundAmount, VAT_MODES } from './constants';
+export { DocumentDateField } from './DocumentDateField';
 export { DocumentHistory, type DocumentEvent } from './DocumentHistory';
 export {
   DocumentListPage,
@@ -19,7 +20,7 @@ export { LocationFields } from './LocationFields';
 export { NumberCell, type NumberCellRef } from './NumberCell';
 export { ReasonModal } from './ReasonModal';
 export { SupplierSelect } from './SupplierSelect';
-export type { ItemClasses, SearchedItem, SupplierDto, VatMode } from './types';
+export type { ItemClasses, PurchasableItem, SupplierDto, VatMode } from './types';
 export { useApproval } from './useApproval';
 export { useAttempt } from './useAttempt';
 export { useRequired } from './useRequired';

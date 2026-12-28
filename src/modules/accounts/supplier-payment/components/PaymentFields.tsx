@@ -1,14 +1,12 @@
 import { Form, Input, Segmented, Select } from 'antd';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { useRequired } from '@/kits/documents';
+import { DocumentDateField, useRequired } from '@/kits/documents';
 import { OptionSelect, useBranchOptions, useOnlyOption, type OptionSource } from '@/kits/lookups';
 import { Field, FieldInput, FieldSection } from '@/shared/ui';
 import { formatMoney } from '@/shared/utils';
 import { paidOut, withoutAdjustment } from '../calculation';
 import {
   BANK_PAYMENT_TYPES,
-  FUTURE_DAYS,
   INSTRUMENT_MAX,
   MONEY_RECEIPT_MAX,
   PAYEE_MAX,
@@ -97,21 +95,7 @@ export function PaymentFields({
           onChange={changeMode}
         />
       </Field>
-      <Field
-        name="paymentDate"
-        label={t('supplierPayment.paymentDate')}
-        rules={[
-          ...required('supplierPayment.paymentDate'),
-          {
-            validator: (_rule, value?: string) =>
-              value && dayjs(value).isAfter(dayjs().add(FUTURE_DAYS, 'day'), 'day')
-                ? Promise.reject(new Error(t('supplierPayment.futureDate')))
-                : Promise.resolve(),
-          },
-        ]}
-      >
-        <FieldInput dataType="date" />
-      </Field>
+      <DocumentDateField name="paymentDate" label="supplierPayment.paymentDate" futureDays={1} />
       <Field name="branchId" label={t('document.branch')} rules={required('document.branch')}>
         <OptionSelect source={branches} />
       </Field>

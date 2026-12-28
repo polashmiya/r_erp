@@ -1,4 +1,4 @@
-import type { DocumentFilters, SearchedItem, VatMode } from '@/kits/documents';
+import type { DocumentFilters, PurchasableItem, VatMode } from '@/kits/documents';
 import type { RECEIVE_STATUSES } from './constants';
 
 export type ReceiveStatus = (typeof RECEIVE_STATUSES)[number];
@@ -93,7 +93,7 @@ export interface PurchaseReceiveDetailsDto {
   Items: PurchaseReceiveLineDto[];
 }
 
-export interface PurchaseItemDto extends SearchedItem {
+export interface PurchaseItemDto extends PurchasableItem {
   LastCostPrice: number;
   AverageCostPrice: number;
   SalesPrice: number;

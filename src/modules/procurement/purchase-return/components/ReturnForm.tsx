@@ -97,7 +97,7 @@ export function ReturnForm({
   const submit = async (values: ReturnFormValues, action: string) => {
     try {
       const saved = await save.mutateAsync({ values, withGrn, saved: header });
-      void message.success(t('purchaseReturn.saved', { code: saved.PurchaseReturnCode }));
+      void message.success(t('document.savedPending', { code: saved.PurchaseReturnCode }));
       if (action === 'another') startAnother(values);
       else void navigate(returnViewPath(saved.PurchaseReturnId), { replace: true });
     } catch (error) {
@@ -127,8 +127,8 @@ export function ReturnForm({
         },
         {
           key: 'another',
-          label: t('purchaseReturn.saveAnother'),
-          description: t('purchaseReturn.saveAnotherHint'),
+          label: t('document.saveAnother'),
+          description: t('document.saveAnotherHint'),
           icon: <AppIcon name="plus" />,
           hidden: !mayWrite || !!header,
         },

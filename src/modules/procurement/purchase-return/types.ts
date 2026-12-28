@@ -1,4 +1,4 @@
-import type { DocumentEvent, DocumentFilters, SearchedItem, VatMode } from '@/kits/documents';
+import type { DocumentEvent, DocumentFilters, PurchasableItem, VatMode } from '@/kits/documents';
 import type { RETURN_STATUSES, RETURN_TYPES } from './constants';
 
 export type ReturnStatus = (typeof RETURN_STATUSES)[number];
@@ -143,7 +143,7 @@ export interface GrnDto {
   ReturnableQty: number;
 }
 
-export interface ReturnItemDto extends SearchedItem {
+export interface ReturnItemDto extends PurchasableItem {
   LastSupplierCost: number;
   LastCostPrice: number;
   SalesPrice: number;

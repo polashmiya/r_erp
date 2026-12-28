@@ -108,6 +108,9 @@ const adminMenu = [
       feature('Supplier Payment', '/Accounts/SupplierPayment'),
     ]),
   ]),
+  module(4, 'Inventory', 'ri-archive-line', [
+    subModule(40, 'Stock', 'ri-archive-line', [feature('Dispose', '/Inventory/ItemDispose')]),
+  ]),
 ];
 
 const cashierMenu = [

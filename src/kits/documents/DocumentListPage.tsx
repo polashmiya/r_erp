@@ -23,13 +23,13 @@ export interface DocumentFilters extends ListFilters {
   toDate: string | null;
 }
 
-interface DocumentRow {
+interface SupplierRow {
   SupplierName?: string | null;
   supplierName?: string | null;
 }
 
 export interface DocumentListPageProps<
-  Row extends DocumentRow,
+  Row extends object,
   Totals,
   Filters extends DocumentFilters,
 > {
@@ -38,7 +38,7 @@ export interface DocumentListPageProps<
   defaultFilters: Filters;
   filters?: ListFilterDef<Filters>[];
   columns: TableColumnsType<Row>;
-  totalsOf: (totals: Totals) => Record<string, ReactNode>;
+  totalsOf?: (totals: Totals) => Record<string, ReactNode>;
   totalsLabel?: string;
   summary?: ReactNode;
   rowKey: Extract<keyof Row, string>;
@@ -48,10 +48,10 @@ export interface DocumentListPageProps<
   newAction?: ActionItem;
   exportFile: string;
   exportColumns: CsvColumn<Partial<Row>>[];
-  exportTotals: (totals: Totals) => Partial<Row>;
+  exportTotals?: (totals: Totals) => Partial<Row>;
 }
 
-export function DocumentListPage<Row extends DocumentRow, Totals, Filters extends DocumentFilters>({
+export function DocumentListPage<Row extends object, Totals, Filters extends DocumentFilters>({
   text,
   api,
   defaultFilters,
@@ -82,6 +82,7 @@ export function DocumentListPage<Row extends DocumentRow, Totals, Filters extend
   const branches = useBranchOptions();
   const warehouses = useWarehouseOptions(Number(filters.branchId) || undefined);
   const rows = documents.data?.Items;
+  const firstRow: SupplierRow | undefined = rows?.[0];
   const total = documents.data?.TotalCount ?? 0;
   const totals = documents.data?.Totals;
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
@@ -106,7 +107,7 @@ export function DocumentListPage<Row extends DocumentRow, Totals, Filters extend
                 aria-label={t('document.supplier')}
                 placeholder={t('document.supplier')}
                 value={value ? Number(value) : undefined}
-                savedName={rows?.[0]?.SupplierName ?? rows?.[0]?.supplierName ?? undefined}
+                savedName={firstRow?.SupplierName ?? firstRow?.supplierName ?? undefined}
                 onChange={(next) => onChange(next ? String(next) : null)}
               />
             ),
@@ -138,7 +139,7 @@ export function DocumentListPage<Row extends DocumentRow, Totals, Filters extend
       const all = await fetchPage({ ...query, page: 1, pageSize: total });
       await downloadXlsx<Partial<Row>>(
         [exportFile, filters.fromDate, filters.toDate].filter(Boolean).join('_'),
-        [...all.Items, exportTotals(all.Totals)],
+        [...all.Items, ...(exportTotals ? [exportTotals(all.Totals)] : [])],
         exportColumns,
       );
     } catch (error) {
@@ -166,7 +167,7 @@ export function DocumentListPage<Row extends DocumentRow, Totals, Filters extend
       filters={filterDefs}
       columns={columns}
       defaultHidden={SHOW_ALL_COLUMNS}
-      totals={totals && totalsOf(totals)}
+      totals={totals && totalsOf?.(totals)}
       totalsLabel={totalsLabel}
       rowActions={rowActions}
       rowHref={hrefOf}

@@ -23,7 +23,6 @@ export const purchaseReceiveResources: AppResources = {
     'purchaseReceive.days_other': '{{count}} days',
     'purchaseReceive.receivedBy': 'Received by',
     'purchaseReceive.receivedAt': 'Received at',
-    'purchaseReceive.futureDate': 'The date can be tomorrow at the latest',
     'purchaseReceive.itemOption':
       '{{code}} · Stock {{stock}} {{unit}} · Last {{cost}} · Average {{average}}',
     'purchaseReceive.margin': 'Margin',
@@ -74,7 +73,6 @@ export const purchaseReceiveResources: AppResources = {
     'purchaseReceive.receiveText':
       'Stock, average cost and the supplier ledger will be posted. A received purchase cannot be edited or deleted.',
     'purchaseReceive.received': '{{code}} received',
-    'purchaseReceive.draftSaved': 'Draft {{code}} saved',
     'purchaseReceive.printTitle': 'Purchase Receive {{code}}',
   },
   bn: {
@@ -99,7 +97,6 @@ export const purchaseReceiveResources: AppResources = {
     'purchaseReceive.days_other': '{{count}} দিন',
     'purchaseReceive.receivedBy': 'গ্রহণ করেছেন',
     'purchaseReceive.receivedAt': 'গ্রহণের সময়',
-    'purchaseReceive.futureDate': 'তারিখ সর্বোচ্চ আগামীকাল হতে পারে',
     'purchaseReceive.itemOption':
       '{{code}} · স্টক {{stock}} {{unit}} · সর্বশেষ {{cost}} · গড় {{average}}',
     'purchaseReceive.margin': 'লাভ',
@@ -150,7 +147,6 @@ export const purchaseReceiveResources: AppResources = {
     'purchaseReceive.receiveText':
       'স্টক, গড় দাম ও সাপ্লায়ারের লেজারে হিসাব উঠবে। গ্রহণ করা ক্রয় আর সম্পাদনা বা মুছে ফেলা যাবে না।',
     'purchaseReceive.received': '{{code}} গ্রহণ করা হয়েছে',
-    'purchaseReceive.draftSaved': 'খসড়া {{code}} সংরক্ষিত হয়েছে',
     'purchaseReceive.printTitle': 'ক্রয় গ্রহণ {{code}}',
   },
 };

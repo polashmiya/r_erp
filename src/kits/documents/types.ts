@@ -13,9 +13,12 @@ export interface SupplierDto {
 
 export interface SearchedItem {
   ItemId: number;
+  ItemName: string;
+}
+
+export interface PurchasableItem extends SearchedItem {
   ItemCode: string | null;
   BarCode: string | null;
-  ItemName: string;
   UomName: string | null;
   WarehouseStock: number;
 }

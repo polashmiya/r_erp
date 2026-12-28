@@ -3,6 +3,7 @@ import { loginUrl, paths } from '@/config/paths';
 import { authRoutes, clearSession, ensureSession } from '@/modules/auth';
 import { dashboardRoutes } from '@/modules/dashboard';
 import { accountsRoutes } from '@/modules/accounts';
+import { inventoryRoutes } from '@/modules/inventory';
 import { procurementRoutes } from '@/modules/procurement';
 import { profileRoutes } from '@/modules/profile';
 import { systemSetupRoutes } from '@/modules/system-setup';
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
           ...dashboardRoutes,
           ...profileRoutes,
           ...procurementRoutes,
+          ...inventoryRoutes,
           ...accountsRoutes,
           ...systemSetupRoutes,
           {

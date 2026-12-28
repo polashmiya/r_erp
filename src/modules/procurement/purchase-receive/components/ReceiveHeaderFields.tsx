@@ -1,7 +1,7 @@
 import { Form, Input, InputNumber, Select } from 'antd';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import {
+  DocumentDateField,
   LocationFields,
   SupplierSelect,
   useRequired,
@@ -9,7 +9,7 @@ import {
   type VatMode,
 } from '@/kits/documents';
 import { OptionSelect, toItems } from '@/kits/lookups';
-import { Field, FieldInput, FieldSection } from '@/shared/ui';
+import { Field, FieldSection } from '@/shared/ui';
 import { usePaymentTypes } from '../api';
 import { withDefaultVat } from '../calculation';
 import { REFERENCE_MAX } from '../constants';
@@ -51,21 +51,7 @@ export function ReceiveHeaderFields({
           }
         />
       </Field>
-      <Field
-        name="TransactionDate"
-        label={t('document.date')}
-        rules={[
-          ...required('document.date'),
-          {
-            validator: (_rule, value?: string) =>
-              value && dayjs(value).isAfter(dayjs().add(1, 'day'), 'day')
-                ? Promise.reject(new Error(t('purchaseReceive.futureDate')))
-                : Promise.resolve(),
-          },
-        ]}
-      >
-        <FieldInput dataType="date" />
-      </Field>
+      <DocumentDateField futureDays={1} />
       <LocationFields saved={saved} onChange={forgetStock} />
       {reference('ChallanNo', 'document.challan', true)}
       {reference('SupplierInvoiceNo', 'purchaseReceive.supplierInvoice')}
