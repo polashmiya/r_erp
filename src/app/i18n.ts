@@ -2,6 +2,8 @@ import { attachmentResources } from '@/kits/attachments';
 import { documentResources } from '@/kits/documents';
 import { lookupResources } from '@/kits/lookups';
 import { masterDataResources } from '@/kits/master-data';
+import { voucherResources } from '@/kits/vouchers';
+import { accountsResources } from '@/modules/accounts';
 import { authResources } from '@/modules/auth';
 import { dashboardResources } from '@/modules/dashboard';
 import { procurementResources } from '@/modules/procurement';
@@ -46,6 +48,8 @@ export const appResources = mergeResources(
   lookupResources,
   attachmentResources,
   documentResources,
+  voucherResources,
   procurementResources,
+  accountsResources,
   systemSetupResources,
 );

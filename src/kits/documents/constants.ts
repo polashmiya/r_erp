@@ -6,7 +6,7 @@ export const ITEM_SUGGESTION_TOP = 20;
 export const ITEM_SEARCH_KEY = 'F4';
 export const VAT_MODES = [0, 1, 2] as const;
 export const PERCENT_MAX = 100;
-export const REJECT_REASON_MAX = 500;
+export const REASON_MAX = 500;
 
 const AMOUNT_SCALE = 10_000;
 

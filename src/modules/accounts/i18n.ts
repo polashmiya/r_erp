@@ -1,0 +1,4 @@
+import { mergeResources } from '@/shared/i18n';
+import { supplierPaymentResources } from './supplier-payment/i18n';
+
+export const accountsResources = mergeResources(supplierPaymentResources);

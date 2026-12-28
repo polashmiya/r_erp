@@ -69,6 +69,7 @@ export interface ListPageLayoutProps<
   pageSizeOptions?: number[];
   defaultHidden?: string[];
   totals?: Record<string, ReactNode>;
+  totalsLabel?: string;
 }
 
 const SEARCH_KEY = '/';
@@ -120,6 +121,7 @@ export function ListPageLayout<
   pageSizeOptions,
   defaultHidden = DEFAULT_HIDDEN,
   totals,
+  totalsLabel,
 }: ListPageLayoutProps<T, F, V, S>) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -277,6 +279,7 @@ export function ListPageLayout<
           settingsKey={pathname}
           defaultHidden={defaultHidden}
           totals={totals}
+          totalsLabel={totalsLabel}
           rowKey={rowKey}
           columns={[serialColumn, ...columns, ...actionColumns]}
           dataSource={rows}

@@ -50,6 +50,7 @@ What works today:
 | Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                |
 | POS                | POS Counter, Counter Message, Wallet                                                                                                                |
 | Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval |
+| Accounts           | Supplier Payment (due suppliers, payments with voucher and PDF, due invoices; pay a supplier or chosen GRNs, clear old dues)                        |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -222,7 +223,7 @@ normal screen, L a screen with many rules.
 | 2   | Purchase Receive         | `/Procurement/PurchaseReceive`        | List, view, print; form with item search and barcode, free items, VAT, discount; Draft → Received | L    | Done   |
 | 3   | Purchase Return          | `/Procurement/PurchaseReturn`         | With a GRN or without one; Pending → Approved, Rejected or Cancelled; history, print              | L    | Done   |
 | 4   | Purchase Return Approval | `/Procurement/PurchaseReturnApproval` | Approve, or reject with a reason                                                                  | S    | Done   |
-| 5   | Supplier Payment         | `/Accounts/SupplierPayment`           | Due, invoice and paid lists; pay a supplier or chosen GRNs; cancel a payment; voucher PDF         | L    | To do  |
+| 5   | Supplier Payment         | `/Accounts/SupplierPayment`           | Due, invoice and paid lists; pay a supplier or chosen GRNs; delete a payment; voucher PDF         | L    | Done   |
 
 ### P10 Inventory
 
@@ -276,7 +277,9 @@ sales reports with September 2026.
 Built inside the first screen that needs them and moved to `src/kits` when the second one does:
 
 - **Documents** (steps 2 to 9): in `src/kits/documents` since step 3. It has the
-  approve and reject dialog since step 4 (`useApproval`).
+  approve and reject dialog since step 4 (`useApproval`), and since step 5 the dialog that asks for a
+  reason (`ReasonModal`) and lists from any endpoint (`createDocumentListFrom`).
+- **Vouchers** (steps 5, 14 and 15): `src/kits/vouchers` shows and prints a journal voucher.
 - **Reports** (steps 17 to 28): filters that depend on each other (branch → warehouse, department →
   minor category), grouped table with subtotals and a grand total, server paging, Excel, print.
 
@@ -339,7 +342,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Done on real data; backup actions not verified (403)       |
 | P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Waits for the backend                                      |
 | P8 Password reset | An admin resets a user's password                                                                                                                      | Done on real data                                          |
-| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | In progress (3 of 4)                                       |
+| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | Done; final steps (receive, approve, pay) faked in tests   |
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | To do                                                      |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | To do                                                      |
 | P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | To do                                                      |

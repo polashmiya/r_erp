@@ -2,6 +2,7 @@ import { createBrowserRouter, redirect, type LoaderFunctionArgs } from 'react-ro
 import { loginUrl, paths } from '@/config/paths';
 import { authRoutes, clearSession, ensureSession } from '@/modules/auth';
 import { dashboardRoutes } from '@/modules/dashboard';
+import { accountsRoutes } from '@/modules/accounts';
 import { procurementRoutes } from '@/modules/procurement';
 import { profileRoutes } from '@/modules/profile';
 import { systemSetupRoutes } from '@/modules/system-setup';
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
           ...dashboardRoutes,
           ...profileRoutes,
           ...procurementRoutes,
+          ...accountsRoutes,
           ...systemSetupRoutes,
           {
             path: paths.accessDenied,

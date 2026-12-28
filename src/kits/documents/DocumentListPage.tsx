@@ -24,8 +24,8 @@ export interface DocumentFilters extends ListFilters {
 }
 
 interface DocumentRow {
-  SupplierId?: number;
   SupplierName?: string | null;
+  supplierName?: string | null;
 }
 
 export interface DocumentListPageProps<
@@ -39,8 +39,11 @@ export interface DocumentListPageProps<
   filters?: ListFilterDef<Filters>[];
   columns: TableColumnsType<Row>;
   totalsOf: (totals: Totals) => Record<string, ReactNode>;
+  totalsLabel?: string;
+  summary?: ReactNode;
   rowKey: Extract<keyof Row, string>;
-  hrefOf: (row: Row) => string;
+  hrefOf?: (row: Row) => string | null;
+  onRowClick?: (row: Row) => void;
   rowActions: (row: Row) => RowAction[];
   newAction?: ActionItem;
   exportFile: string;
@@ -55,8 +58,11 @@ export function DocumentListPage<Row extends DocumentRow, Totals, Filters extend
   filters: extraFilters = [],
   columns,
   totalsOf,
+  totalsLabel,
+  summary,
   rowKey,
   hrefOf,
+  onRowClick,
   rowActions,
   newAction,
   exportFile,
@@ -100,9 +106,7 @@ export function DocumentListPage<Row extends DocumentRow, Totals, Filters extend
                 aria-label={t('document.supplier')}
                 placeholder={t('document.supplier')}
                 value={value ? Number(value) : undefined}
-                savedName={
-                  rows?.find((row) => String(row.SupplierId) === value)?.SupplierName ?? undefined
-                }
+                savedName={rows?.[0]?.SupplierName ?? rows?.[0]?.supplierName ?? undefined}
                 onChange={(next) => onChange(next ? String(next) : null)}
               />
             ),
@@ -156,14 +160,17 @@ export function DocumentListPage<Row extends DocumentRow, Totals, Filters extend
         },
         ...(newAction ? [newAction] : []),
       ]}
+      summary={summary}
       state={list}
       search={{ label: t(`${text}.searchLabel`), placeholder: t(`${text}.searchPlaceholder`) }}
       filters={filterDefs}
       columns={columns}
       defaultHidden={SHOW_ALL_COLUMNS}
       totals={totals && totalsOf(totals)}
+      totalsLabel={totalsLabel}
       rowActions={rowActions}
       rowHref={hrefOf}
+      onRowClick={onRowClick}
       rows={rows}
       rowKey={rowKey}
       total={total}

@@ -21,6 +21,8 @@ describe('number and money formatting', () => {
     expect(formatNumber(124500)).toBe('1,24,500');
     expect(formatMoney(124500)).toBe('৳ 1,24,500.00');
     expect(formatMoney(12, { symbol: false })).toBe('12.00');
+    expect(formatMoney(-12)).toBe('৳ -12.00');
+    expect(formatMoney(-0.003)).toBe('৳ 0.00');
   });
 
   it('shows a dash for missing values', () => {

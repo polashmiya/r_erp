@@ -2286,6 +2286,10 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
   width: 124px;
 }
 
+.erp-lines__pay {
+  min-width: 180px;
+}
+
 .erp-subtable .erp-lines__num {
   text-align: end;
   white-space: nowrap;

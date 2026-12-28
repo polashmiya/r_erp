@@ -60,6 +60,7 @@ export interface DataTableProps<T> extends Omit<
   lockedColumns?: string[];
   mobileCards?: boolean;
   totals?: Record<string, ReactNode>;
+  totalsLabel?: string;
 }
 
 const columnKey = <T,>(column: ColumnType<T>, index: number) =>
@@ -97,6 +98,7 @@ export function DataTable<T extends object>({
   lockedColumns = [],
   mobileCards = false,
   totals,
+  totalsLabel,
   columns = [],
   locale,
   ...tableProps
@@ -235,7 +237,9 @@ export function DataTable<T extends object>({
     <Table.Summary.Row>
       {tableColumns.map((column, index) => (
         <Table.Summary.Cell key={String(column.key)} index={index} align={column.align}>
-          {column.key === totalLabelKey ? t('table.total') : totals?.[String(column.key)]}
+          {column.key === totalLabelKey
+            ? (totalsLabel ?? t('table.total'))
+            : totals?.[String(column.key)]}
         </Table.Summary.Cell>
       ))}
     </Table.Summary.Row>

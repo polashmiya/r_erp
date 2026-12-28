@@ -4,7 +4,7 @@ import { messageOf } from '@/kits/master-data';
 import { useDisclosure } from '@/shared/hooks';
 import { AppIcon, type RowAction } from '@/shared/ui';
 import { DocumentTotals, type TotalRow } from './DocumentTotals';
-import { RejectModal } from './RejectModal';
+import { ReasonModal } from './ReasonModal';
 import { useAttempt } from './useAttempt';
 
 export interface ApprovalTarget {
@@ -75,10 +75,12 @@ export function useApproval({
   return {
     approvalActionsOf,
     rejectModal: (
-      <RejectModal
+      <ReasonModal
         open={rejecting.open}
-        code={rejecting.data?.code}
-        onReject={submitReject}
+        title={t('document.rejectTitle', { code: rejecting.data?.code })}
+        label="document.rejectReason"
+        submitText={t('document.reject')}
+        onSubmit={submitReject}
         onClose={rejecting.onClose}
       />
     ),

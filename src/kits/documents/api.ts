@@ -14,18 +14,19 @@ export interface DocumentListQuery<Filters extends ListFilters> {
   pageSize: number;
 }
 
-export type DocumentPage<Row, Totals> = Paged<Row> & { Totals: Totals };
+export type DocumentPage<Row, Totals> = Pick<Paged<Row>, 'Items' | 'TotalCount'> & {
+  Totals: Totals;
+};
 
-export function createDocumentList<Row, Totals, Filters extends ListFilters>(
+export function createDocumentListFrom<Row, Totals, Filters extends ListFilters>(
   key: string,
-  url: string,
+  fetchPage: (
+    bu: BusinessUnit,
+    query: DocumentListQuery<Filters>,
+    signal?: AbortSignal,
+  ) => Promise<DocumentPage<Row, Totals>>,
 ) {
   type Page = DocumentPage<Row, Totals>;
-  const fetchPage = (
-    bu: BusinessUnit,
-    { filters, ...query }: DocumentListQuery<Filters>,
-    signal?: AbortSignal,
-  ) => get<Page>(url, { ...unitParams(bu), ...filters, ...query }, { signal });
 
   function useList(query: DocumentListQuery<Filters>) {
     const bu = useBu();
@@ -44,8 +45,16 @@ export function createDocumentList<Row, Totals, Filters extends ListFilters>(
   return { useList, useFetchPage };
 }
 
+export const createDocumentList = <Row, Totals, Filters extends ListFilters>(
+  key: string,
+  url: string,
+) =>
+  createDocumentListFrom<Row, Totals, Filters>(key, (bu, { filters, ...query }, signal) =>
+    get(url, { ...unitParams(bu), ...filters, ...query }, { signal }),
+  );
+
 export type DocumentListApi<Row, Totals, Filters extends ListFilters> = ReturnType<
-  typeof createDocumentList<Row, Totals, Filters>
+  typeof createDocumentListFrom<Row, Totals, Filters>
 >;
 
 export function useSuppliers(search: string) {

@@ -2,7 +2,7 @@ import { Button, Pagination, Skeleton, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ItemClassFilter, ItemSearch, type ItemClasses } from '@/kits/documents';
+import { focusNextInput, ItemClassFilter, ItemSearch, type ItemClasses } from '@/kits/documents';
 import { useDisclosure } from '@/shared/hooks';
 import { ActionGroup, AppIcon, DateRangeFilter, EmptyState } from '@/shared/ui';
 import { API_DATE_FORMAT } from '@/shared/utils';
@@ -20,7 +20,6 @@ import {
 } from '../calculation';
 import { RETURNABLE_DAYS, RETURNABLE_PAGE_SIZE, RETURNABLE_TOP } from '../constants';
 import type { GrnLine, ReturnItemDto } from '../types';
-import { focusNextInput } from './focus-next-input';
 import { GrnLineRow } from './GrnLineRow';
 import { GrnSelect, type PickedGrn } from './GrnSelect';
 import { useReturnItems } from './useReturnItems';

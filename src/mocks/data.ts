@@ -103,6 +103,11 @@ const adminMenu = [
       feature('Purchase Return Approval', '/Procurement/PurchaseReturnApproval'),
     ]),
   ]),
+  module(3, 'Accounts', 'ri-bank-line', [
+    subModule(30, 'Payments', 'ri-money-dollar-circle-line', [
+      feature('Supplier Payment', '/Accounts/SupplierPayment'),
+    ]),
+  ]),
 ];
 
 const cashierMenu = [
