@@ -25,7 +25,6 @@ export const purchaseReturnResources: AppResources = {
     'purchaseReturn.grnPlaceholder': 'All GRNs',
     'purchaseReturn.received': 'Received',
     'purchaseReturn.reason': 'Reason',
-    'purchaseReturn.rejectReason': 'Reason for rejecting',
     'purchaseReturn.net': 'Net amount',
     'purchaseReturn.grnHint':
       'Enter how much goes back on each line. Enter moves to the next line.',
@@ -75,6 +74,15 @@ export const purchaseReturnResources: AppResources = {
       'A cancelled return stays in the list and cannot be changed or approved any more.',
     'purchaseReturn.cancelled': '{{code}} cancelled',
     'purchaseReturn.printTitle': 'Purchase Return {{code}}',
+    'purchaseReturn.stockOut': 'Stock out',
+    'purchaseReturn.approveText':
+      'The stock goes out and what you owe the supplier goes down. An approved return cannot be changed.',
+    'purchaseReturnApproval.title': 'Purchase Return Approval',
+    'purchaseReturnApproval.subtitle': 'Purchase returns of {{unit}} that wait for approval.',
+    'purchaseReturnApproval.searchLabel': 'Search pending purchase returns',
+    'purchaseReturnApproval.searchPlaceholder': 'Search return, GRN, supplier or item',
+    'purchaseReturnApproval.emptyTitle': 'Nothing waits for approval',
+    'purchaseReturnApproval.emptyText': 'New purchase returns appear here until they are approved.',
   },
   bn: {
     'purchaseReturn.title': 'ক্রয় ফেরত',
@@ -99,7 +107,6 @@ export const purchaseReturnResources: AppResources = {
     'purchaseReturn.grnPlaceholder': 'সব GRN',
     'purchaseReturn.received': 'গ্রহণ',
     'purchaseReturn.reason': 'কারণ',
-    'purchaseReturn.rejectReason': 'প্রত্যাখ্যানের কারণ',
     'purchaseReturn.net': 'নিট টাকা',
     'purchaseReturn.grnHint': 'প্রতি লাইনে কত ফেরত যাবে লিখুন। Enter চাপলে পরের লাইনে যায়।',
     'purchaseReturn.itemsHint': 'F4 চাপলে পণ্য খোঁজা যায়। বারকোড স্ক্যান করে Enter চাপলে পণ্য যোগ হয়।',
@@ -146,5 +153,14 @@ export const purchaseReturnResources: AppResources = {
       'বাতিল করা ফেরত তালিকায় থাকবে, কিন্তু আর বদলানো বা অনুমোদন করা যাবে না।',
     'purchaseReturn.cancelled': '{{code}} বাতিল হয়েছে',
     'purchaseReturn.printTitle': 'ক্রয় ফেরত {{code}}',
+    'purchaseReturn.stockOut': 'স্টক থেকে যাবে',
+    'purchaseReturn.approveText':
+      'পণ্য স্টক থেকে কমবে এবং সাপ্লায়ারের পাওনা কমবে। অনুমোদন করা ফেরত আর বদলানো যাবে না।',
+    'purchaseReturnApproval.title': 'ক্রয় ফেরত অনুমোদন',
+    'purchaseReturnApproval.subtitle': '{{unit}}-এর যেসব ক্রয় ফেরত অনুমোদনের অপেক্ষায়।',
+    'purchaseReturnApproval.searchLabel': 'অপেক্ষমাণ ক্রয় ফেরত খুঁজুন',
+    'purchaseReturnApproval.searchPlaceholder': 'ফেরত, GRN, সাপ্লায়ার বা পণ্য খুঁজুন',
+    'purchaseReturnApproval.emptyTitle': 'অনুমোদনের অপেক্ষায় কিছু নেই',
+    'purchaseReturnApproval.emptyText': 'নতুন ক্রয় ফেরত অনুমোদন না হওয়া পর্যন্ত এখানে থাকবে।',
   },
 };

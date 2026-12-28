@@ -158,8 +158,7 @@ export function ReturnDetails({
       [t('document.approvedAt'), formatDateTime(header.ApprovedAt)],
       [t('document.remarks'), header.Remarks, true],
     ];
-    if (header.RejectReason)
-      info.push([t('purchaseReturn.rejectReason'), header.RejectReason, true]);
+    if (header.RejectReason) info.push([t('document.rejectReason'), header.RejectReason, true]);
     return [
       {
         key: 'details',

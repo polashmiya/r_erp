@@ -5,6 +5,7 @@ import { API_DATE_FORMAT } from '@/shared/utils';
 import { isReturned } from './calculation';
 import { WITH_GRN_TYPE_ID } from './constants';
 import type {
+  ApprovalFilters,
   GrnLine,
   ItemLine,
   PurchaseReturnDetailsDto,
@@ -17,12 +18,18 @@ import type {
   ReturnType,
 } from './types';
 
-export const defaultFilters = (): ReturnFilters => ({
-  status: null,
+export const APPROVAL_FILTERS: ApprovalFilters = {
   returnType: null,
   branchId: null,
   warehouseId: null,
   supplierId: null,
+  fromDate: null,
+  toDate: null,
+};
+
+export const defaultFilters = (): ReturnFilters => ({
+  ...APPROVAL_FILTERS,
+  status: null,
   fromDate: dayjs().subtract(1, 'month').format(API_DATE_FORMAT),
   toDate: dayjs().format(API_DATE_FORMAT),
 });

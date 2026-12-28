@@ -6,6 +6,7 @@ import { useBu, type BusinessUnit } from '@/shared/session';
 import { GRN_TOP, PURCHASE_RETURN_API, RETURNABLE_TOP } from './constants';
 import { toReturnRequest } from './request';
 import type {
+  ApprovalFilters,
   GrnDto,
   GrnLine,
   PurchaseReturnDetailsDto,
@@ -41,6 +42,12 @@ export const returnList = createDocumentList<
   PurchaseReturnTotalsDto,
   ReturnFilters
 >(KEY, PURCHASE_RETURN_API.list);
+
+export const approvalList = createDocumentList<
+  PurchaseReturnRowDto,
+  PurchaseReturnTotalsDto,
+  ApprovalFilters
+>(`${KEY}-approval`, PURCHASE_RETURN_API.approvalList);
 
 const fetchDetails = (bu: BusinessUnit, id: number, signal?: AbortSignal) =>
   get<PurchaseReturnDetailsDto>(PURCHASE_RETURN_API.details, { id, ...unitParams(bu) }, { signal });
@@ -103,14 +110,19 @@ export const useSaveReturn = () =>
     ),
   );
 
-export const useCancelReturn = () =>
-  useUnitMutation((bu, PurchaseReturnId: number) =>
-    post<PurchaseReturnSavedDto>(PURCHASE_RETURN_API.cancel, {
+const useReturnAction = (url: string) =>
+  useUnitMutation((bu, { id, reason = null }: { id: number; reason?: string | null }) =>
+    post<PurchaseReturnSavedDto>(url, {
       AccountId: bu.accountId,
       BusinessUnitId: bu.businessUnitId,
-      PurchaseReturnId,
+      PurchaseReturnId: id,
+      Reason: reason,
     }),
   );
+
+export const useCancelReturn = () => useReturnAction(PURCHASE_RETURN_API.cancel);
+export const useApproveReturn = () => useReturnAction(PURCHASE_RETURN_API.approve);
+export const useRejectReturn = () => useReturnAction(PURCHASE_RETURN_API.reject);
 
 export function useFetchReturnSheet() {
   const bu = useBu();

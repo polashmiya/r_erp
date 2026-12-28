@@ -79,7 +79,7 @@ export function useReturnActions() {
         },
         onClick: () =>
           attempt(async () => {
-            await cancel.mutateAsync(id);
+            await cancel.mutateAsync({ id });
             void message.success(t('purchaseReturn.cancelled', { code }));
           }),
       },

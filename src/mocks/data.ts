@@ -100,6 +100,7 @@ const adminMenu = [
     subModule(20, 'Purchase', 'ri-shopping-cart-line', [
       feature('Purchase Receive', '/Procurement/PurchaseReceive'),
       feature('Purchase Return', '/Procurement/PurchaseReturn'),
+      feature('Purchase Return Approval', '/Procurement/PurchaseReturnApproval'),
     ]),
   ]),
 ];

@@ -42,14 +42,14 @@ What works today:
 
 ### Screens
 
-| Group              | Screens                                                                                                                       |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| User Management    | User (access scope, lock, password reset), User Role (permission matrix, assign users), User Activity (log, details, summary) |
-| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                                 |
-| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile               |
-| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                          |
-| POS                | POS Counter, Counter Message, Wallet                                                                                          |
-| Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt)     |
+| Group              | Screens                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User Management    | User (access scope, lock, password reset), User Role (permission matrix, assign users), User Activity (log, details, summary)                       |
+| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                                                       |
+| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile                                     |
+| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                |
+| POS                | POS Counter, Counter Message, Wallet                                                                                                                |
+| Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -67,6 +67,7 @@ barcode made by the server, and saving a child item. The final Receive of a Purc
 stock and can never be undone, so it was checked with faked answers only; drafts were checked on
 real data. A Purchase Return stays in the list forever, so its browser test saves with faked answers;
 a return without a GRN was saved, changed and cancelled once on real data, one with a GRN was not.
+Approving and rejecting a return was checked with faked answers only.
 
 ## What is real and what is mocked
 
@@ -220,7 +221,7 @@ normal screen, L a screen with many rules.
 | --- | ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- | ------ |
 | 2   | Purchase Receive         | `/Procurement/PurchaseReceive`        | List, view, print; form with item search and barcode, free items, VAT, discount; Draft → Received | L    | Done   |
 | 3   | Purchase Return          | `/Procurement/PurchaseReturn`         | With a GRN or without one; Pending → Approved, Rejected or Cancelled; history, print              | L    | Done   |
-| 4   | Purchase Return Approval | `/Procurement/PurchaseReturnApproval` | Approve, or reject with a reason                                                                  | S    | To do  |
+| 4   | Purchase Return Approval | `/Procurement/PurchaseReturnApproval` | Approve, or reject with a reason                                                                  | S    | Done   |
 | 5   | Supplier Payment         | `/Accounts/SupplierPayment`           | Due, invoice and paid lists; pay a supplier or chosen GRNs; cancel a payment; voucher PDF         | L    | To do  |
 
 ### P10 Inventory
@@ -274,8 +275,8 @@ sales reports with September 2026.
 
 Built inside the first screen that needs them and moved to `src/kits` when the second one does:
 
-- **Documents** (steps 2 to 9): in `src/kits/documents` since step 3. The approve and reject dialog
-  follows in step 4.
+- **Documents** (steps 2 to 9): in `src/kits/documents` since step 3. It has the
+  approve and reject dialog since step 4 (`useApproval`).
 - **Reports** (steps 17 to 28): filters that depend on each other (branch → warehouse, department →
   minor category), grouped table with subtotals and a grand total, server paging, Excel, print.
 
@@ -338,7 +339,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Done on real data; backup actions not verified (403)       |
 | P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Waits for the backend                                      |
 | P8 Password reset | An admin resets a user's password                                                                                                                      | Done on real data                                          |
-| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | In progress (2 of 4)                                       |
+| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | In progress (3 of 4)                                       |
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | To do                                                      |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | To do                                                      |
 | P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | To do                                                      |

@@ -4,11 +4,17 @@ export const PURCHASE_RETURN_CREATE_WITHOUT_GRN = '/Procurement/PurchaseReturnCr
 export const PURCHASE_RETURN_EDIT = '/Procurement/PurchaseReturnEdit';
 export const PURCHASE_RETURN_VIEW = '/Procurement/PurchaseReturnView';
 
+export const PURCHASE_RETURN_APPROVAL = '/Procurement/PurchaseReturnApproval';
+export const PURCHASE_RETURN_APPROVAL_VIEW = '/Procurement/PurchaseReturnApprovalView';
+
 export const returnEditPath = (id: number) => `${PURCHASE_RETURN_EDIT}?id=${id}`;
 export const returnViewPath = (id: number) => `${PURCHASE_RETURN_VIEW}?id=${id}`;
 
+export const approvalViewPath = (id: number) => `${PURCHASE_RETURN_APPROVAL_VIEW}?id=${id}`;
+
 export const PURCHASE_RETURN_API = {
   list: '/Purchase/GetPurchaseReturnList',
+  approvalList: '/Purchase/GetPurchaseReturnApprovalList',
   details: '/Purchase/GetPurchaseReturnById',
   returnableLines: '/Purchase/GetPurchaseReturnableLines',
   grns: '/Purchase/GetPurchaseReturnGrns',
@@ -16,9 +22,12 @@ export const PURCHASE_RETURN_API = {
   print: '/Purchase/GetPurchaseReturnViewPrint',
   save: '/Purchase/SavePurchaseReturn',
   cancel: '/Purchase/CancelPurchaseReturn',
+  approve: '/Purchase/ApprovePurchaseReturn',
+  reject: '/Purchase/RejectPurchaseReturn',
 };
 
 export const PURCHASE_RETURN_EXPORT_FILE = 'Purchase_Return';
+export const PURCHASE_RETURN_APPROVAL_EXPORT_FILE = 'Purchase_Return_Approval';
 
 export const RETURN_STATUSES = ['Pending', 'Approved', 'Rejected', 'Cancelled'] as const;
 export const RETURN_TYPES = ['WithRef', 'WithoutRef'] as const;

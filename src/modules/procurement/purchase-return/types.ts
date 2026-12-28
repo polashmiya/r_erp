@@ -4,12 +4,15 @@ import type { RETURN_STATUSES, RETURN_TYPES } from './constants';
 export type ReturnStatus = (typeof RETURN_STATUSES)[number];
 export type ReturnType = (typeof RETURN_TYPES)[number];
 
-export interface ReturnFilters extends DocumentFilters {
-  status: string | null;
+export interface ApprovalFilters extends DocumentFilters {
   returnType: string | null;
   branchId: string | null;
   warehouseId: string | null;
   supplierId: string | null;
+}
+
+export interface ReturnFilters extends ApprovalFilters {
+  status: string | null;
 }
 
 export interface PurchaseReturnRowDto {
