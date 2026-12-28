@@ -1,19 +1,17 @@
-import { App, Button, Checkbox, Tooltip, type RefSelectProps } from 'antd';
+import { App, Checkbox, type RefSelectProps } from 'antd';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDisclosure, useHotkey } from '@/shared/hooks';
+import { ItemPicker, type VatMode } from '@/kits/documents';
+import { useDisclosure } from '@/shared/hooks';
 import { ActionGroup, AppIcon } from '@/shared/ui';
-import type { ItemClasses } from '../api';
 import { applyToLines, type BatchChange } from '../calculation';
-import { ITEM_SEARCH_KEY } from '../constants';
 import { toLine } from '../request';
-import type { PurchaseItemDto, ReceiveLine, VatMode } from '../types';
+import type { PurchaseItemDto, ReceiveLine } from '../types';
 import { BatchModal } from './BatchModal';
 import { FreeItemsModal } from './FreeItemsModal';
-import { ItemClassFilter } from './ItemClassFilter';
 import { ItemHistoryModal } from './ItemHistoryModal';
-import { ItemSearch } from './ItemSearch';
 import { LineRow } from './LineRow';
+import { useReceiveItems } from './useReceiveItems';
 
 const NO_LINES: ReceiveLine[] = [];
 
@@ -31,11 +29,9 @@ export function ReceiveLines({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const search = useRef<RefSelectProps>(null);
-  const filter = useDisclosure();
   const free = useDisclosure<number>();
   const history = useDisclosure<number>();
   const batch = useDisclosure();
-  const [classes, setClasses] = useState<ItemClasses>({});
   const [checked, setChecked] = useState<number[]>([]);
   const [focus, setFocus] = useState({ itemId: 0, request: 0 });
   const latest = useRef({ lines, onChange });
@@ -65,14 +61,13 @@ export function ReceiveLines({
   );
   const focusSearch = useCallback(() => search.current?.focus(), []);
 
-  useHotkey(ITEM_SEARCH_KEY, focusSearch, { allowInInputs: true });
-
   const isAdded = (itemId: number) => lines.some((line) => line.ItemId === itemId);
+  const source = useReceiveItems(isAdded);
   const lineOf = (itemId?: number) => lines.find((line) => line.ItemId === itemId);
 
   const addItem = (item: PurchaseItemDto) => {
     if (isAdded(item.ItemId))
-      void message.info(t('purchaseReceive.alreadyAdded', { name: item.ItemName }));
+      void message.info(t('document.alreadyAdded', { name: item.ItemName }));
     else update((all) => [toLine(item, vatMode), ...all]);
     setFocus(({ request }) => ({ itemId: item.ItemId, request: request + 1 }));
   };
@@ -85,25 +80,7 @@ export function ReceiveLines({
 
   return (
     <div className="erp-stack">
-      <div className="erp-lines__tools">
-        <ItemSearch
-          ref={search}
-          label={t('purchaseReceive.itemSearch')}
-          warehouseId={warehouseId}
-          classes={classes}
-          isAdded={isAdded}
-          onPick={addItem}
-        />
-        <Tooltip title={t('purchaseReceive.filterItems')}>
-          <Button
-            icon={<AppIcon name="filter" />}
-            aria-label={t('purchaseReceive.filterItems')}
-            aria-expanded={filter.open}
-            onClick={filter.toggle}
-          />
-        </Tooltip>
-      </div>
-      {filter.open && <ItemClassFilter value={classes} onChange={setClasses} />}
+      <ItemPicker {...source} ref={search} warehouseId={warehouseId} onPick={addItem} />
 
       {lines.length > 0 && (
         <>
@@ -111,7 +88,7 @@ export function ReceiveLines({
             <span className="erp-cell-sub">
               {checked.length
                 ? t('table.selected', { count: checked.length })
-                : t('purchaseReceive.itemCount', { count: lines.length })}
+                : t('document.itemCount', { count: lines.length })}
             </span>
             <ActionGroup
               size="small"
@@ -149,13 +126,13 @@ export function ReceiveLines({
                       {t('table.sl')}
                     </Checkbox>
                   </th>
-                  <th>{t('purchaseReceive.item')}</th>
-                  <th>{t('purchaseReceive.qty')}</th>
-                  <th>{t('purchaseReceive.cost')}</th>
-                  <th>{t('purchaseReceive.discount')}</th>
-                  {vatMode > 0 && <th>{t('purchaseReceive.vat')}</th>}
-                  <th>{t('purchaseReceive.otherCost')}</th>
-                  <th>{t('purchaseReceive.salePrice')}</th>
+                  <th>{t('document.item')}</th>
+                  <th>{t('document.qty')}</th>
+                  <th>{t('document.cost')}</th>
+                  <th>{t('document.discount')}</th>
+                  {vatMode > 0 && <th>{t('document.vat')}</th>}
+                  <th>{t('document.otherCost')}</th>
+                  <th>{t('document.salePrice')}</th>
                   <th className="erp-lines__num">{t('purchaseReceive.margin')}</th>
                   <th className="erp-lines__num">{t('purchaseReceive.netPayable')}</th>
                   <th aria-label={t('table.actions')} />

@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom';
 
 export function PrintSheet({
   title,
+  receipt = false,
   onDone,
   children,
 }: {
   title: string;
+  receipt?: boolean;
   onDone: () => void;
   children: ReactNode;
 }) {
@@ -26,5 +28,8 @@ export function PrintSheet({
     };
   }, [title]);
 
-  return createPortal(<article className="erp-print">{children}</article>, document.body);
+  return createPortal(
+    <article className={receipt ? 'erp-print is-receipt' : 'erp-print'}>{children}</article>,
+    document.body,
+  );
 }

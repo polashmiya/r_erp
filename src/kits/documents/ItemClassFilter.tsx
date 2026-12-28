@@ -6,7 +6,7 @@ import {
   useMinorCategoryOptions,
   useSubCategoryOptions,
 } from '@/kits/lookups';
-import type { ItemClasses } from '../api';
+import type { ItemClasses } from './types';
 
 export function ItemClassFilter({
   value,
@@ -26,31 +26,31 @@ export function ItemClassFilter({
     <div className="erp-table__filters erp-lines__filters">
       <OptionSelect
         source={departments}
-        aria-label={t('purchaseReceive.department')}
-        placeholder={t('purchaseReceive.department')}
+        aria-label={t('document.department')}
+        placeholder={t('document.department')}
         value={departmentIds}
         onChange={(next) => onChange({ departmentIds: next })}
       />
       <OptionSelect
         source={categories}
-        aria-label={t('purchaseReceive.category')}
-        placeholder={t('purchaseReceive.category')}
+        aria-label={t('document.category')}
+        placeholder={t('document.category')}
         disabled={!departmentIds}
         value={categoryIds}
         onChange={(next) => onChange({ departmentIds, categoryIds: next })}
       />
       <OptionSelect
         source={subCategories}
-        aria-label={t('purchaseReceive.subCategory')}
-        placeholder={t('purchaseReceive.subCategory')}
+        aria-label={t('document.subCategory')}
+        placeholder={t('document.subCategory')}
         disabled={!categoryIds}
         value={subCategoryIds}
         onChange={(next) => onChange({ departmentIds, categoryIds, subCategoryIds: next })}
       />
       <OptionSelect
         source={minorCategories}
-        aria-label={t('purchaseReceive.minorCategory')}
-        placeholder={t('purchaseReceive.minorCategory')}
+        aria-label={t('document.minorCategory')}
+        placeholder={t('document.minorCategory')}
         disabled={!subCategoryIds}
         value={minorCategoryIds}
         onChange={(next) => onChange({ ...value, minorCategoryIds: next })}

@@ -1,18 +1,15 @@
-import type { Paged } from '@/shared/api';
-import type { RECEIVE_STATUSES, VAT_MODES } from './constants';
+import type { DocumentFilters, SearchedItem, VatMode } from '@/kits/documents';
+import type { RECEIVE_STATUSES } from './constants';
 
 export type ReceiveStatus = (typeof RECEIVE_STATUSES)[number];
-export type VatMode = (typeof VAT_MODES)[number];
 export type AmountType = 'Percent' | 'Amount';
 
-export type ReceiveFilters = {
+export interface ReceiveFilters extends DocumentFilters {
   status: string | null;
   branchId: string | null;
   warehouseId: string | null;
   supplierId: string | null;
-  fromDate: string | null;
-  toDate: string | null;
-};
+}
 
 export interface PurchaseReceiveRowDto {
   PurchaseReceiveId: number;
@@ -41,10 +38,6 @@ export interface PurchaseReceiveTotalsDto {
   TotalFreeQuantity: number;
   TotalVAT: number;
   TotalNetCost: number;
-}
-
-export interface PurchaseReceiveListDto extends Paged<PurchaseReceiveRowDto> {
-  Totals: PurchaseReceiveTotalsDto;
 }
 
 export interface PurchaseReceiveHeaderDto extends PurchaseReceiveRowDto {
@@ -100,13 +93,7 @@ export interface PurchaseReceiveDetailsDto {
   Items: PurchaseReceiveLineDto[];
 }
 
-export interface PurchaseItemDto {
-  ItemId: number;
-  ItemCode: string | null;
-  BarCode: string | null;
-  ItemName: string;
-  UomName: string | null;
-  WarehouseStock: number;
+export interface PurchaseItemDto extends SearchedItem {
   LastCostPrice: number;
   AverageCostPrice: number;
   SalesPrice: number;
@@ -130,15 +117,6 @@ export interface ItemHistoryDto {
     FreeQty: number;
     CostPrice: number;
   }[];
-}
-
-export interface PurchaseSupplierDto {
-  SupplierId: number;
-  SupplierCode: string | null;
-  SupplierName: string;
-  MobileNo: string | null;
-  PaymentTypeId: number | null;
-  PaymentDays: number | null;
 }
 
 export interface PaymentTypeDto {

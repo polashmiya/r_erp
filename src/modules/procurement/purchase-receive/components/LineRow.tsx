@@ -1,11 +1,11 @@
-import { Button, Checkbox, InputNumber, Space, Tooltip, type InputNumberProps } from 'antd';
-import { memo, useEffect, useRef, type ComponentRef, type KeyboardEvent, type Ref } from 'react';
+import { Button, Checkbox, Space, Tooltip } from 'antd';
+import { memo, useEffect, useRef, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumberCell, PERCENT_MAX, type NumberCellRef, type VatMode } from '@/kits/documents';
 import { AppIcon, RowActions, TitleCell, type RowAction } from '@/shared/ui';
 import { currencySymbol, formatMoney, formatPercent, formatQuantity } from '@/shared/utils';
 import { calculateLine, lineProblem, type BatchChange, type LineProblem } from '../calculation';
-import { PERCENT_MAX } from '../constants';
-import type { AmountType, ReceiveLine, VatMode } from '../types';
+import type { AmountType, ReceiveLine } from '../types';
 
 export interface LineRowProps {
   line: ReceiveLine;
@@ -29,12 +29,6 @@ const PROBLEM_FIELDS: Partial<Record<LineProblem, BatchChange['field'] | 'Qty'>>
   vatPercent: 'Vat',
   vatAmount: 'Vat',
 };
-
-type NumberCellRef = ComponentRef<typeof InputNumber>;
-
-function NumberCell(props: InputNumberProps<number> & { ref?: Ref<NumberCellRef> }) {
-  return <InputNumber<number> min={0} controls={false} className="erp-number" {...props} />;
-}
 
 function AmountCell({
   label,
@@ -124,7 +118,7 @@ export const LineRow = memo(function LineRow({
     },
     {
       key: 'remove',
-      label: labelOf('purchaseReceive.remove'),
+      label: labelOf('document.remove'),
       icon: <AppIcon name="delete" />,
       danger: true,
       onClick: () => onRemove(line.ItemId),
@@ -148,8 +142,7 @@ export const LineRow = memo(function LineRow({
           subtitle={[
             line.ItemCode,
             line.UomName,
-            line.Stock !== null &&
-              t('purchaseReceive.stockIs', { stock: formatQuantity(line.Stock) }),
+            line.Stock !== null && t('document.stockIs', { stock: formatQuantity(line.Stock) }),
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -163,7 +156,7 @@ export const LineRow = memo(function LineRow({
       <td className="erp-lines__qty">
         <NumberCell
           ref={qty}
-          aria-label={labelOf('purchaseReceive.qty')}
+          aria-label={labelOf('document.qty')}
           value={line.Qty}
           precision={line.WholeQty ? 0 : undefined}
           status={wrong === 'Qty' ? 'error' : undefined}
@@ -173,7 +166,7 @@ export const LineRow = memo(function LineRow({
       </td>
       <td className="erp-lines__money">
         <NumberCell
-          aria-label={labelOf('purchaseReceive.cost')}
+          aria-label={labelOf('document.cost')}
           value={line.CostPrice}
           onChange={(CostPrice) => change({ CostPrice })}
           onKeyDown={onKeyDown}
@@ -181,7 +174,7 @@ export const LineRow = memo(function LineRow({
       </td>
       <td className="erp-lines__amount">
         <AmountCell
-          label={labelOf('purchaseReceive.discount')}
+          label={labelOf('document.discount')}
           type={line.DiscountType}
           value={line.DiscountValue}
           invalid={wrong === 'Discount'}
@@ -193,7 +186,7 @@ export const LineRow = memo(function LineRow({
       {vatMode > 0 && (
         <td className="erp-lines__amount">
           <AmountCell
-            label={labelOf('purchaseReceive.vat')}
+            label={labelOf('document.vat')}
             type={line.VatType}
             value={line.VatValue}
             invalid={wrong === 'Vat'}
@@ -205,7 +198,7 @@ export const LineRow = memo(function LineRow({
       )}
       <td className="erp-lines__amount">
         <AmountCell
-          label={labelOf('purchaseReceive.otherCost')}
+          label={labelOf('document.otherCost')}
           type={line.OtherCostType}
           value={line.OtherCostValue}
           onType={(OtherCostType) => change({ OtherCostType, OtherCostValue: 0 })}
@@ -215,7 +208,7 @@ export const LineRow = memo(function LineRow({
       </td>
       <td className="erp-lines__money">
         <NumberCell
-          aria-label={labelOf('purchaseReceive.salePrice')}
+          aria-label={labelOf('document.salePrice')}
           value={line.SalePrice}
           onChange={(SalePrice) => change({ SalePrice })}
           onKeyDown={onKeyDown}

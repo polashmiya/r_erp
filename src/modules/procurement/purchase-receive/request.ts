@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
+import { roundAmount as round, type VatMode } from '@/kits/documents';
 import type { BusinessUnit } from '@/shared/session';
 import { API_DATE_FORMAT } from '@/shared/utils';
-import { round } from './calculation';
 import type {
   PurchaseItemDto,
   PurchaseReceiveDetailsDto,
@@ -9,7 +9,6 @@ import type {
   ReceiveFilters,
   ReceiveFormValues,
   ReceiveLine,
-  VatMode,
 } from './types';
 
 export const defaultFilters = (): ReceiveFilters => ({

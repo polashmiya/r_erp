@@ -2257,6 +2257,10 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
   gap: var(--erp-space-sm);
 }
 
+.erp-lines__tools .ant-btn {
+  flex: none;
+}
+
 .erp-lines__bar {
   justify-content: space-between;
   flex-wrap: wrap;
@@ -2285,6 +2289,10 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
 .erp-subtable .erp-lines__num {
   text-align: end;
   white-space: nowrap;
+}
+
+.erp-lines__num .erp-cell-title {
+  justify-content: flex-end;
 }
 
 .erp-lines__num .erp-cell-title__text {
@@ -2723,6 +2731,11 @@ body .ant-tooltip .ant-tooltip-container {
   margin: 12mm;
 }
 
+@page receipt {
+  size: auto;
+  margin: 3mm;
+}
+
 @media print {
   html:has(.erp-print),
   body:has(> .erp-print) {
@@ -2836,6 +2849,49 @@ body .ant-tooltip .ant-tooltip-container {
     padding-top: var(--erp-space-xs);
     border-top: 1px solid var(--erp-print-line);
     text-align: center;
+  }
+
+  .erp-print.is-receipt {
+    page: receipt;
+    width: 72mm;
+  }
+
+  .erp-print.is-receipt h1 {
+    font-size: var(--erp-font-lg);
+  }
+
+  .erp-print.is-receipt h2 {
+    font-size: var(--erp-font-base);
+  }
+
+  .erp-print.is-receipt dl {
+    display: block;
+  }
+
+  .erp-print.is-receipt dl > div {
+    grid-template-columns: auto 1fr;
+  }
+
+  .erp-print.is-receipt dd {
+    text-align: end;
+  }
+
+  .erp-print ol {
+    margin: 0 0 var(--erp-space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .erp-print li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding-block: var(--erp-space-xs);
+    border-top: 1px dashed var(--erp-print-line);
+    break-inside: avoid;
+  }
+
+  .erp-print li b {
+    grid-column: 1 / -1;
   }
 
   .erp-sider,

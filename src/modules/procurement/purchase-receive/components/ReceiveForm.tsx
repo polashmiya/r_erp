@@ -44,12 +44,12 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
     ?.RequiresPaymentDays;
 
   const title = header
-    ? t('purchaseReceive.editTitle', { code: header.PurchaseReceiveCode })
+    ? t('document.editTitle', { code: header.PurchaseReceiveCode })
     : t('purchaseReceive.createTitle');
   const mayWrite = header ? access.edit : access.create;
 
   const checkLines = (_rule: unknown, items: ReceiveLine[]) => {
-    if (!items.length) return Promise.reject(new Error(t('purchaseReceive.noItems')));
+    if (!items.length) return Promise.reject(new Error(t('document.noItems')));
     const mode = form.getFieldValue('VatMode');
     const bad = items.find((line) => lineProblem(line, mode));
     return bad
@@ -104,7 +104,7 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
       initialValues={initial}
       title={title}
       crumbs={[title]}
-      subTitle={t('purchaseReceive.formSubtitle', { unit: bu.name })}
+      subTitle={t('document.formSubtitle', { unit: bu.name })}
       backTo={PURCHASE_RECEIVE_LOCATION}
       cancelTo={PURCHASE_RECEIVE_LOCATION}
       saving={save.isPending}
@@ -135,12 +135,13 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
           key: 'items',
           content: (
             <DetailSection
-              title={t('purchaseReceive.sectionItems')}
+              title={t('document.sectionItems')}
               description={t('purchaseReceive.itemsHint')}
             >
               <Form.Item
                 name="Items"
                 rules={[{ validator: checkLines }]}
+                validateStatus=""
                 className="erp-lines__field"
               >
                 <ReceiveLines vatMode={vatMode} warehouseId={warehouseId} />
@@ -151,8 +152,8 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
         {
           key: 'totals',
           content: (
-            <FieldSection title={t('purchaseReceive.sectionTotals')} columns={2}>
-              <Field name="Remarks" label={t('purchaseReceive.remarks')}>
+            <FieldSection title={t('document.sectionTotals')} columns={2}>
+              <Field name="Remarks" label={t('document.remarks')}>
                 <Input.TextArea autoSize={{ minRows: 4 }} />
               </Field>
               <ReceiveTotals totals={sumLines(lines, vatMode)} vatMode={vatMode} />

@@ -1,20 +1,19 @@
 import { Form, Input, InputNumber, Select } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  OptionSelect,
-  toItems,
-  useBranchOptions,
-  useWarehouseOptions,
-  withSaved,
-} from '@/kits/lookups';
+  LocationFields,
+  SupplierSelect,
+  useRequired,
+  VAT_MODES,
+  type VatMode,
+} from '@/kits/documents';
+import { OptionSelect, toItems } from '@/kits/lookups';
 import { Field, FieldInput, FieldSection } from '@/shared/ui';
 import { usePaymentTypes } from '../api';
 import { withDefaultVat } from '../calculation';
-import { REFERENCE_MAX, VAT_MODES } from '../constants';
-import type { PurchaseReceiveHeaderDto, ReceiveFormValues, VatMode } from '../types';
-import { SupplierSelect } from './SupplierSelect';
+import { REFERENCE_MAX } from '../constants';
+import type { PurchaseReceiveHeaderDto, ReceiveFormValues } from '../types';
 
 export function ReceiveHeaderFields({
   saved,
@@ -25,26 +24,8 @@ export function ReceiveHeaderFields({
 }) {
   const { t } = useTranslation();
   const form = Form.useFormInstance<ReceiveFormValues>();
-  const branchId = Form.useWatch('BranchId', form);
-  const warehouseId = Form.useWatch('WarehouseId', form);
-  const branches = useBranchOptions();
-  const warehouses = useWarehouseOptions(branchId);
+  const required = useRequired();
   const paymentTypes = usePaymentTypes();
-  const onlyBranch = branches.data?.length === 1 ? branches.data[0]!.value : undefined;
-  const onlyWarehouse = warehouses.data?.length === 1 ? warehouses.data[0]!.value : undefined;
-
-  useEffect(() => {
-    if (!branchId && onlyBranch) form.setFieldValue('BranchId', onlyBranch);
-  }, [branchId, onlyBranch, form]);
-
-  useEffect(() => {
-    if (!warehouseId && onlyWarehouse) form.setFieldValue('WarehouseId', onlyWarehouse);
-  }, [warehouseId, onlyWarehouse, form]);
-
-  const required = (label: string) => [
-    { required: true, message: t('field.required', { label: t(label) }) },
-  ];
-
   const forgetStock = () =>
     form.setFieldValue(
       'Items',
@@ -52,32 +33,14 @@ export function ReceiveHeaderFields({
     );
 
   const reference = (name: 'ChallanNo' | 'SupplierInvoiceNo', label: string, needed?: boolean) => (
-    <Field
-      name={name}
-      label={t(label)}
-      rules={
-        needed
-          ? [
-              {
-                required: true,
-                whitespace: true,
-                message: t('field.required', { label: t(label) }),
-              },
-            ]
-          : undefined
-      }
-    >
+    <Field name={name} label={t(label)} rules={needed ? required(label, true) : undefined}>
       <Input maxLength={REFERENCE_MAX} />
     </Field>
   );
 
   return (
     <FieldSection title={t('purchaseReceive.sectionDetails')} columns={4}>
-      <Field
-        name="SupplierId"
-        label={t('purchaseReceive.supplier')}
-        rules={required('purchaseReceive.supplier')}
-      >
+      <Field name="SupplierId" label={t('document.supplier')} rules={required('document.supplier')}>
         <SupplierSelect
           savedName={saved?.SupplierName}
           onPick={(supplier) =>
@@ -90,9 +53,9 @@ export function ReceiveHeaderFields({
       </Field>
       <Field
         name="TransactionDate"
-        label={t('purchaseReceive.colDate')}
+        label={t('document.date')}
         rules={[
-          ...required('purchaseReceive.colDate'),
+          ...required('document.date'),
           {
             validator: (_rule, value?: string) =>
               value && dayjs(value).isAfter(dayjs().add(1, 'day'), 'day')
@@ -103,35 +66,8 @@ export function ReceiveHeaderFields({
       >
         <FieldInput dataType="date" />
       </Field>
-      <Field
-        name="BranchId"
-        label={t('purchaseReceive.branch')}
-        rules={required('purchaseReceive.branch')}
-      >
-        <OptionSelect
-          source={withSaved(branches, saved?.BranchId, saved?.BranchName)}
-          onChange={() => {
-            form.setFieldValue('WarehouseId', undefined);
-            forgetStock();
-          }}
-        />
-      </Field>
-      <Field
-        name="WarehouseId"
-        label={t('purchaseReceive.warehouse')}
-        rules={required('purchaseReceive.warehouse')}
-      >
-        <OptionSelect
-          source={
-            branchId === saved?.BranchId
-              ? withSaved(warehouses, saved?.WarehouseId, saved?.WarehouseName)
-              : warehouses
-          }
-          waitingFor={branchId ? undefined : t('purchaseReceive.branchFirst')}
-          onChange={forgetStock}
-        />
-      </Field>
-      {reference('ChallanNo', 'purchaseReceive.challan', true)}
+      <LocationFields saved={saved} onChange={forgetStock} />
+      {reference('ChallanNo', 'document.challan', true)}
       {reference('SupplierInvoiceNo', 'purchaseReceive.supplierInvoice')}
       <Field
         name="PaymentTypeId"
@@ -160,11 +96,11 @@ export function ReceiveHeaderFields({
           <InputNumber<number> min={1} precision={0} controls={false} className="erp-w-full" />
         </Field>
       )}
-      <Field name="VatMode" label={t('purchaseReceive.vatMode')}>
+      <Field name="VatMode" label={t('document.vatMode')}>
         <Select<VatMode>
           options={VAT_MODES.map((mode) => ({
             value: mode,
-            label: t(`purchaseReceive.vatMode_${mode}`),
+            label: t(`document.vatMode_${mode}`),
           }))}
           onChange={(mode) =>
             mode && form.setFieldValue('Items', withDefaultVat(form.getFieldValue('Items')))

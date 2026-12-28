@@ -1,10 +1,9 @@
 import { Form, InputNumber, Segmented } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PERCENT_MAX, type VatMode } from '@/kits/documents';
 import { Field, FormModal } from '@/shared/ui';
 import type { BatchChange } from '../calculation';
-import { PERCENT_MAX } from '../constants';
-import type { VatMode } from '../types';
 
 const MODES: BatchChange['mode'][] = ['percent', 'amount', 'split'];
 
@@ -46,9 +45,9 @@ export function BatchModal({
         <Segmented
           block
           options={[
-            { value: 'Discount', label: t('purchaseReceive.discount') },
-            ...(vatMode ? [{ value: 'Vat', label: t('purchaseReceive.vat') }] : []),
-            { value: 'OtherCost', label: t('purchaseReceive.otherCost') },
+            { value: 'Discount', label: t('document.discount') },
+            ...(vatMode ? [{ value: 'Vat', label: t('document.vat') }] : []),
+            { value: 'OtherCost', label: t('document.otherCost') },
           ]}
         />
       </Field>

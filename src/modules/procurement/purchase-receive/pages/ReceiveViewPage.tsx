@@ -1,6 +1,7 @@
 import type { TableColumnsType } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
+import { DocumentStatusTag } from '@/kits/documents';
 import {
   AppIcon,
   DataTable,
@@ -18,7 +19,6 @@ import {
   formatQuantity,
 } from '@/shared/utils';
 import { useReceive } from '../api';
-import { ReceiveStatusTag } from '../components/ReceiveStatusTag';
 import { ReceiveTotals } from '../components/ReceiveTotals';
 import { useReceiveActions } from '../components/useReceiveActions';
 import { PURCHASE_RECEIVE_LOCATION } from '../constants';
@@ -48,7 +48,7 @@ export function ReceiveViewPage() {
   ): TableColumnsType<PurchaseReceiveLineDto> => [
     {
       key: 'item',
-      title: t('purchaseReceive.item'),
+      title: t('document.item'),
       render: (_value, line) => (
         <TitleCell
           title={line.ItemName}
@@ -58,7 +58,7 @@ export function ReceiveViewPage() {
     },
     {
       key: 'qty',
-      title: t('purchaseReceive.qty'),
+      title: t('document.qty'),
       align: 'end',
       render: (_value, line) => formatQuantity(line.Qty),
     },
@@ -74,13 +74,13 @@ export function ReceiveViewPage() {
     },
     {
       key: 'cost',
-      title: t('purchaseReceive.cost'),
+      title: t('document.cost'),
       align: 'end',
       render: (_value, line) => formatMoney(line.CostPrice),
     },
     {
       key: 'discount',
-      title: t('purchaseReceive.discount'),
+      title: t('document.discount'),
       align: 'end',
       render: (_value, line) =>
         amountText(line.DiscountAmount, line.DiscountType, line.DiscountValue),
@@ -89,7 +89,7 @@ export function ReceiveViewPage() {
       ? [
           {
             key: 'vat',
-            title: t('purchaseReceive.vat'),
+            title: t('document.vat'),
             align: 'end' as const,
             render: (_value: unknown, line: PurchaseReceiveLineDto) =>
               amountText(line.VatAmount, line.VatType, line.VatValue),
@@ -98,14 +98,14 @@ export function ReceiveViewPage() {
       : []),
     {
       key: 'other',
-      title: t('purchaseReceive.otherCost'),
+      title: t('document.otherCost'),
       align: 'end',
       render: (_value, line) =>
         amountText(line.OtherCostAmount, line.OtherCostType, line.OtherCostValue),
     },
     {
       key: 'sale',
-      title: t('purchaseReceive.salePrice'),
+      title: t('document.salePrice'),
       align: 'end',
       render: (_value, line) => formatMoney(line.SalePrice),
     },
@@ -123,7 +123,7 @@ export function ReceiveViewPage() {
     icon: <AppIcon name="truck" />,
     title: header.PurchaseReceiveCode,
     backTo: PURCHASE_RECEIVE_LOCATION,
-    tags: <ReceiveStatusTag status={header.Status} />,
+    tags: <DocumentStatusTag status={header.Status} />,
     meta: [
       { key: 'supplier', icon: <AppIcon name="shop" />, label: header.SupplierName },
       {
@@ -142,7 +142,7 @@ export function ReceiveViewPage() {
 
   const sectionsOf = ({ Header: header, Items }: PurchaseReceiveDetailsDto) => {
     const info: [label: string, value: string | null, wide?: boolean][] = [
-      [t('purchaseReceive.challan'), header.ChallanNo],
+      [t('document.challan'), header.ChallanNo],
       [t('purchaseReceive.supplierInvoice'), header.SupplierInvoiceNo],
       [
         t('purchaseReceive.paymentType'),
@@ -153,12 +153,12 @@ export function ReceiveViewPage() {
           .filter(Boolean)
           .join(' · '),
       ],
-      [t('purchaseReceive.vatMode'), t(`purchaseReceive.vatMode_${header.VatMode}`)],
-      [t('purchaseReceive.createdBy'), header.CreatedByName],
-      [t('purchaseReceive.createdAt'), formatDateTime(header.CreatedAt)],
+      [t('document.vatMode'), t(`document.vatMode_${header.VatMode}`)],
+      [t('document.createdBy'), header.CreatedByName],
+      [t('document.createdAt'), formatDateTime(header.CreatedAt)],
       [t('purchaseReceive.receivedBy'), header.ApprovedByName],
       [t('purchaseReceive.receivedAt'), formatDateTime(header.ApprovedAt)],
-      [t('purchaseReceive.remarks'), header.Remarks, true],
+      [t('document.remarks'), header.Remarks, true],
     ];
     return [
       {
@@ -175,7 +175,7 @@ export function ReceiveViewPage() {
       {
         key: 'items',
         content: (
-          <DetailSection title={t('purchaseReceive.sectionItems')}>
+          <DetailSection title={t('document.sectionItems')}>
             <DataTable<PurchaseReceiveLineDto>
               settingsKey="purchase-receive-lines"
               rowKey="PurchaseReceiveDetailsId"
@@ -189,7 +189,7 @@ export function ReceiveViewPage() {
       {
         key: 'totals',
         content: (
-          <DetailSection title={t('purchaseReceive.sectionTotals')}>
+          <DetailSection title={t('document.sectionTotals')}>
             <ReceiveTotals
               vatMode={header.VatMode}
               totals={{

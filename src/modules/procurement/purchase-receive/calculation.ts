@@ -1,5 +1,5 @@
-import { DECIMALS, PERCENT_MAX } from './constants';
-import type { AmountType, ReceiveLine, VatMode } from './types';
+import { PERCENT_MAX, roundAmount as round, type VatMode } from '@/kits/documents';
+import type { AmountType, ReceiveLine } from './types';
 
 export type LineProblem =
   | 'qty'
@@ -9,11 +9,6 @@ export type LineProblem =
   | 'vatPercent'
   | 'vatAmount'
   | 'freeQty';
-
-const SCALE = 10 ** DECIMALS;
-
-export const round = (value: number | null | undefined) =>
-  Math.round(((value ?? 0) + Number.EPSILON) * SCALE) / SCALE;
 
 const partOf = (base: number, type: AmountType, value: number | null) =>
   round(type === 'Percent' ? (base * (value ?? 0)) / 100 : value);

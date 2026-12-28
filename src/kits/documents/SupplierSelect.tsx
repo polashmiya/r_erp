@@ -3,19 +3,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks';
 import { TitleCell } from '@/shared/ui';
-import { useReceiveSuppliers } from '../api';
-import type { PurchaseSupplierDto } from '../types';
+import { useSuppliers } from './api';
+import type { SupplierDto } from './types';
 
 export interface SupplierSelectProps extends Omit<SelectProps<number>, 'options' | 'onSearch'> {
   savedName?: string;
-  onPick?: (supplier?: PurchaseSupplierDto) => void;
+  onPick?: (supplier?: SupplierDto) => void;
 }
 
 export function SupplierSelect({ savedName, onPick, onChange, ...props }: SupplierSelectProps) {
   const { t } = useTranslation();
   const [term, setTerm] = useState('');
-  const [picked, setPicked] = useState<PurchaseSupplierDto>();
-  const suppliers = useReceiveSuppliers(useDebouncedValue(term.trim()));
+  const [picked, setPicked] = useState<SupplierDto>();
+  const suppliers = useSuppliers(useDebouncedValue(term.trim()));
 
   const options = suppliers.data?.map((supplier) => ({
     value: supplier.SupplierId,
@@ -27,7 +27,7 @@ export function SupplierSelect({ savedName, onPick, onChange, ...props }: Suppli
   return (
     <Select<number, NonNullable<typeof options>[number]>
       allowClear
-      placeholder={t('purchaseReceive.supplierPlaceholder')}
+      placeholder={t('document.supplierPlaceholder')}
       {...(props as object)}
       showSearch
       filterOption={false}

@@ -1,0 +1,193 @@
+import { App, type TableColumnsType } from 'antd';
+import { useEffect, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toFilterOptions, useBranchOptions, useWarehouseOptions } from '@/kits/lookups';
+import { MASTER_PAGE_SIZE, messageOf } from '@/kits/master-data';
+import { useListState, type ListFilters } from '@/shared/hooks';
+import { useBu } from '@/shared/session';
+import {
+  AppIcon,
+  ListPageLayout,
+  type ActionItem,
+  type ListFilterDef,
+  type RowAction,
+} from '@/shared/ui';
+import { downloadXlsx, type CsvColumn } from '@/shared/utils';
+import type { DocumentListApi } from './api';
+import { SupplierSelect } from './SupplierSelect';
+
+const SHOW_ALL_COLUMNS: string[] = [];
+
+export interface DocumentFilters extends ListFilters {
+  fromDate: string | null;
+  toDate: string | null;
+}
+
+interface DocumentRow {
+  SupplierId?: number;
+  SupplierName?: string | null;
+}
+
+export interface DocumentListPageProps<
+  Row extends DocumentRow,
+  Totals,
+  Filters extends DocumentFilters,
+> {
+  text: string;
+  api: DocumentListApi<Row, Totals, Filters>;
+  defaultFilters: Filters;
+  filters?: ListFilterDef<Filters>[];
+  columns: TableColumnsType<Row>;
+  totalsOf: (totals: Totals) => Record<string, ReactNode>;
+  rowKey: Extract<keyof Row, string>;
+  hrefOf: (row: Row) => string;
+  rowActions: (row: Row) => RowAction[];
+  newAction?: ActionItem;
+  exportFile: string;
+  exportColumns: CsvColumn<Partial<Row>>[];
+  exportTotals: (totals: Totals) => Partial<Row>;
+}
+
+export function DocumentListPage<Row extends DocumentRow, Totals, Filters extends DocumentFilters>({
+  text,
+  api,
+  defaultFilters,
+  filters: extraFilters = [],
+  columns,
+  totalsOf,
+  rowKey,
+  hrefOf,
+  rowActions,
+  newAction,
+  exportFile,
+  exportColumns,
+  exportTotals,
+}: DocumentListPageProps<Row, Totals, Filters>) {
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const bu = useBu();
+  const list = useListState<Filters>({ filters: defaultFilters, pageSize: MASTER_PAGE_SIZE });
+  const filters: ListFilters = list.filters;
+  const { page, pageSize, search } = list.query;
+  const { changePage } = list;
+  const query = { filters: list.filters, search, page, pageSize };
+  const documents = api.useList(query);
+  const fetchPage = api.useFetchPage();
+  const branches = useBranchOptions();
+  const warehouses = useWarehouseOptions(Number(filters.branchId) || undefined);
+  const rows = documents.data?.Items;
+  const total = documents.data?.TotalCount ?? 0;
+  const totals = documents.data?.Totals;
+  const lastPage = Math.max(1, Math.ceil(total / pageSize));
+
+  useEffect(() => {
+    if (documents.isSuccess && !documents.isPlaceholderData && page > lastPage)
+      changePage(lastPage, pageSize);
+  }, [documents.isSuccess, documents.isPlaceholderData, page, lastPage, pageSize, changePage]);
+
+  const has = (key: string) => key in defaultFilters;
+  const filterDefs = [
+    { key: 'fromDate', toKey: 'toDate', type: 'dateRange', label: t('document.date') },
+    ...extraFilters,
+    ...(has('supplierId')
+      ? [
+          {
+            key: 'supplierId',
+            label: t('document.supplier'),
+            render: (value: string | null, onChange: (value: string | null) => void) => (
+              <SupplierSelect
+                className="erp-w-full"
+                aria-label={t('document.supplier')}
+                placeholder={t('document.supplier')}
+                value={value ? Number(value) : undefined}
+                savedName={
+                  rows?.find((row) => String(row.SupplierId) === value)?.SupplierName ?? undefined
+                }
+                onChange={(next) => onChange(next ? String(next) : null)}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(has('branchId')
+      ? [
+          {
+            key: 'branchId',
+            label: t('document.branch'),
+            options: toFilterOptions(branches.data),
+          },
+        ]
+      : []),
+    ...(has('warehouseId') && filters.branchId
+      ? [
+          {
+            key: 'warehouseId',
+            label: t('document.warehouse'),
+            options: toFilterOptions(warehouses.data),
+          },
+        ]
+      : []),
+  ] as ListFilterDef<Filters>[];
+
+  const exportRows = async () => {
+    try {
+      const all = await fetchPage({ ...query, page: 1, pageSize: total });
+      await downloadXlsx<Partial<Row>>(
+        [exportFile, filters.fromDate, filters.toDate].filter(Boolean).join('_'),
+        [...all.Items, exportTotals(all.Totals)],
+        exportColumns,
+      );
+    } catch (error) {
+      void message.error(messageOf(error, t('master.failed')));
+    }
+  };
+
+  return (
+    <ListPageLayout<Row, Filters, string>
+      title={t(`${text}.title`)}
+      subtitle={t(`${text}.subtitle`, { unit: bu.name })}
+      actions={[
+        {
+          key: 'export',
+          label: t('master.export'),
+          icon: <AppIcon name="download" />,
+          disabled: total === 0,
+          onClick: exportRows,
+        },
+        ...(newAction ? [newAction] : []),
+      ]}
+      state={list}
+      search={{ label: t(`${text}.searchLabel`), placeholder: t(`${text}.searchPlaceholder`) }}
+      filters={filterDefs}
+      columns={columns}
+      defaultHidden={SHOW_ALL_COLUMNS}
+      totals={totals && totalsOf(totals)}
+      rowActions={rowActions}
+      rowHref={hrefOf}
+      rows={rows}
+      rowKey={rowKey}
+      total={total}
+      loading={documents.isFetching}
+      empty={
+        documents.isError
+          ? {
+              title: t('master.loadFailed'),
+              description: messageOf(documents.error, t('master.failed')),
+              actions: [
+                {
+                  key: 'retry',
+                  label: t('master.retry'),
+                  icon: <AppIcon name="reload" />,
+                  onClick: () => void documents.refetch(),
+                },
+              ],
+            }
+          : {
+              title: t(`${text}.emptyTitle`),
+              description: t(`${text}.emptyText`),
+              actions: newAction && [newAction],
+            }
+      }
+    />
+  );
+}

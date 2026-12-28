@@ -2,7 +2,7 @@ import { App } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { messageOf } from '@/kits/master-data';
+import { useAttempt } from '@/kits/documents';
 import { usePermission } from '@/shared/session';
 import { AppIcon, type RowAction } from '@/shared/ui';
 import { useDeleteDraft, useFetchReceiveSheet, useReceiveDraft } from '../api';
@@ -23,15 +23,8 @@ export function useReceiveActions(onDeleted?: () => void) {
   const receive = useReceiveDraft();
   const remove = useDeleteDraft();
   const fetchSheet = useFetchReceiveSheet();
+  const attempt = useAttempt();
   const [sheet, setSheet] = useState<ReceiveSheet>();
-
-  const attempt = async (work: () => Promise<void>) => {
-    try {
-      await work();
-    } catch (error) {
-      void message.error(messageOf(error, t('master.failed')));
-    }
-  };
 
   const actionsOf = ({
     PurchaseReceiveId: id,
@@ -42,7 +35,7 @@ export function useReceiveActions(onDeleted?: () => void) {
     return [
       {
         key: 'print',
-        label: t('purchaseReceive.print'),
+        label: t('document.print'),
         icon: <AppIcon name="print" />,
         onClick: () => attempt(async () => setSheet(await fetchSheet(id))),
       },

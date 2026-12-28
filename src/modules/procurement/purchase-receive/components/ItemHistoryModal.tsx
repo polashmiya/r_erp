@@ -28,25 +28,25 @@ export function ItemHistoryModal({
     },
     {
       key: 'date',
-      title: t('purchaseReceive.colDate'),
+      title: t('document.date'),
       render: (_value, row) => formatDate(row.TransactionDate),
     },
-    { key: 'supplier', title: t('purchaseReceive.supplier'), dataIndex: 'SupplierName' },
+    { key: 'supplier', title: t('document.supplier'), dataIndex: 'SupplierName' },
     {
       key: 'cost',
-      title: t('purchaseReceive.cost'),
+      title: t('document.cost'),
       align: 'end',
       render: (_value, row) => formatMoney(row.CostPrice),
     },
     {
       key: 'qty',
-      title: t('purchaseReceive.qty'),
+      title: t('document.qty'),
       align: 'end',
       render: (_value, row) => formatQuantity(row.Qty),
     },
     {
       key: 'free',
-      title: t('purchaseReceive.freeQty'),
+      title: t('document.freeQty'),
       align: 'end',
       render: (_value, row) => formatQuantity(row.FreeQty),
     },
@@ -67,17 +67,17 @@ export function ItemHistoryModal({
           items={[
             {
               key: 'last',
-              label: t('purchaseReceive.lastCost'),
+              label: t('document.lastCost'),
               value: item && formatMoney(item.LastCostPrice),
             },
             {
               key: 'average',
-              label: t('purchaseReceive.averageCost'),
+              label: t('document.averageCost'),
               value: item && formatMoney(item.AverageCostPrice),
             },
             {
               key: 'sale',
-              label: t('purchaseReceive.salePrice'),
+              label: t('document.salePrice'),
               value: item && formatMoney(item.SalesPrice),
             },
             {
