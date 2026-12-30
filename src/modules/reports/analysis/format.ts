@@ -12,9 +12,15 @@ export const isDate = ({ format }: AnalysisColumn) => format === 'date' || forma
 
 export const isNumeric = (column: AnalysisColumn) => !!column.format && !isDate(column);
 
-export function formatValue({ format }: AnalysisColumn, value: AnalysisRow[string]): string {
+export function formatValue(
+  { format, isSigned }: AnalysisColumn,
+  value: AnalysisRow[string],
+): string {
   if (format === 'date') return formatDate(value);
   if (format === 'month') return formatDate(value, MONTH_FORMAT);
-  if (format) return value ? NUMBERS[format](Number(value)) : '—';
+  if (format) {
+    const sign = isSigned && Number(value) > 0 ? '+' : '';
+    return value ? sign + NUMBERS[format](Number(value)) : '—';
+  }
   return value ? String(value).trim() : '';
 }

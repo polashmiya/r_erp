@@ -14,7 +14,7 @@ export type Dimension =
   | 'item'
   | 'month';
 
-export type AnalysisMode = 'summary' | 'details' | 'months';
+export type AnalysisMode = 'summary' | 'details' | 'months' | 'movement';
 
 export type AnalysisRow = Record<string, string | number | null | undefined>;
 
@@ -26,6 +26,7 @@ export interface AnalysisColumn {
   format?: 'date' | 'month' | 'money' | 'quantity' | 'percent';
   isSum?: boolean;
   isOptional?: boolean;
+  isSigned?: boolean;
   isMain?: boolean;
   isDrill?: boolean;
   documentId?: string;
@@ -59,6 +60,7 @@ export interface AnalysisReport {
     views: Partial<Record<Dimension, number>>;
     columns: AnalysisColumn[];
   };
+  movement?: { url: string; columns: AnalysisColumn[]; facts: AnalysisColumn[] };
 }
 
 export type AnalysisValues = Partial<Record<FilterKey, number[]>> & {

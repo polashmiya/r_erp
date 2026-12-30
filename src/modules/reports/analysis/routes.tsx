@@ -4,6 +4,7 @@ import {
   ITEM_DISPOSAL_LOCATION,
   PURCHASE_RECEIVED_LOCATION,
   PURCHASE_RETURNED_LOCATION,
+  STOCK_ADJUSTMENT_LOCATION,
 } from './constants';
 
 const pages = () => import('./pages/AnalysisPages');
@@ -23,5 +24,10 @@ export const analysisRoutes: RouteObject[] = [
     path: ITEM_DISPOSAL_LOCATION,
     handle: { feature: ITEM_DISPOSAL_LOCATION },
     lazy: lazyPage(pages, 'ItemDisposalPage'),
+  },
+  {
+    path: STOCK_ADJUSTMENT_LOCATION,
+    handle: { feature: STOCK_ADJUSTMENT_LOCATION },
+    lazy: lazyPage(pages, 'StockAdjustmentPage'),
   },
 ];

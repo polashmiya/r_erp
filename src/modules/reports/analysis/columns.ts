@@ -19,6 +19,7 @@ export const price = (field: string): AnalysisColumn => ({ ...text(field), forma
 export const stock = (field: string): AnalysisColumn => ({ ...text(field), format: 'quantity' });
 export const money = (field: string): AnalysisColumn => ({ ...price(field), isSum: true });
 export const quantity = (field: string): AnalysisColumn => ({ ...stock(field), isSum: true });
+export const signed = (column: AnalysisColumn): AnalysisColumn => ({ ...column, isSigned: true });
 export const documentNo = (field: string, documentId: string): AnalysisColumn => ({
   ...text(field),
   documentId,
@@ -53,19 +54,30 @@ const DIMENSION_FILTERS: Record<Dimension, FilterKey[]> = {
 
 type Shape = Pick<AnalysisValues, 'view' | 'mode' | 'group'>;
 
-export const filtersOf = ({ view, mode }: Shape): FilterKey[] => [
-  ...PLACE_FILTERS,
-  ...(mode === 'months' ? [] : DIMENSION_FILTERS[view]),
+export function filtersOf({ view, mode }: Shape): FilterKey[] {
+  if (mode === 'movement') return DIMENSION_FILTERS.document;
+  return mode === 'months' ? [...PLACE_FILTERS] : [...PLACE_FILTERS, ...DIMENSION_FILTERS[view]];
+}
+
+export const modesOf = ({ months, movement }: AnalysisReport): AnalysisMode[] => [
+  'summary',
+  'details',
+  ...(months ? ['months' as const] : []),
+  ...(movement ? ['movement' as const] : []),
 ];
 
 export const viewsOf = (report: AnalysisReport, mode: AnalysisMode) =>
   Object.keys((mode === 'months' && report.months?.views) || report.views) as Dimension[];
 
-export const groupsOf = (report: AnalysisReport, { view, mode }: Shape): Dimension[] =>
-  mode === 'months' ? ['month', view] : report.groupsOf(view);
+export function groupsOf(report: AnalysisReport, { view, mode }: Shape): Dimension[] {
+  if (mode === 'movement') return [];
+  return mode === 'months' ? ['month', view] : report.groupsOf(view);
+}
 
-export const measuresOf = (report: AnalysisReport, view: Dimension) =>
-  report.measures.filter(({ isCount }) => !isCount || view !== 'document');
+export const measuresOf = (report: AnalysisReport, { view, mode }: Shape) =>
+  mode === 'summary' || mode === 'details'
+    ? report.measures.filter(({ isCount }) => !isCount || view !== 'document')
+    : [];
 
 export const idFilterOf = (view: Dimension) => DIMENSION_FILTERS[view].at(-1)!;
 
@@ -92,6 +104,7 @@ export const filterLabel = (report: AnalysisReport, filter: FilterKey) => {
 
 export function columnsOf(report: AnalysisReport, { view, mode, group }: Shape): AnalysisColumn[] {
   if (mode === 'details') return report.detailColumns;
+  if (mode === 'movement') return report.movement?.columns ?? [];
   const label = dimensionLabel(report, view);
   if (mode === 'months')
     return [

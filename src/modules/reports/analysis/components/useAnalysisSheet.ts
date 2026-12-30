@@ -26,6 +26,18 @@ export function useAnalysisSheet(report: AnalysisReport) {
     const measure = report.measures.find(({ id }) => id === values.measure);
     const { view, group, mode, min, max } = values;
 
+    const [first] = rows;
+    const facts =
+      mode === 'movement' && first
+        ? report.movement!.facts.map(
+            (fact) => `${t(fact.label)} ${formatValue(fact, first[fact.field])}`,
+          )
+        : [];
+    const place =
+      mode === 'movement'
+        ? [first?.AdjustmentNo, first?.Branch, first?.Warehouse]
+        : [branchNames || t('report.allBranches')];
+
     const labelOf = (column: AnalysisColumn, line: AnalysisLine) =>
       line.kind !== 'row' && column === columns[0] ? line.label : undefined;
     const valueOf = (column: AnalysisColumn, line: AnalysisLine) => {
@@ -35,6 +47,7 @@ export function useAnalysisSheet(report: AnalysisReport) {
 
     return {
       columns,
+      facts,
       lines: toLines(report, values, columns, rows, t('analysis.subtotal'), before),
       sums: sumRows(columns, rows),
       valueOf: (column: AnalysisColumn, line: AnalysisLine) =>
@@ -48,8 +61,9 @@ export function useAnalysisSheet(report: AnalysisReport) {
         values.period
           .map((date) => formatDate(date, mode === 'months' ? MONTH_FORMAT : undefined))
           .join(' – '),
-        branchNames || t('report.allBranches'),
-        mode !== 'details' && t('analysis.viewedBy', { name: t(dimensionLabel(report, view)) }),
+        ...place,
+        (mode === 'summary' || mode === 'months') &&
+          t('analysis.viewedBy', { name: t(dimensionLabel(report, view)) }),
         group && t('analysis.groupedBy', { name: t(dimensionLabel(report, group)) }),
         measure &&
           t('analysis.limitedTo', {
@@ -57,6 +71,7 @@ export function useAnalysisSheet(report: AnalysisReport) {
             from: min ?? '…',
             to: max ?? '…',
           }),
+        ...facts,
       ].filter((text): text is string => !!text),
     };
   };

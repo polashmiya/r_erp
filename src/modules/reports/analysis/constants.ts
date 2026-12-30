@@ -3,6 +3,7 @@ import type { FilterKey } from './types';
 export const PURCHASE_RECEIVED_LOCATION = '/Reports/PurchaseReceivedReport';
 export const PURCHASE_RETURNED_LOCATION = '/Reports/PurchaseReturnReport';
 export const ITEM_DISPOSAL_LOCATION = '/Reports/ItemDisposalReport';
+export const STOCK_ADJUSTMENT_LOCATION = '/Reports/StockAdjustmentReport';
 
 export const ANALYSIS_API = {
   suppliers: '/Reports/GetSupplierList',
@@ -15,6 +16,10 @@ export const ANALYSIS_API = {
   disposes: '/Reports/GetItemDisposeNoList',
   disposed: '/Reports/GetItemDisposeAnalysisReport',
   disposedByMonth: '/Reports/GetItemDisposeMonthSummary',
+  adjustments: '/Reports/GetItemAdjustmentNoList',
+  adjusted: '/Reports/GetItemAdjustmentAnalysisReport',
+  adjustedByMonth: '/Reports/GetItemAdjustmentMonthSummary',
+  adjustmentMovement: '/Reports/GetItemAdjustmentStockMovement',
 };
 
 export const PLACE_FILTERS = ['branchIds', 'warehouseIds'] as const;

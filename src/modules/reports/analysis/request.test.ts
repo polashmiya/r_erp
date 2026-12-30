@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { itemDisposal } from './reports/item-disposal';
 import { purchaseReceived as report } from './reports/purchase-received';
-import { drillValues, fittingValues, toAnalysisRequest, usedValues } from './request';
+import { stockAdjustment } from './reports/stock-adjustment';
+import { drillValues, endingOn, fittingValues, toAnalysisRequest, usedValues } from './request';
 import type { AnalysisValues } from './types';
 
 const values: AnalysisValues = {
@@ -80,4 +81,16 @@ it('asks for whole months with the place only', () => {
     fromDate: '2026-09-01',
     toDate: '2026-09-30',
   });
+});
+
+it('asks for the stock movement of one adjustment and nothing else', () => {
+  const chosen = { ...values, mode: 'movement' as const, documentIds: [8, 9] };
+  const fitting = { ...chosen, ...fittingValues(stockAdjustment, chosen) };
+  expect(fitting).toMatchObject({ documentIds: [8], group: undefined, measure: undefined });
+  expect(toAnalysisRequest(stockAdjustment, usedValues(fitting), paging)).toEqual({
+    adjustmentId: 8,
+    fromDate: '2026-09-01',
+    toDate: '2026-09-30',
+  });
+  expect(endingOn('2026-08-22T00:00:00')).toEqual(['2026-07-24', '2026-08-22']);
 });

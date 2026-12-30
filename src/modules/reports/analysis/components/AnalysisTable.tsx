@@ -41,8 +41,8 @@ export function AnalysisTable({
   const sheetOf = useAnalysisSheet(report);
   const { rows, total } = data ?? { rows: [], total: 0 };
   const { page, pageSize } = paging;
-  const { columns, lines, sums, textOf } = sheetOf(values, rows, (page - 1) * pageSize);
-  const isPaged = values.mode !== 'months';
+  const { columns, facts, lines, sums, textOf } = sheetOf(values, rows, (page - 1) * pageSize);
+  const isPaged = values.mode === 'summary' || values.mode === 'details';
   const isWhole = !isPaged || total <= pageSize;
   const allPages = isWhole
     ? []
@@ -51,6 +51,7 @@ export function AnalysisTable({
         return value == null ? [] : `${t(column.label)} ${formatValue(column, value)}`;
       });
   const notes = [
+    facts.join(' · '),
     allPages.length > 0 && t('analysis.allPages', { totals: allPages.join(' · ') }),
     values.group && !isWhole && t('analysis.pageGroups'),
   ].filter(Boolean);
@@ -61,7 +62,7 @@ export function AnalysisTable({
     const documentId = column.documentId && line.row[column.documentId];
     if (documentId)
       return (
-        <Link to={`${report.documents.viewPath}?id=${documentId}`} target="_blank">
+        <Link to={`${report.documents.viewPath}?id=${documentId}`} target="_blank" rel="opener">
           {value}
         </Link>
       );

@@ -21,8 +21,9 @@ export async function fetchAnalysis(
   signal?: AbortSignal,
 ) {
   const params = { ...unitParams(bu), ...toAnalysisRequest(report, values, paging) };
-  const url = values.mode === 'months' ? report.months!.url : report.url;
-  const rows = (await get<AnalysisRow[] | null>(url, params, { signal })) ?? [];
+  const { mode } = values;
+  const source = mode === 'months' || mode === 'movement' ? report[mode] : report;
+  const rows = (await get<AnalysisRow[] | null>(source!.url, params, { signal })) ?? [];
   const [first] = rows;
   if (first?.ErrorMessage) throw new ApiError(String(first.ErrorMessage));
   return { rows, total: Number(first?.TotalRecords ?? rows.length) };
@@ -49,6 +50,7 @@ interface FilterOptionDto {
   Value?: number;
   Label?: string;
   Code?: string | null;
+  StartDate?: string | null;
   BranchID?: number;
   BranchName?: string;
   WarehouseID?: number;
@@ -119,6 +121,7 @@ export function useFilterOptions(
         value: (row.Value ?? row.BranchID ?? row.WarehouseID)!,
         label: (row.Label ?? row.BranchName ?? row.WarehouseName ?? '').trim(),
         detail: isSearched ? row.Code?.trim() : undefined,
+        date: row.StartDate,
       }));
     },
     placeholderData: keepPreviousData,

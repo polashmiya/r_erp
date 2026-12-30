@@ -17,6 +17,7 @@ import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 const expect = baseExpect.configure({ timeout: 20_000 });
 
 const DISPOSED = 'GetItemDisposeAnalysisReport';
+const ADJUSTED = 'GetItemAdjustmentAnalysisReport';
 const PERIOD = ['1 Jan 2026', '30 Dec 2026'];
 
 test.skip(!hasAccount, NEEDS_ACCOUNT);
@@ -39,6 +40,13 @@ interface Disposed {
   GrpName: string;
   DisposeCost: number;
   ItemDisposeId: number | null;
+}
+
+interface Adjusted {
+  DimId: number;
+  DimName: string;
+  AdjustmentCost: number;
+  ItemAdjustmentId: number | null;
 }
 
 interface DisposedMonth {
@@ -103,5 +111,41 @@ test('Item disposal on the real server agrees with its answers', async ({ page }
     const same = await view<DisposedMonth[]>(page, 'GetItemDisposeMonthSummary');
     const categories = new Set(same.map((row) => row.GroupName)).size;
     await expect(rows(page).filter({ hasText: 'Subtotal' })).toHaveCount(categories);
+  });
+});
+
+test('Stock adjustment on the real server agrees with its answers', async ({ page }) => {
+  await page.goto('/Reports/StockAdjustmentReport');
+  await setPeriod(page, PERIOD);
+  let chosen: Adjusted;
+
+  await test.step('every adjustment, each a link to its page', async () => {
+    const answer = await view<Adjusted[]>(page, ADJUSTED);
+    chosen = answer.find((row) => row.ItemAdjustmentId)!;
+    await expect(totals(page)).toContainText(money(sumOf(answer, 'AdjustmentCost')));
+    const opened = page.context().waitForEvent('page');
+    await page.getByRole('link', { name: chosen.DimName }).click();
+    const adjustment = await opened;
+    await expect(adjustment.getByText(chosen.DimName).first()).toBeVisible({ timeout: 60_000 });
+    await adjustment.close();
+  });
+
+  await test.step('the stock movement before one adjustment', async () => {
+    await choose(page, 'Show', 'Stock movement');
+    await expect(page.getByRole('combobox', { name: 'View by', exact: true })).toHaveCount(0);
+    await button(page, 'View').click();
+    await expect(page.getByText('Adjustment No. is required')).toBeVisible();
+    await page.getByRole('combobox', { name: 'Adjustment No.', exact: true }).fill(chosen.DimName);
+    await page
+      .locator('.ant-select-item-option:visible')
+      .filter({ hasText: chosen.DimName })
+      .click();
+    const asked = asks(page, 'GetItemAdjustmentStockMovement', `adjustmentId=${chosen.DimId}&`);
+    const items = await view<object[]>(page, 'GetItemAdjustmentStockMovement');
+    await asked;
+    await expect(rows(page)).toHaveCount(items.length);
+    await expect(page.locator('.erp-report__tools')).toContainText('Days 30');
+    await button(page, 'Print').click();
+    await expect.poll(() => printed(page)).toContain(chosen.DimName);
   });
 });

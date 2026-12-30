@@ -1,4 +1,4 @@
-import { Form, Select, Spin } from 'antd';
+import { Form, Select, Spin, type SelectProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { messageOf } from '@/kits/master-data';
@@ -7,9 +7,18 @@ import { Field, TitleCell } from '@/shared/ui';
 import { useFilterOptions } from '../api';
 import { filterLabel } from '../columns';
 import { FILTER_CHILDREN } from '../constants';
+import { endingOn } from '../request';
 import type { AnalysisReport, AnalysisValues, FilterKey } from '../types';
 
-export function FilterField({ report, filter }: { report: AnalysisReport; filter: FilterKey }) {
+export function FilterField({
+  report,
+  filter,
+  isSingle = false,
+}: {
+  report: AnalysisReport;
+  filter: FilterKey;
+  isSingle?: boolean;
+}) {
   const { t } = useTranslation();
   const form = Form.useFormInstance<AnalysisValues>();
   const chosen = Form.useWatch((values) => values, { form, preserve: true }) ?? {};
@@ -21,24 +30,48 @@ export function FilterField({ report, filter }: { report: AnalysisReport; filter
     useDebouncedValue(term.trim()),
   );
 
+  type Option = NonNullable<typeof options>[number];
+  const select: SelectProps<never, Option> = {
+    allowClear: true,
+    options,
+    loading: isFetching,
+    optionFilterProp: 'label',
+    filterOption: isSearched ? false : undefined,
+    onSearch: setTerm,
+    optionRender: ({ data }) =>
+      data.detail ? <TitleCell title={data.label} subtitle={data.detail} /> : data.label,
+    notFoundContent: isFetching ? <Spin size="small" /> : messageOf(error, t('field.noMatches')),
+  };
+  const label = t(filterLabel(report, filter));
+
+  if (isSingle)
+    return (
+      <Field
+        name={filter}
+        label={label}
+        rules={[{ required: true, message: t('field.required', { label }) }]}
+        getValueProps={(ids?: number[]) => ({ value: ids?.[0] })}
+        normalize={(id?: number) => (id ? [id] : undefined)}
+      >
+        <Select
+          {...select}
+          showSearch
+          placeholder={t('analysis.chooseOne')}
+          onChange={(_id, option) => {
+            const date = [option].flat()[0]?.date;
+            if (date) form.setFieldValue('period', endingOn(date));
+          }}
+        />
+      </Field>
+    );
+
   return (
-    <Field name={filter} label={t(filterLabel(report, filter))}>
-      <Select<number[]>
+    <Field name={filter} label={label}>
+      <Select
+        {...select}
         mode="multiple"
         maxTagCount="responsive"
-        allowClear
         placeholder={t('analysis.all')}
-        options={options}
-        loading={isFetching}
-        optionFilterProp="label"
-        filterOption={isSearched ? false : undefined}
-        onSearch={setTerm}
-        optionRender={({ data }) =>
-          data.detail ? <TitleCell title={data.label} subtitle={data.detail} /> : data.label
-        }
-        notFoundContent={
-          isFetching ? <Spin size="small" /> : messageOf(error, t('field.noMatches'))
-        }
         onChange={() =>
           form.setFieldsValue(
             Object.fromEntries((FILTER_CHILDREN[filter] ?? []).map((child) => [child, undefined])),

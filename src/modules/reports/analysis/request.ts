@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { REPORT_DAYS, type Period } from '@/kits/reports';
 import { API_DATE_FORMAT } from '@/shared/utils';
 import { filtersOf, groupsOf, idFilterOf, measuresOf, viewsOf } from './columns';
 import { ANY_MAX, ANY_MIN, FILTER_KEYS, PLACE_FILTERS } from './constants';
@@ -20,17 +21,26 @@ const pick = (values: AnalysisValues, keys: FilterKey[]) =>
   Object.fromEntries(keys.filter((key) => values[key]?.length).map((key) => [key, values[key]]));
 
 export function fittingValues(report: AnalysisReport, values: AnalysisValues) {
-  const { mode, group } = values;
+  const { mode, group, documentIds } = values;
   const views = viewsOf(report, mode);
   const view = views.includes(values.view) ? values.view : views[0]!;
   const isKept = !!group && groupsOf(report, { view, mode }).includes(group);
-  const measure = measuresOf(report, view).find(({ id }) => id === values.measure)?.id;
+  const measure = measuresOf(report, { view, mode }).find(({ id }) => id === values.measure)?.id;
   return {
     view,
     group: isKept ? group : mode === 'months' ? ('month' as const) : undefined,
     measure,
+    documentIds: mode === 'movement' ? documentIds?.slice(0, 1) : documentIds,
   };
 }
+
+export const endingOn = (date: string): Period => {
+  const day = dayjs(date);
+  return [
+    day.subtract(REPORT_DAYS - 1, 'day').format(API_DATE_FORMAT),
+    day.format(API_DATE_FORMAT),
+  ];
+};
 
 export function usedValues(values: AnalysisValues): AnalysisValues {
   const { period, view, mode, group, measure, min, max } = values;
@@ -39,7 +49,7 @@ export function usedValues(values: AnalysisValues): AnalysisValues {
     view,
     mode,
     ...(group && { group }),
-    ...(measure && mode !== 'months' && { measure, min, max }),
+    ...(measure && { measure, min, max }),
     ...pick(values, filtersOf(values)),
   };
 }
@@ -61,6 +71,7 @@ export function toAnalysisRequest(
   { period: [fromDate, toDate], view, group, mode, measure, min, max, ...filters }: AnalysisValues,
   { page, pageSize }: AnalysisPaging,
 ) {
+  if (mode === 'movement') return { adjustmentId: filters.documentIds?.[0], fromDate, toDate };
   const paramOf = (key: FilterKey) => (key === 'documentIds' ? report.documents.param : key);
   const idOf = (ids?: AnalysisReport['views'], dimension?: Dimension) =>
     (dimension && ids?.[dimension]) ?? 0;
