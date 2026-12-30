@@ -8,8 +8,17 @@ const bu = { accountId: 1, businessUnitId: 3 } as BusinessUnit;
 describe('toStockLine', () => {
   it('starts with one piece, or with what is left of a loose item', () => {
     const loose = { ...stockItem, IsNoDecimalQty: false, CurrentStock: 0.75, PendingQty: 0.5 };
-    expect(toStockLine(stockItem, 'key')).toMatchObject({ Qty: 1, stockKey: 'key' });
-    expect(toStockLine(loose, 'key').Qty).toBe(0.25);
+    expect(toStockLine('itemDispose', stockItem, 'key')).toMatchObject({ Qty: 1, stockKey: 'key' });
+    expect(toStockLine('itemDispose', loose, 'key').Qty).toBe(0.25);
+  });
+
+  it('starts a count with the system stock', () => {
+    const count = (changes: object) =>
+      toStockLine('stockAdjustment', { ...stockItem, ...changes }, 'key').Qty;
+    expect(count({})).toBe(5);
+    expect(count({ CurrentStock: 2.5 })).toBe(2);
+    expect(count({ CurrentStock: 2.5, IsNoDecimalQty: false })).toBe(2.5);
+    expect(count({ CurrentStock: -4 })).toBe(0);
   });
 });
 
@@ -46,6 +55,19 @@ describe('toSaveRequest', () => {
       { id: 5, isDraft: true },
     );
     expect(request).toMatchObject({ ItemDisposeId: 5, SaveAs: 'Draft', Remarks: null });
+  });
+
+  it('sends the counted stock of a saved adjustment', () => {
+    const { Header, Items, History } = disposeDetails;
+    const form = toStockChangeForm({
+      Header: { ...Header, AdjustmentTypeId: 28 },
+      Items: Items.map((line) => ({ ...line, DisposeQty: 0, PhysicalQty: 9 })),
+      History,
+    });
+    expect(toSaveRequest(bu, 'stockAdjustment', form, { id: 5, isDraft: false })).toMatchObject({
+      AdjustmentTypeId: 28,
+      Items: [{ ItemId: 11, Qty: 9 }],
+    });
   });
 
   it('sends a saved record back unchanged', () => {

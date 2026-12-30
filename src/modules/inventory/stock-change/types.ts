@@ -114,6 +114,7 @@ export interface ItemDisposeSaveResultDto {
 
 export interface StockLine extends ItemDisposeItemDto {
   Qty: number | null;
+  SystemStock?: number;
   stockKey?: string;
 }
 

@@ -1,5 +1,5 @@
 import { Button, Tooltip, type RefSelectProps } from 'antd';
-import { useState, type RefObject } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDisclosure, useHotkey } from '@/shared/hooks';
 import { AppIcon } from '@/shared/ui';
@@ -13,9 +13,14 @@ export interface ItemPickerProps<Item extends SearchedItem> extends Omit<
   'ref' | 'label' | 'classes'
 > {
   ref: RefObject<RefSelectProps | null>;
+  extra?: ReactNode;
 }
 
-export function ItemPicker<Item extends SearchedItem>({ ref, ...props }: ItemPickerProps<Item>) {
+export function ItemPicker<Item extends SearchedItem>({
+  ref,
+  extra,
+  ...props
+}: ItemPickerProps<Item>) {
   const { t } = useTranslation();
   const filter = useDisclosure();
   const [classes, setClasses] = useState<ItemClasses>({});
@@ -34,6 +39,7 @@ export function ItemPicker<Item extends SearchedItem>({ ref, ...props }: ItemPic
             onClick={filter.toggle}
           />
         </Tooltip>
+        {extra}
       </div>
       {filter.open && <ItemClassFilter value={classes} onChange={setClasses} />}
     </>

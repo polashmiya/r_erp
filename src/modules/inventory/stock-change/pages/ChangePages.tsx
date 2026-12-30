@@ -60,3 +60,8 @@ export const DisposeListPage = () => <ListPage kind="itemDispose" />;
 export const DisposeCreatePage = () => <ChangeForm kind="itemDispose" />;
 export const DisposeEditPage = () => <ChangeEdit kind="itemDispose" />;
 export const DisposeViewPage = () => <ViewPage kind="itemDispose" />;
+
+export const AdjustmentListPage = () => <ListPage kind="stockAdjustment" />;
+export const AdjustmentCreatePage = () => <ChangeForm kind="stockAdjustment" />;
+export const AdjustmentEditPage = () => <ChangeEdit kind="stockAdjustment" />;
+export const AdjustmentViewPage = () => <ViewPage kind="stockAdjustment" />;

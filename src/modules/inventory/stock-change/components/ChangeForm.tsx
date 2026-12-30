@@ -2,13 +2,19 @@ import { App, Form, Input } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { DocumentDateField, LocationFields, roundAmount, useRequired } from '@/kits/documents';
+import { DocumentDateField, LocationFields, useRequired } from '@/kits/documents';
 import { messageOf } from '@/kits/master-data';
 import { useBu, usePermission } from '@/shared/session';
 import { AppIcon, DetailSection, Field, FieldSection, FormPageLayout } from '@/shared/ui';
 import { formatQuantity } from '@/shared/utils';
 import { useSaveStockChange, useStockLines } from '../api';
-import { lineProblem, sumLines } from '../calculation';
+import {
+  isNothingChanged,
+  lineProblem,
+  qtyProblem,
+  sumLines,
+  type LineProblem,
+} from '../calculation';
 import { REMARKS_MAX, STOCK_CHANGES, viewPath, type StockChangeKind } from '../constants';
 import { newStockChange, toStockChangeForm } from '../request';
 import type { ItemDisposeDetailDto, StockChangeFormValues, StockLine } from '../types';
@@ -48,21 +54,25 @@ export function ChangeForm({
 
   const title = header ? t('document.editTitle', { code: header.Code }) : t(`${kind}.new`);
 
+  const problemText = (line: StockLine, { key, max }: LineProblem) =>
+    `${line.ItemName.trim()}: ${t(`stockChange.problem.${key}`, { max: formatQuantity(max) })}`;
+
   const checkLines = (_rule: unknown, lines: StockLine[]) => {
     if (!lines.length) return Promise.reject(new Error(t('document.noItems')));
-    for (const line of stock.resolve(lines)) {
-      const problem = lineProblem(line);
-      if (!problem) continue;
-      const text = t(`stockChange.problem.${problem.key}`, { max: formatQuantity(problem.max) });
-      return Promise.reject(new Error(`${line.ItemName.trim()}: ${text}`));
+    const known = stock.resolve(lines);
+    for (const line of known) {
+      const problem = lineProblem(kind, line);
+      if (problem) return Promise.reject(new Error(problemText(line, problem)));
     }
-    return Promise.resolve();
+    return kind === 'stockAdjustment' && isNothingChanged(known)
+      ? Promise.reject(new Error(t('stockAdjustment.nothingChanged')))
+      : Promise.resolve();
   };
 
   const checkDraft = ({ Items }: StockChangeFormValues) => {
-    const empty = Items.find((line) => !roundAmount(line.Qty));
-    if (!empty) return;
-    const text = `${empty.ItemName.trim()}: ${t('stockChange.problem.noQty')}`;
+    const wrong = Items.find((line) => qtyProblem(kind, line));
+    if (!wrong) return;
+    const text = problemText(wrong, qtyProblem(kind, wrong)!);
     form.setFields([{ name: 'Items', errors: [text] }]);
     void message.error(text);
     throw new Error(text);
@@ -148,7 +158,7 @@ export function ChangeForm({
                 validateStatus=""
                 className="erp-lines__field"
               >
-                <StockLines source={source} branchId={branchId} stock={stock} />
+                <StockLines kind={kind} source={source} branchId={branchId} stock={stock} />
               </Form.Item>
             </DetailSection>
           ),
@@ -173,7 +183,7 @@ export function ChangeForm({
                   placeholder={t(`${kind}.remarksPlaceholder`)}
                 />
               </Field>
-              <ChangeTotals kind={kind} sums={sumLines(stock.lines)} />
+              <ChangeTotals kind={kind} sums={sumLines(kind, stock.lines)} />
             </FieldSection>
           ),
         },

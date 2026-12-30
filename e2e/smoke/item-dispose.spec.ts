@@ -32,8 +32,7 @@ async function choose(page: Page, label: string, name?: string) {
 
 async function pick(page: Page, term: string) {
   await search(page).fill(term);
-  await expect(optionsOf(page).first()).toBeVisible();
-  await optionsOf(page).first().click();
+  await optionsOf(page).filter({ hasText: term }).first().click();
 }
 
 async function saveAs(page: Page, name: string) {
@@ -186,6 +185,20 @@ test('Dispose with faked answers: stock limits, warehouse change and refusals', 
     await expect(search(page)).toBeFocused();
     await expect(page.locator('.erp-totals .is-strong')).toContainText('300.00');
     await expect(page.locator('.ant-form-item-explain-error')).toHaveCount(0);
+  });
+
+  await test.step('a CSV file adds to the line, but not over the stock', async () => {
+    await page.getByRole('button', { name: 'Import from a CSV file' }).click();
+    await page.locator('.ant-modal input[type=file]').setInputFiles({
+      name: 'dispose.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('ZZT-21,9'),
+    });
+    const modal = page.getByRole('dialog');
+    await expect(modal).toContainText('No barcode with a quantity was found');
+    await expect(modal).toContainText('ZZT sponge: Only 1 available');
+    await modal.getByRole('button', { name: 'Close' }).click();
+    await expect(qtyOf(page)).toHaveValue('3');
   });
 
   await test.step('another date reads the stock again', async () => {

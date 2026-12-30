@@ -1,4 +1,6 @@
 import { roundAmount as round } from '@/kits/documents';
+import type { StockChangeKind } from './constants';
+import type { ChangeSums } from './totals';
 import type { ItemDisposeItemDto, StockLine, StockSource } from './types';
 
 export const stockKeyOf = ({ warehouseId, asOfDate }: StockSource) => `${warehouseId}|${asOfDate}`;
@@ -6,8 +8,10 @@ export const stockKeyOf = ({ warehouseId, asOfDate }: StockSource) => `${warehou
 export const codeOf = (item: Pick<ItemDisposeItemDto, 'Barcode' | 'ItemCode'>) =>
   item.Barcode?.trim() || item.ItemCode?.trim() || '';
 
-export const availableOf = (item: Pick<ItemDisposeItemDto, 'CurrentStock' | 'PendingQty'>) =>
-  round(item.CurrentStock - item.PendingQty);
+export const availableOf = (
+  kind: StockChangeKind,
+  item: Pick<ItemDisposeItemDto, 'CurrentStock' | 'PendingQty'>,
+) => (kind === 'stockAdjustment' ? item.CurrentStock : round(item.CurrentStock - item.PendingQty));
 
 export function withStock(
   lines: StockLine[],
@@ -23,33 +27,59 @@ export function withStock(
   });
 }
 
-export function lineAmounts(line: StockLine) {
-  const qty = line.Qty ?? 0;
+export function lineAmounts(kind: StockChangeKind, line: StockLine) {
+  const entered = line.Qty ?? 0;
+  const isCounted = line.Qty !== null && !!line.stockKey;
+  const change = isCounted ? round(entered - line.CurrentStock) : 0;
+  const qty = kind === 'stockAdjustment' ? change : entered;
   return {
     qty,
-    after: round(line.CurrentStock - qty),
+    result: kind === 'stockAdjustment' ? change : round(line.CurrentStock - entered),
     cost: round(qty * line.AverageCostPrice),
     sales: round(qty * line.SalesPrice),
   };
 }
 
-export function sumLines(lines: StockLine[]) {
-  const amounts = lines.map(lineAmounts);
-  const sum = (key: 'qty' | 'cost' | 'sales') =>
-    round(amounts.reduce((total, line) => total + line[key], 0));
-  return { items: lines.length, qty: sum('qty'), cost: sum('cost'), sales: sum('sales') };
+export function sumLines(kind: StockChangeKind, lines: StockLine[]): ChangeSums {
+  const amounts = lines.map((line) => lineAmounts(kind, line));
+  const sum = <Row>(rows: Row[], valueOf: (row: Row) => number) =>
+    round(rows.reduce((total, row) => total + valueOf(row), 0));
+  return {
+    items: lines.length,
+    ...(kind === 'stockAdjustment' && {
+      systemStock: sum(lines, (line) => line.CurrentStock),
+      physicalStock: sum(lines, (line) => line.Qty ?? 0),
+    }),
+    qty: sum(amounts, (line) => line.qty),
+    cost: sum(amounts, (line) => line.cost),
+    sales: sum(amounts, (line) => line.sales),
+  };
 }
 
 export interface LineProblem {
-  key: 'noQty' | 'stockUnknown' | 'noStock' | 'overStock';
+  key: 'noQty' | 'noCount' | 'decimals' | 'wholeQty' | 'stockUnknown' | 'noStock' | 'overStock';
   max?: number;
 }
 
-export function lineProblem(line: StockLine): LineProblem | null {
-  const qty = round(line.Qty ?? 0);
-  if (!qty) return { key: 'noQty' };
-  if (!line.stockKey) return { key: 'stockUnknown' };
-  const max = availableOf(line);
-  if (max <= 0) return { key: 'noStock' };
-  return qty > max ? { key: 'overStock', max } : null;
+export function qtyProblem(
+  kind: StockChangeKind,
+  { Qty, IsNoDecimalQty }: Pick<StockLine, 'Qty' | 'IsNoDecimalQty'>,
+): LineProblem | null {
+  if (kind === 'stockAdjustment' && (Qty === null || !(Qty >= 0))) return { key: 'noCount' };
+  if (kind === 'itemDispose' && !(Number(Qty) > 0)) return { key: 'noQty' };
+  if (round(Qty) !== Qty) return { key: 'decimals' };
+  return IsNoDecimalQty && !Number.isInteger(Qty) ? { key: 'wholeQty' } : null;
 }
+
+export function lineProblem(kind: StockChangeKind, line: StockLine): LineProblem | null {
+  const problem = qtyProblem(kind, line);
+  if (problem) return problem;
+  if (!line.stockKey) return { key: 'stockUnknown' };
+  if (kind === 'stockAdjustment') return null;
+  const max = availableOf(kind, line);
+  if (max <= 0) return { key: 'noStock' };
+  return Number(line.Qty) > max ? { key: 'overStock', max } : null;
+}
+
+export const isNothingChanged = (lines: StockLine[]) =>
+  lines.every((line) => !lineAmounts('stockAdjustment', line).qty);

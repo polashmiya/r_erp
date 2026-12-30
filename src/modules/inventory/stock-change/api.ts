@@ -96,6 +96,11 @@ async function fetchByBarcodes(bu: BusinessUnit, source: StockSource, barcodes: 
   return found.flat();
 }
 
+export function useFetchByBarcodes() {
+  const bu = useBu();
+  return (source: StockSource, barcodes: string[]) => fetchByBarcodes(bu, source, barcodes);
+}
+
 export function useStockLines(lines: StockLine[], source: StockSource) {
   const bu = useBu();
   const stockKey = stockKeyOf(source);

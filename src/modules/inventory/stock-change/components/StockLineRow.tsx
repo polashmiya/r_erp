@@ -5,11 +5,15 @@ import { NumberCell, type NumberCellRef } from '@/kits/documents';
 import { AppIcon, RowActions, TitleCell } from '@/shared/ui';
 import { formatMoney, formatQuantity } from '@/shared/utils';
 import { codeOf, lineAmounts, lineProblem } from '../calculation';
+import { LINE_LABELS, type StockChangeKind } from '../constants';
+import { formatsOf } from '../totals';
 import type { StockLine } from '../types';
 
-const money = (value: number) => formatMoney(value, { symbol: false });
+const NO_SYMBOL = { symbol: false };
+const money = (value: number) => formatMoney(value, NO_SYMBOL);
 
 export function StockLineRow({
+  kind,
   line,
   serial,
   isNewest,
@@ -19,6 +23,7 @@ export function StockLineRow({
   onShowStock,
   onNext,
 }: {
+  kind: StockChangeKind;
   line: StockLine;
   serial: number;
   isNewest: boolean;
@@ -30,10 +35,16 @@ export function StockLineRow({
 }) {
   const { t } = useTranslation();
   const qty = useRef<NumberCellRef>(null);
-  const problem = isLoading ? null : lineProblem(line);
-  const amounts = lineAmounts(line);
+  const problem = isLoading ? null : lineProblem(kind, line);
+  const amounts = lineAmounts(kind, line);
+  const format = formatsOf(kind);
   const labelOf = (key: string) => `${t(key)}: ${line.ItemName}`;
-  const stock = (value: number) => (line.stockKey ? formatQuantity(value) : '—');
+  const hasMoved = line.SystemStock !== undefined && line.SystemStock !== line.CurrentStock;
+  const stockNote =
+    kind === 'stockAdjustment'
+      ? hasMoved && t('stockChange.wasIs', { qty: formatQuantity(line.SystemStock) })
+      : line.PendingQty > 0 &&
+        t('stockChange.reservedIs', { qty: formatQuantity(line.PendingQty) });
 
   useEffect(() => {
     if (isNewest) qty.current?.focus({ cursor: 'all' });
@@ -63,18 +74,14 @@ export function StockLineRow({
       <td className="erp-lines__num">{money(line.SalesPrice)}</td>
       <td className="erp-lines__num">
         <TitleCell
-          title={stock(line.CurrentStock)}
-          subtitle={
-            line.stockKey &&
-            line.PendingQty > 0 &&
-            t('stockChange.reservedIs', { qty: formatQuantity(line.PendingQty) })
-          }
+          title={line.stockKey ? formatQuantity(line.CurrentStock) : '—'}
+          subtitle={line.stockKey && stockNote}
         />
       </td>
       <td className="erp-lines__money">
         <NumberCell
           ref={qty}
-          aria-label={labelOf('itemDispose.qty')}
+          aria-label={labelOf(LINE_LABELS[kind].entered)}
           value={line.Qty}
           precision={line.IsNoDecimalQty ? 0 : undefined}
           status={problem ? 'error' : undefined}
@@ -82,11 +89,11 @@ export function StockLineRow({
           onKeyDown={onKeyDown}
         />
       </td>
-      <td className="erp-lines__num">{stock(amounts.after)}</td>
+      <td className="erp-lines__num">{line.stockKey ? format.qty(amounts.result) : '—'}</td>
       <td className="erp-lines__num">
-        <strong>{money(amounts.cost)}</strong>
+        <strong>{format.money(amounts.cost, NO_SYMBOL)}</strong>
       </td>
-      <td className="erp-lines__num">{money(amounts.sales)}</td>
+      <td className="erp-lines__num">{format.money(amounts.sales, NO_SYMBOL)}</td>
       <td>
         <RowActions
           actions={[

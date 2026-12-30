@@ -19,6 +19,19 @@ export const STOCK_CHANGES = {
 
 export type StockChangeKind = keyof typeof STOCK_CHANGES;
 
+export const LINE_LABELS = {
+  itemDispose: {
+    stock: 'stockChange.stock',
+    entered: 'itemDispose.qty',
+    result: 'stockChange.stockAfter',
+  },
+  stockAdjustment: {
+    stock: 'stockChange.systemStock',
+    entered: 'stockChange.physicalStock',
+    result: 'stockAdjustment.qty',
+  },
+};
+
 export const KINDS = Object.keys(STOCK_CHANGES) as StockChangeKind[];
 
 export const kindOf = (typeId: number): StockChangeKind =>
@@ -63,4 +76,5 @@ export const OPEN_STATUSES = ['Pending', 'In Review'] as const;
 
 export const LIST_MONTHS = 8;
 export const BARCODES_MAX = 500;
+export const REPORT_ROWS = 50;
 export const REMARKS_MAX = 200;

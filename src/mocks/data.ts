@@ -112,6 +112,7 @@ const adminMenu = [
     subModule(40, 'Stock', 'ri-archive-line', [
       feature('Dispose', '/Inventory/ItemDispose'),
       feature('Dispose Approval', '/Inventory/ItemDisposeApproval'),
+      feature('Stock Adjustment', '/Inventory/StockAdjustment'),
     ]),
   ]),
 ];

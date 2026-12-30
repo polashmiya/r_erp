@@ -3,7 +3,7 @@ import { roundAmount } from '@/kits/documents';
 import type { BusinessUnit } from '@/shared/session';
 import { API_DATE_FORMAT } from '@/shared/utils';
 import { availableOf } from './calculation';
-import { LIST_MONTHS, STOCK_CHANGES, type StockChangeKind } from './constants';
+import { kindOf, LIST_MONTHS, STOCK_CHANGES, type StockChangeKind } from './constants';
 import type {
   ApprovalFilters,
   ItemDisposeDetailDto,
@@ -36,11 +36,15 @@ export const newStockChange = (): StockChangeFormValues => ({
   Items: [],
 });
 
-export const toStockLine = (item: ItemDisposeItemDto, stockKey: string): StockLine => ({
-  ...item,
-  Qty: item.IsNoDecimalQty ? 1 : Math.min(1, availableOf(item)),
-  stockKey,
-});
+export function toStockLine(
+  kind: StockChangeKind,
+  item: ItemDisposeItemDto,
+  stockKey: string,
+): StockLine {
+  const stock = Math.max(0, availableOf(kind, item));
+  const start = kind === 'stockAdjustment' ? stock : Math.min(1, stock);
+  return { ...item, Qty: item.IsNoDecimalQty ? Math.floor(start) : start, stockKey };
+}
 
 export const toStockChangeForm = ({
   Header,
@@ -50,7 +54,10 @@ export const toStockChangeForm = ({
   BranchId: Header.BranchId,
   WarehouseId: Header.WarehouseId,
   Remarks: Header.Remarks ?? undefined,
-  Items: Items.map((line) => ({ ...line, Qty: line.DisposeQty })),
+  Items: Items.map((line) => ({
+    ...line,
+    Qty: kindOf(Header.AdjustmentTypeId) === 'stockAdjustment' ? line.PhysicalQty : line.DisposeQty,
+  })),
 });
 
 export const toSaveRequest = (
