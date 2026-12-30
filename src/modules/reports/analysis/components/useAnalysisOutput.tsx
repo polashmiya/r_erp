@@ -22,7 +22,8 @@ export function useAnalysisOutput(report: AnalysisReport, name?: string) {
 
   const load = async (values: AnalysisValues) =>
     (await fetchAnalysis(bu, report, values, { page: 1, pageSize: ALL_ROWS })).rows;
-  const headingOf = (details: string[]) => (name ? [name, ...details] : details);
+  const headingOf = (details: string[]) =>
+    name && !details.includes(name) ? [name, ...details] : details;
 
   const exportRows = (values: AnalysisValues) =>
     attempt(async () => {

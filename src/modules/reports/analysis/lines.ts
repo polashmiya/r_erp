@@ -14,7 +14,7 @@ import type {
 const CLASS_FIELDS = ['Department', 'Category', 'SubCategory', 'MinorCategory'];
 
 const detailFields = (report: AnalysisReport): Record<Dimension, string[]> => ({
-  document: [report.documents.field],
+  document: report.documents ? [report.documents.field] : [],
   supplier: ['Supplier'],
   user: ['User'],
   department: CLASS_FIELDS.slice(0, 1),

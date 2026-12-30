@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { appConfig } from '@/config/app.config';
 import { LOOKUP_API } from '@/kits/lookups';
 import { unitParams, unitQueryKey } from '@/kits/master-data';
 import { ApiError, get } from '@/shared/api';
@@ -20,13 +21,22 @@ export async function fetchAnalysis(
   paging: AnalysisPaging,
   signal?: AbortSignal,
 ) {
-  const params = { ...unitParams(bu), ...toAnalysisRequest(report, values, paging) };
-  const { mode } = values;
+  const { mode, supplierIds } = values;
   const source = mode === 'months' || mode === 'movement' ? report[mode] : report;
-  const rows = (await get<AnalysisRow[] | null>(source!.url, params, { signal })) ?? [];
+  const load = async (part: AnalysisValues) => {
+    const params = { ...unitParams(bu), ...toAnalysisRequest(report, part, paging) };
+    const options = { signal, timeout: appConfig.reportTimeout };
+    return (await get<AnalysisRow[] | null>(source!.url, params, options)) ?? [];
+  };
+  const rows: AnalysisRow[] = [];
+  const parts = report.maxSuppliers ? supplierIds?.map((id) => ({ supplierIds: [id] })) : [{}];
+  for (const part of parts ?? []) rows.push(...(await load({ ...values, ...part })));
   const [first] = rows;
   if (first?.ErrorMessage) throw new ApiError(String(first.ErrorMessage));
-  return { rows, total: Number(first?.TotalRecords ?? rows.length) };
+  return {
+    rows: report.toRow ? rows.map(report.toRow) : rows,
+    total: Math.max(Number(first?.TotalRecords ?? 0), rows.length),
+  };
 }
 
 export type AnalysisPage = Awaited<ReturnType<typeof fetchAnalysis>>;
@@ -84,7 +94,7 @@ function optionSource(report: AnalysisReport, key: FilterKey, chosen: Chosen) {
       return { url: report.users!, params: { branchId }, isSearched: true };
     case 'documentIds':
       return {
-        url: report.documents.url,
+        url: report.documents!.url,
         params: { branchId, supplierIds: ids('supplierIds') },
         isSearched: true,
       };

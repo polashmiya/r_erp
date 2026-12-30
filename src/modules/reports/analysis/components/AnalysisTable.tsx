@@ -62,7 +62,7 @@ export function AnalysisTable({
     const documentId = column.documentId && line.row[column.documentId];
     if (documentId)
       return (
-        <Link to={`${report.documents.viewPath}?id=${documentId}`} target="_blank" rel="opener">
+        <Link to={`${report.documents!.viewPath}?id=${documentId}`} target="_blank" rel="opener">
           {value}
         </Link>
       );

@@ -14,10 +14,12 @@ export function FilterField({
   report,
   filter,
   isSingle = false,
+  max,
 }: {
   report: AnalysisReport;
   filter: FilterKey;
   isSingle?: boolean;
+  max?: number;
 }) {
   const { t } = useTranslation();
   const form = Form.useFormInstance<AnalysisValues>();
@@ -43,13 +45,14 @@ export function FilterField({
     notFoundContent: isFetching ? <Spin size="small" /> : messageOf(error, t('field.noMatches')),
   };
   const label = t(filterLabel(report, filter));
+  const required = [{ required: true, message: t('field.required', { label }) }];
 
   if (isSingle)
     return (
       <Field
         name={filter}
         label={label}
-        rules={[{ required: true, message: t('field.required', { label }) }]}
+        rules={required}
         getValueProps={(ids?: number[]) => ({ value: ids?.[0] })}
         normalize={(id?: number) => (id ? [id] : undefined)}
       >
@@ -66,12 +69,13 @@ export function FilterField({
     );
 
   return (
-    <Field name={filter} label={label}>
+    <Field name={filter} label={label} rules={max ? required : undefined}>
       <Select
         {...select}
         mode="multiple"
         maxTagCount="responsive"
-        placeholder={t('analysis.all')}
+        maxCount={max}
+        placeholder={max ? t('analysis.chooseUpTo', { max }) : t('analysis.all')}
         onChange={() =>
           form.setFieldsValue(
             Object.fromEntries((FILTER_CHILDREN[filter] ?? []).map((child) => [child, undefined])),

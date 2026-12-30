@@ -3,8 +3,10 @@ import { itemDisposal } from '../reports/item-disposal';
 import { purchaseReceived } from '../reports/purchase-received';
 import { purchaseReturned } from '../reports/purchase-returned';
 import { stockAdjustment } from '../reports/stock-adjustment';
+import { supplierAnalysis } from '../reports/supplier-analysis';
 
 export const PurchaseReceivedPage = () => <AnalysisView report={purchaseReceived} />;
 export const PurchaseReturnedPage = () => <AnalysisView report={purchaseReturned} />;
 export const ItemDisposalPage = () => <AnalysisView report={itemDisposal} />;
 export const StockAdjustmentPage = () => <AnalysisView report={stockAdjustment} />;
+export const SupplierAnalysisPage = () => <AnalysisView report={supplierAnalysis} />;

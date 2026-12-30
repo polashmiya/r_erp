@@ -14,7 +14,7 @@ import { useAnalysisOutput } from './useAnalysisOutput';
 export function AnalysisView({ report }: { report: AnalysisReport }) {
   const { t } = useTranslation();
   const [form] = Form.useForm<AnalysisValues>();
-  const [initialValues] = useState(newAnalysisValues);
+  const [initialValues] = useState(() => newAnalysisValues(report));
   const [run, setRun] = useState<{ id: number; values: AnalysisValues }>();
   const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
   const [target, setTarget] = useState<DrillTarget>();
@@ -37,7 +37,7 @@ export function AnalysisView({ report }: { report: AnalysisReport }) {
           retry: () => void refetch(),
           view: (next) => {
             setPaging({ ...paging, page: 1 });
-            setRun({ id: (run?.id ?? 0) + 1, values: usedValues(next) });
+            setRun({ id: (run?.id ?? 0) + 1, values: usedValues(report, next) });
           },
           clear: () => setRun(undefined),
         }}

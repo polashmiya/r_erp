@@ -2,7 +2,15 @@ import { expect, it } from 'vitest';
 import { itemDisposal } from './reports/item-disposal';
 import { purchaseReceived as report } from './reports/purchase-received';
 import { stockAdjustment } from './reports/stock-adjustment';
-import { drillValues, endingOn, fittingValues, toAnalysisRequest, usedValues } from './request';
+import { supplierAnalysis } from './reports/supplier-analysis';
+import {
+  drillValues,
+  endingOn,
+  fittingValues,
+  newAnalysisValues,
+  toAnalysisRequest,
+  usedValues,
+} from './request';
 import type { AnalysisValues } from './types';
 
 const values: AnalysisValues = {
@@ -19,7 +27,7 @@ const values: AnalysisValues = {
 const paging = { page: 2, pageSize: 50 };
 
 it('sends the filters of the chosen view and leaves out the others', () => {
-  const request = toAnalysisRequest(report, usedValues(values), paging);
+  const request = toAnalysisRequest(report, usedValues(report, values), paging);
   expect(request).toMatchObject({
     branchIds: '1,3',
     categoryIds: '7',
@@ -50,7 +58,7 @@ it('keeps only the group and the limit that fit the view', () => {
 });
 
 it('sends no range without a limit', () => {
-  const used = usedValues({ ...values, group: undefined, measure: undefined });
+  const used = usedValues(report, { ...values, group: undefined, measure: undefined });
   expect(toAnalysisRequest(report, used, paging)).toMatchObject({
     groupByTypeId: 0,
     filterByTypeId: 0,
@@ -59,7 +67,7 @@ it('sends no range without a limit', () => {
 });
 
 it('opens one row with the same place and period, without group and limit', () => {
-  const used = usedValues(values);
+  const used = usedValues(report, values);
   expect(drillValues(used, 9, 'summary')).toEqual({
     period: values.period,
     view: 'document',
@@ -74,7 +82,7 @@ it('asks for whole months with the place only', () => {
   const byMonth = { ...values, mode: 'months' as const, group: undefined };
   const { view, group } = fittingValues(itemDisposal, { ...byMonth, view: 'item' });
   expect({ view, group }).toEqual({ view: 'category', group: 'month' });
-  expect(toAnalysisRequest(itemDisposal, usedValues(byMonth), paging)).toEqual({
+  expect(toAnalysisRequest(itemDisposal, usedValues(itemDisposal, byMonth), paging)).toEqual({
     branchIds: '1,3',
     warehouseIds: '',
     summaryTypeId: 2,
@@ -87,10 +95,28 @@ it('asks for the stock movement of one adjustment and nothing else', () => {
   const chosen = { ...values, mode: 'movement' as const, documentIds: [8, 9] };
   const fitting = { ...chosen, ...fittingValues(stockAdjustment, chosen) };
   expect(fitting).toMatchObject({ documentIds: [8], group: undefined, measure: undefined });
-  expect(toAnalysisRequest(stockAdjustment, usedValues(fitting), paging)).toEqual({
+  expect(toAnalysisRequest(stockAdjustment, usedValues(stockAdjustment, fitting), paging)).toEqual({
     adjustmentId: 8,
     fromDate: '2026-09-01',
     toDate: '2026-09-30',
   });
   expect(endingOn('2026-08-22T00:00:00')).toEqual(['2026-07-24', '2026-08-22']);
+});
+
+it('sends 0 for every place and one supplier only for the items', () => {
+  const chosen = { ...newAnalysisValues(supplierAnalysis), supplierIds: [5, 6] };
+  const byItem = { ...chosen, mode: 'details' as const };
+  const used = usedValues(supplierAnalysis, {
+    ...byItem,
+    ...fittingValues(supplierAnalysis, byItem),
+  });
+  expect(toAnalysisRequest(supplierAnalysis, chosen, paging)).toMatchObject({
+    branchIds: '0',
+    warehouseIds: '0',
+    supplierIds: '5,6',
+  });
+  expect(toAnalysisRequest(supplierAnalysis, used, paging)).toMatchObject({
+    supplierIds: '5',
+    isDetails: true,
+  });
 });

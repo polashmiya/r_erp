@@ -133,6 +133,7 @@ const adminMenu = [
       feature('Purchase Return', '/Reports/PurchaseReturnReport', READ_ONLY),
       feature('Item Disposal', '/Reports/ItemDisposalReport', READ_ONLY),
       feature('Stock Adjustment', '/Reports/StockAdjustmentReport', READ_ONLY),
+      feature('Supplier Analysis', '/Reports/SupplierAnalysisReport', READ_ONLY),
     ]),
   ]),
 ];

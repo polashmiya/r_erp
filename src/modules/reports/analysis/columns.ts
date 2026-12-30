@@ -27,18 +27,17 @@ export const documentNo = (field: string, documentId: string): AnalysisColumn =>
 
 const share = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0);
 
-export const profitShares = (cost: string, sale: string): AnalysisColumn[] => [
-  {
-    ...text('CostGP'),
+export const profitOf = (cost: number, sale: number) => ({
+  CostGP: share(sale - cost, cost),
+  SaleGP: share(sale - cost, sale),
+});
+
+export const profitShares = (cost: string, sale: string): AnalysisColumn[] =>
+  (['CostGP', 'SaleGP'] as const).map((field) => ({
+    ...text(field),
     format: 'percent',
-    totalOf: (sums) => share(sums[sale]! - sums[cost]!, sums[cost]!),
-  },
-  {
-    ...text('SaleGP'),
-    format: 'percent',
-    totalOf: (sums) => share(sums[sale]! - sums[cost]!, sums[sale]!),
-  },
-];
+    totalOf: (sums) => profitOf(sums[cost]!, sums[sale]!)[field],
+  }));
 
 const DIMENSION_FILTERS: Record<Dimension, FilterKey[]> = {
   document: ['documentIds'],
@@ -54,9 +53,18 @@ const DIMENSION_FILTERS: Record<Dimension, FilterKey[]> = {
 
 type Shape = Pick<AnalysisValues, 'view' | 'mode' | 'group'>;
 
-export function filtersOf({ view, mode }: Shape): FilterKey[] {
+export function filtersOf(report: AnalysisReport, { view, mode }: Shape): FilterKey[] {
+  if (report.filters) return [...report.filters];
   if (mode === 'movement') return DIMENSION_FILTERS.document;
   return mode === 'months' ? [...PLACE_FILTERS] : [...PLACE_FILTERS, ...DIMENSION_FILTERS[view]];
+}
+
+export function singleFilterOf(
+  { maxSuppliers }: AnalysisReport,
+  mode: AnalysisMode,
+): FilterKey | undefined {
+  if (mode === 'movement') return 'documentIds';
+  return mode === 'details' && maxSuppliers ? 'supplierIds' : undefined;
 }
 
 export const modesOf = ({ months, movement }: AnalysisReport): AnalysisMode[] => [
@@ -68,6 +76,9 @@ export const modesOf = ({ months, movement }: AnalysisReport): AnalysisMode[] =>
 
 export const viewsOf = (report: AnalysisReport, mode: AnalysisMode) =>
   Object.keys((mode === 'months' && report.months?.views) || report.views) as Dimension[];
+
+export const firstView = (report: AnalysisReport, mode: AnalysisMode = 'summary') =>
+  viewsOf(report, mode)[0]!;
 
 export function groupsOf(report: AnalysisReport, { view, mode }: Shape): Dimension[] {
   if (mode === 'movement') return [];
@@ -115,8 +126,8 @@ export function columnsOf(report: AnalysisReport, { view, mode, group }: Shape):
   const name = text('DimName', label);
   if (view === 'document')
     return [
-      { ...name, documentId: report.documents.idField ?? 'DimId', isDrill: true },
-      ...report.documentColumns,
+      { ...name, documentId: report.documents?.idField ?? 'DimId', isDrill: true },
+      ...(report.documentColumns ?? []),
       ...report.amountColumns,
     ];
   const parents = isClass(view) ? PARENT_FIELDS.slice(0, DIMENSION_FILTERS[view].length - 1) : [];
@@ -124,7 +135,7 @@ export function columnsOf(report: AnalysisReport, { view, mode, group }: Shape):
     ...parents.map((field) => ({ ...text(field), isOptional: true })),
     { ...name, isDrill: true },
     ...(view === 'item' ? (report.itemColumns ?? []) : []),
-    report.countColumn,
+    ...(report.countColumn ? [report.countColumn] : []),
     ...report.amountColumns,
   ];
 }

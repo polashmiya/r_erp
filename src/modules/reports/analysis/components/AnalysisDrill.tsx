@@ -27,9 +27,9 @@ export function AnalysisDrill({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const isDocument = values.view === 'document';
+  const hasDocuments = !!report.documents && values.view !== 'document';
   const [run, setRun] = useState(() => ({
-    values: drillValues(values, id, isDocument ? 'details' : 'summary'),
+    values: drillValues(values, id, hasDocuments ? 'summary' : 'details'),
   }));
   const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
   const { data, error, isFetching } = useAnalysis(report, run, paging);
@@ -63,7 +63,7 @@ export function AnalysisDrill({
         onClose={onClose}
       >
         <div className="erp-stack">
-          {!isDocument && (
+          {hasDocuments && (
             <Segmented<AnalysisMode>
               aria-label={t('analysis.show')}
               value={run.values.mode}

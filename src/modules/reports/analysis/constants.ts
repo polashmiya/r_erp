@@ -4,6 +4,7 @@ export const PURCHASE_RECEIVED_LOCATION = '/Reports/PurchaseReceivedReport';
 export const PURCHASE_RETURNED_LOCATION = '/Reports/PurchaseReturnReport';
 export const ITEM_DISPOSAL_LOCATION = '/Reports/ItemDisposalReport';
 export const STOCK_ADJUSTMENT_LOCATION = '/Reports/StockAdjustmentReport';
+export const SUPPLIER_ANALYSIS_LOCATION = '/Reports/SupplierAnalysisReport';
 
 export const ANALYSIS_API = {
   suppliers: '/Reports/GetSupplierList',
@@ -20,6 +21,7 @@ export const ANALYSIS_API = {
   adjusted: '/Reports/GetItemAdjustmentAnalysisReport',
   adjustedByMonth: '/Reports/GetItemAdjustmentMonthSummary',
   adjustmentMovement: '/Reports/GetItemAdjustmentStockMovement',
+  bySupplier: '/Reports/GetSupplierAnalysisReport',
 };
 
 export const PLACE_FILTERS = ['branchIds', 'warehouseIds'] as const;
@@ -52,6 +54,7 @@ export const GROUP_SEPARATOR = ' › ';
 export const ANY_MIN = -1_000_000_000_000;
 export const ANY_MAX = 1_000_000_000_000;
 export const ALL_ROWS = 500_000;
+export const MAX_SUPPLIERS = 15;
 
 export const ANALYSIS_PAGE_SIZE = 50;
 export const ANALYSIS_PAGE_SIZES = [50, 100, 200, 500];

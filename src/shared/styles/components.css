@@ -752,6 +752,10 @@ button.erp-tree {
   max-height: 70vh;
 }
 
+.erp-report__filters ~ .erp-table.is-fill.is-cards {
+  max-height: none;
+}
+
 .erp-report__actions {
   grid-column: -2 / -1;
   align-self: end;
@@ -2804,6 +2808,9 @@ body .ant-tooltip .ant-tooltip-container {
   .erp-print .is-num {
     text-align: end;
     font-variant-numeric: tabular-nums;
+  }
+
+  .erp-print :is(tbody, tfoot) .is-num {
     white-space: nowrap;
   }
 

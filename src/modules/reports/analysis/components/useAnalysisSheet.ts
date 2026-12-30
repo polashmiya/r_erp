@@ -2,7 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { useBranchOptions } from '@/kits/lookups';
 import { MONTH_FORMAT } from '@/kits/reports';
 import { formatDate } from '@/shared/utils';
-import { columnsOf, dimensionLabel, filledColumns, sumRows, totalOf } from '../columns';
+import {
+  columnsOf,
+  dimensionLabel,
+  filledColumns,
+  singleFilterOf,
+  sumRows,
+  totalOf,
+  viewsOf,
+} from '../columns';
 import { formatValue } from '../format';
 import { toLines } from '../lines';
 import type {
@@ -36,7 +44,10 @@ export function useAnalysisSheet(report: AnalysisReport) {
     const place =
       mode === 'movement'
         ? [first?.AdjustmentNo, first?.Branch, first?.Warehouse]
-        : [branchNames || t('report.allBranches')];
+        : [
+            singleFilterOf(report, mode) === 'supplierIds' && first?.DimName,
+            branchNames || t('report.allBranches'),
+          ];
 
     const labelOf = (column: AnalysisColumn, line: AnalysisLine) =>
       line.kind !== 'row' && column === columns[0] ? line.label : undefined;
@@ -63,6 +74,7 @@ export function useAnalysisSheet(report: AnalysisReport) {
           .join(' – '),
         ...place,
         (mode === 'summary' || mode === 'months') &&
+          viewsOf(report, mode).length > 1 &&
           t('analysis.viewedBy', { name: t(dimensionLabel(report, view)) }),
         group && t('analysis.groupedBy', { name: t(dimensionLabel(report, group)) }),
         measure &&

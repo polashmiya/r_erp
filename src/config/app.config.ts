@@ -2,6 +2,7 @@ export const appConfig = {
   name: 'Retail ERP',
   requestTimeout: 30_000,
   uploadTimeout: 5 * 60_000,
+  reportTimeout: 5 * 60_000,
   staleTime: 60_000,
   keepAliveMs: 10 * 60_000,
   activityWindowMs: 10 * 60_000,
