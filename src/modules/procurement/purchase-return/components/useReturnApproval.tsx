@@ -20,11 +20,10 @@ export function useReturnApproval() {
   const approve = useApproveReturn();
   const reject = useRejectReturn();
   const { printActionsOf, printSheet } = useReturnPrint();
-  const { approvalActionsOf, rejectModal } = useApproval({
+  const { approvalActionsOf, approvalModal } = useApproval({
     allowed: access.edit,
-    approveText: t('purchaseReturn.approveText'),
-    approve: (id) => approve.mutateAsync({ id }),
-    reject: reject.mutateAsync,
+    approve: ({ id }) => approve.mutateAsync({ id }),
+    reject: ({ id, note }) => reject.mutateAsync({ id, reason: note }),
   });
 
   const actionsOf = (row: PendingReturn): RowAction[] => [
@@ -33,6 +32,7 @@ export function useReturnApproval() {
       ? approvalActionsOf({
           id: row.PurchaseReturnId,
           code: row.PurchaseReturnCode,
+          approveText: t('purchaseReturn.approveText'),
           impact: [
             { label: t('document.supplier'), value: row.SupplierName },
             { label: t('document.warehouse'), value: `${row.BranchName} · ${row.WarehouseName}` },
@@ -48,7 +48,7 @@ export function useReturnApproval() {
     overlays: (
       <>
         {printSheet}
-        {rejectModal}
+        {approvalModal}
       </>
     ),
   };

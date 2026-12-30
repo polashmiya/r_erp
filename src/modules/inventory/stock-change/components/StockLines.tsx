@@ -76,8 +76,8 @@ export function StockLines({
                 <th className="erp-lines__num">{t('stockChange.stock')}</th>
                 <th>{t('itemDispose.qty')}</th>
                 <th className="erp-lines__num">{t('stockChange.stockAfter')}</th>
-                <th className="erp-lines__num">{t('stockChange.cost')}</th>
-                <th className="erp-lines__num">{t('stockChange.salesValue')}</th>
+                <th className="erp-lines__num">{t('itemDispose.cost')}</th>
+                <th className="erp-lines__num">{t('itemDispose.sales')}</th>
                 <th aria-label={t('table.actions')} />
               </tr>
             </thead>

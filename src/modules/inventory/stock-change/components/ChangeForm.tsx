@@ -173,7 +173,7 @@ export function ChangeForm({
                   placeholder={t(`${kind}.remarksPlaceholder`)}
                 />
               </Field>
-              <ChangeTotals sums={sumLines(stock.lines)} />
+              <ChangeTotals kind={kind} sums={sumLines(stock.lines)} />
             </FieldSection>
           ),
         },

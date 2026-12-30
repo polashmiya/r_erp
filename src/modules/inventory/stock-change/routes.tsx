@@ -1,29 +1,28 @@
 import type { RouteObject } from 'react-router';
 import { lazyPage } from '@/shared/utils';
-import { STOCK_CHANGES } from './constants';
+import { APPROVALS, STOCK_CHANGES } from './constants';
 
-const dispose = STOCK_CHANGES.itemDispose;
-const handle = { feature: dispose.list };
+const changePages = () => import('./pages/ChangePages');
+const approvalPages = () => import('./pages/ApprovalPages');
+
+const { itemDispose } = STOCK_CHANGES;
+const { itemDisposeApproval } = APPROVALS;
+const dispose = { feature: itemDispose.list };
+const disposeApproval = { feature: itemDisposeApproval.list };
 
 export const stockChangeRoutes: RouteObject[] = [
+  { path: itemDispose.list, handle: dispose, lazy: lazyPage(changePages, 'DisposeListPage') },
+  { path: itemDispose.create, handle: dispose, lazy: lazyPage(changePages, 'DisposeCreatePage') },
+  { path: itemDispose.edit, handle: dispose, lazy: lazyPage(changePages, 'DisposeEditPage') },
+  { path: itemDispose.view, handle: dispose, lazy: lazyPage(changePages, 'DisposeViewPage') },
   {
-    path: dispose.list,
-    handle,
-    lazy: lazyPage(() => import('./pages/DisposePages'), 'DisposeListPage'),
+    path: itemDisposeApproval.list,
+    handle: disposeApproval,
+    lazy: lazyPage(approvalPages, 'DisposeApprovalListPage'),
   },
   {
-    path: dispose.create,
-    handle,
-    lazy: lazyPage(() => import('./pages/DisposePages'), 'DisposeCreatePage'),
-  },
-  {
-    path: dispose.edit,
-    handle,
-    lazy: lazyPage(() => import('./pages/DisposePages'), 'DisposeEditPage'),
-  },
-  {
-    path: dispose.view,
-    handle,
-    lazy: lazyPage(() => import('./pages/DisposePages'), 'DisposeViewPage'),
+    path: itemDisposeApproval.view,
+    handle: disposeApproval,
+    lazy: lazyPage(approvalPages, 'DisposeApprovalViewPage'),
   },
 ];

@@ -10,25 +10,34 @@ import {
   DetailsPageLayout,
   TitleCell,
   type RecordHeaderProps,
+  type RowAction,
 } from '@/shared/ui';
-import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/shared/utils';
+import { formatDate, formatDateTime } from '@/shared/utils';
 import { useStockChange } from '../api';
 import { codeOf } from '../calculation';
-import { STOCK_CHANGES, type StockChangeKind } from '../constants';
+import { kindOf } from '../constants';
+import { lineColumns } from '../line-columns';
 import { savedSums } from '../totals';
 import type { ItemDisposeDetailDto, ItemDisposeHeaderDto, ItemDisposeLineDto } from '../types';
 import { ChangeTotals } from './ChangeTotals';
-import { useChangeActions } from './useChangeActions';
 
-export function ChangeView({ kind }: { kind: StockChangeKind }) {
+const WITH_SYMBOL = { symbol: true };
+const BOLD_COLUMNS = ['qty', 'cost'];
+
+export function ChangeDetails({
+  backTo,
+  actionsOf,
+}: {
+  backTo: string;
+  actionsOf: (header: ItemDisposeHeaderDto) => RowAction[];
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { data, isLoading, error } = useStockChange(Number(params.get('id')));
-  const goBack = () => void navigate(STOCK_CHANGES[kind].list, { replace: true });
-  const { actionsOf, printSheet } = useChangeActions(kind, goBack);
+  const kind = kindOf(data?.Header.AdjustmentTypeId ?? 0);
 
-  const columns: TableColumnsType<ItemDisposeLineDto> = [
+  const columnsOf = (header: ItemDisposeHeaderDto): TableColumnsType<ItemDisposeLineDto> => [
     {
       key: 'item',
       title: t('document.item'),
@@ -39,57 +48,26 @@ export function ChangeView({ kind }: { kind: StockChangeKind }) {
         />
       ),
     },
-    {
-      key: 'averageCost',
-      title: t('document.averageCost'),
-      align: 'end',
-      render: (_value, line) => formatMoney(line.AverageCostPrice),
-    },
-    {
-      key: 'salePrice',
-      title: t('document.salePrice'),
-      align: 'end',
-      render: (_value, line) => formatMoney(line.SalesPrice),
-    },
-    {
-      key: 'stock',
-      title: t('stockChange.stock'),
-      align: 'end',
-      render: (_value, line) => formatQuantity(line.CurrentStock),
-    },
-    {
-      key: 'qty',
-      title: t(`${kind}.qty`),
-      align: 'end',
-      render: (_value, line) => <strong>{formatQuantity(line.DisposeQty)}</strong>,
-    },
-    {
-      key: 'after',
-      title: t('stockChange.stockAfter'),
-      align: 'end',
-      render: (_value, line) => formatQuantity(line.StockAfter),
-    },
-    {
-      key: 'cost',
-      title: t('stockChange.cost'),
-      align: 'end',
-      isAmount: true,
-      render: (_value, line) => <strong>{formatMoney(line.DisposeCost)}</strong>,
-    },
-    {
-      key: 'sales',
-      title: t('stockChange.salesValue'),
-      align: 'end',
-      render: (_value, line) => formatMoney(line.DisposeSales),
-    },
+    ...lineColumns(t, header, WITH_SYMBOL).map(({ key, title, valueOf, noteOf }) => ({
+      key,
+      title,
+      align: 'end' as const,
+      isAmount: key === 'cost',
+      render: (_value: unknown, line: ItemDisposeLineDto) => {
+        const note = noteOf?.(line);
+        if (note) return <TitleCell title={valueOf(line)} subtitle={note} />;
+        return BOLD_COLUMNS.includes(key) ? <strong>{valueOf(line)}</strong> : valueOf(line);
+      },
+    })),
   ];
 
   const headerOf = (header: ItemDisposeHeaderDto): RecordHeaderProps => ({
     icon: <AppIcon name="warehouse" />,
     title: header.Code,
-    backTo: STOCK_CHANGES[kind].list,
+    backTo,
     tags: <DocumentStatusTag status={header.Status} />,
     meta: [
+      { key: 'kind', icon: <AppIcon name="file-text" />, label: t(`${kind}.title`) },
       { key: 'date', icon: <AppIcon name="calendar" />, label: formatDate(header.TransactionDate) },
       {
         key: 'warehouse',
@@ -146,7 +124,7 @@ export function ChangeView({ kind }: { kind: StockChangeKind }) {
             settingsKey={`${kind}-lines`}
             rowKey="ItemDisposeDetailsId"
             mobileCards
-            columns={columns}
+            columns={columnsOf(header)}
             dataSource={Items}
           />
         </DetailSection>
@@ -156,7 +134,7 @@ export function ChangeView({ kind }: { kind: StockChangeKind }) {
       key: 'totals',
       content: (
         <DetailSection title={t('document.sectionTotals')}>
-          <ChangeTotals sums={savedSums(header)} />
+          <ChangeTotals kind={kind} sums={savedSums(header)} />
         </DetailSection>
       ),
     },
@@ -164,17 +142,20 @@ export function ChangeView({ kind }: { kind: StockChangeKind }) {
   ];
 
   return (
-    <>
-      <DetailsPageLayout
-        loading={isLoading}
-        missing={!data}
-        missingTitle={error?.message || t('stockChange.notFound')}
-        missingActions={[{ key: 'back', label: t('common.backToList'), onClick: goBack }]}
-        crumbs={data && [data.Header.Code]}
-        header={data && headerOf(data.Header)}
-        tabs={data && [{ key: 'details', label: t(`${kind}.title`), sections: sectionsOf(data) }]}
-      />
-      {printSheet}
-    </>
+    <DetailsPageLayout
+      loading={isLoading}
+      missing={!data}
+      missingTitle={error?.message || t('stockChange.notFound')}
+      missingActions={[
+        {
+          key: 'back',
+          label: t('common.backToList'),
+          onClick: () => void navigate(backTo, { replace: true }),
+        },
+      ]}
+      crumbs={data && [data.Header.Code]}
+      header={data && headerOf(data.Header)}
+      tabs={data && [{ key: 'details', label: t(`${kind}.title`), sections: sectionsOf(data) }]}
+    />
   );
 }

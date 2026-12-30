@@ -1,4 +1,9 @@
-export { createDocumentList, createDocumentListFrom, type DocumentListQuery } from './api';
+export {
+  createDocumentList,
+  createDocumentListFrom,
+  type DocumentListQuery,
+  type DocumentPage,
+} from './api';
 export { PERCENT_MAX, roundAmount, VAT_MODES } from './constants';
 export { DocumentDateField } from './DocumentDateField';
 export { DocumentHistory, type DocumentEvent } from './DocumentHistory';

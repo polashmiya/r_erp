@@ -1,30 +1,32 @@
 import { useTranslation } from 'react-i18next';
 import { DocumentPrint, DocumentReceipt, type PrintField } from '@/kits/documents';
-import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/shared/utils';
+import { formatDate, formatDateTime } from '@/shared/utils';
 import { codeOf } from '../calculation';
-import type { StockChangeKind } from '../constants';
+import { kindOf } from '../constants';
+import { lineColumns } from '../line-columns';
 import { savedSums, totalRows } from '../totals';
 import type { ItemDisposeDetailDto } from '../types';
 
-const money = (value: number) => formatMoney(value, { symbol: false });
+const NO_SYMBOL = { symbol: false };
 
 export function ChangePrint({
-  kind,
   details: { Header: header, Items: items },
   receipt,
   onDone,
 }: {
-  kind: StockChangeKind;
   details: ItemDisposeDetailDto;
   receipt: boolean;
   onDone: () => void;
 }) {
   const { t } = useTranslation();
+  const kind = kindOf(header.AdjustmentTypeId);
+  const columns = lineColumns(t, header, NO_SYMBOL);
+  const valuesOf = Object.fromEntries(columns.map(({ key, valueOf }) => [key, valueOf]));
   const paper = {
     code: header.Code,
     title: t(`${kind}.printTitle`, { code: header.Code }),
     place: [header.BranchName],
-    sums: totalRows(t, savedSums(header)),
+    sums: totalRows(t, kind, savedSums(header)),
     onDone,
   };
   const info: PrintField[] = [
@@ -42,8 +44,8 @@ export function ChangePrint({
         lines={items.map((line) => ({
           key: line.ItemDisposeDetailsId,
           name: line.ItemName,
-          detail: `${formatQuantity(line.DisposeQty)} ${line.UomName ?? ''} × ${money(line.AverageCostPrice)}`,
-          amount: money(line.DisposeCost),
+          detail: `${valuesOf.qty?.(line)} ${line.UomName ?? ''} × ${valuesOf.averageCost?.(line)}`,
+          amount: valuesOf.cost?.(line) ?? '',
         }))}
       />
     );
@@ -59,42 +61,14 @@ export function ChangePrint({
       columns={[
         { key: 'code', title: t('document.itemCode'), render: codeOf },
         { key: 'item', title: t('document.item'), render: (line) => line.ItemName },
-        {
-          key: 'averageCost',
-          title: t('document.averageCost'),
+        ...columns.map(({ valueOf, ...column }) => ({
+          ...column,
           isNumber: true,
-          render: (line) => money(line.AverageCostPrice),
-        },
-        {
-          key: 'salePrice',
-          title: t('document.salePrice'),
-          isNumber: true,
-          render: (line) => money(line.SalesPrice),
-        },
-        {
-          key: 'qty',
-          title: t(`${kind}.qty`),
-          isNumber: true,
-          render: (line) => formatQuantity(line.DisposeQty),
-          total: formatQuantity(header.TotalQty),
-        },
-        {
-          key: 'cost',
-          title: t('stockChange.cost'),
-          isNumber: true,
-          render: (line) => money(line.DisposeCost),
-          total: money(header.TotalCost),
-        },
-        {
-          key: 'sales',
-          title: t('stockChange.salesValue'),
-          isNumber: true,
-          render: (line) => money(line.DisposeSales),
-          total: money(header.TotalSales),
-        },
+          render: valueOf,
+        })),
       ]}
       lines={items}
-      amount={header.TotalCost}
+      amount={kind === 'itemDispose' ? header.TotalCost : undefined}
       remarks={header.Remarks}
     />
   );

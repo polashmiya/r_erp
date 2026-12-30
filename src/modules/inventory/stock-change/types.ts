@@ -9,6 +9,10 @@ export interface StockChangeFilters extends DocumentFilters {
   warehouseId: string | null;
 }
 
+export interface ApprovalFilters extends StockChangeFilters {
+  adjustmentTypeId: string | null;
+}
+
 interface ItemDisposeBaseDto {
   ItemDisposeId: number;
   AdjustmentTypeId: number;
@@ -25,17 +29,24 @@ interface ItemDisposeBaseDto {
   TotalQty: number;
   TotalCost: number;
   TotalSales: number;
+  TotalUpDownQty: number;
+  TotalUpDownCost: number;
+  TotalUpDownSales: number;
   CreatedByName: string | null;
   CreatedAt: string | null;
   ApprovedByName: string | null;
   ApprovedAt: string | null;
   CanEdit: boolean;
   CanDelete: boolean;
+  CanSendToReview: boolean;
+  CanApprove: boolean;
 }
 
 export type ItemDisposeRowDto = ItemDisposeBaseDto;
 
 export interface ItemDisposeHeaderDto extends ItemDisposeBaseDto {
+  TotalSystemStock: number;
+  TotalPhysicalStock: number;
   RejectReason: string | null;
   VoucherCode: string | null;
   ModifiedByName: string | null;
@@ -63,6 +74,11 @@ export interface ItemDisposeLineDto extends ItemDisposeItemDto {
   StockAfter: number;
   DisposeCost: number;
   DisposeSales: number;
+  SystemStock: number;
+  PhysicalQty: number;
+  UpDownQty: number;
+  UpDownCost: number;
+  UpDownSales: number;
 }
 
 export interface ItemDisposeDetailDto {

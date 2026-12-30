@@ -5,6 +5,7 @@ import { API_DATE_FORMAT } from '@/shared/utils';
 import { availableOf } from './calculation';
 import { LIST_MONTHS, STOCK_CHANGES, type StockChangeKind } from './constants';
 import type {
+  ApprovalFilters,
   ItemDisposeDetailDto,
   ItemDisposeItemDto,
   ItemDisposeSaveDto,
@@ -20,6 +21,15 @@ export const defaultFilters = (): StockChangeFilters => ({
   fromDate: dayjs().subtract(LIST_MONTHS, 'month').format(API_DATE_FORMAT),
   toDate: dayjs().format(API_DATE_FORMAT),
 });
+
+export const APPROVAL_FILTERS: ApprovalFilters = {
+  adjustmentTypeId: null,
+  status: null,
+  branchId: null,
+  warehouseId: null,
+  fromDate: null,
+  toDate: null,
+};
 
 export const newStockChange = (): StockChangeFormValues => ({
   TransactionDate: dayjs().format(API_DATE_FORMAT),

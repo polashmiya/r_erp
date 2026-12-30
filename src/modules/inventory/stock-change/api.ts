@@ -1,12 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
-import { createDocumentList } from '@/kits/documents';
+import { createDocumentList, createDocumentListFrom, type DocumentPage } from '@/kits/documents';
 import { unitParams, unitQueryKey, useUnitMutation } from '@/kits/master-data';
 import { get, post, type ApiError } from '@/shared/api';
 import { useBu, type BusinessUnit } from '@/shared/session';
 import { codeOf, stockKeyOf, withStock } from './calculation';
-import { BARCODES_MAX, STOCK_CHANGE_API, STOCK_CHANGES, type StockChangeKind } from './constants';
+import {
+  APPROVALS,
+  BARCODES_MAX,
+  STOCK_CHANGE_API,
+  STOCK_CHANGES,
+  type ApprovalKind,
+  type StockChangeKind,
+} from './constants';
 import { toSaveRequest } from './request';
 import type {
+  ApprovalFilters,
   ItemDisposeDetailDto,
   ItemDisposeItemDto,
   ItemDisposeRowDto,
@@ -27,7 +35,28 @@ const listOf = (kind: StockChangeKind) =>
     { adjustmentTypeId: STOCK_CHANGES[kind].typeId },
   );
 
-export const stockChangeLists = { itemDispose: listOf('itemDispose') };
+const approvalListOf = (approval: ApprovalKind) =>
+  createDocumentListFrom<ItemDisposeRowDto, undefined, ApprovalFilters>(
+    `${KEY}:${approval}`,
+    (bu, { filters, ...query }, signal) =>
+      get<DocumentPage<ItemDisposeRowDto, undefined>>(
+        STOCK_CHANGE_API.approvalList,
+        {
+          ...unitParams(bu),
+          ...filters,
+          ...query,
+          adjustmentTypeId: filters.adjustmentTypeId ?? APPROVALS[approval].typeId,
+        },
+        { signal },
+      ),
+  );
+
+export const stockChangeLists = {
+  itemDispose: listOf('itemDispose'),
+  stockAdjustment: listOf('stockAdjustment'),
+};
+
+export const approvalLists = { itemDisposeApproval: approvalListOf('itemDisposeApproval') };
 
 const fetchDetails = (bu: BusinessUnit, id: number, signal?: AbortSignal) =>
   get<ItemDisposeDetailDto>(STOCK_CHANGE_API.details, { id, ...unitParams(bu) }, { signal });
@@ -119,3 +148,6 @@ const useStockChangeAction = (url: string) =>
   );
 
 export const useDeleteStockChange = () => useStockChangeAction(STOCK_CHANGE_API.remove);
+export const useReviewStockChange = () => useStockChangeAction(STOCK_CHANGE_API.review);
+export const useApproveStockChange = () => useStockChangeAction(STOCK_CHANGE_API.approve);
+export const useRejectStockChange = () => useStockChangeAction(STOCK_CHANGE_API.reject);

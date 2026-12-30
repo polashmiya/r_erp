@@ -109,7 +109,10 @@ const adminMenu = [
     ]),
   ]),
   module(4, 'Inventory', 'ri-archive-line', [
-    subModule(40, 'Stock', 'ri-archive-line', [feature('Dispose', '/Inventory/ItemDispose')]),
+    subModule(40, 'Stock', 'ri-archive-line', [
+      feature('Dispose', '/Inventory/ItemDispose'),
+      feature('Dispose Approval', '/Inventory/ItemDisposeApproval'),
+    ]),
   ]),
 ];
 
