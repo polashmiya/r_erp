@@ -44,3 +44,8 @@ function ViewPage({ approval }: { approval: ApprovalKind }) {
 
 export const DisposeApprovalListPage = () => <ListPage approval="itemDisposeApproval" />;
 export const DisposeApprovalViewPage = () => <ViewPage approval="itemDisposeApproval" />;
+
+export const AdjustmentApprovalListPage = () => (
+  <ListPage approval="stockAdjustmentApproval" kind="stockAdjustment" />
+);
+export const AdjustmentApprovalViewPage = () => <ViewPage approval="stockAdjustmentApproval" />;

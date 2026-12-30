@@ -6,10 +6,11 @@ const changePages = () => import('./pages/ChangePages');
 const approvalPages = () => import('./pages/ApprovalPages');
 
 const { itemDispose, stockAdjustment } = STOCK_CHANGES;
-const { itemDisposeApproval } = APPROVALS;
+const { itemDisposeApproval, stockAdjustmentApproval } = APPROVALS;
 const dispose = { feature: itemDispose.list };
 const adjustment = { feature: stockAdjustment.list };
 const disposeApproval = { feature: itemDisposeApproval.list };
+const adjustmentApproval = { feature: stockAdjustmentApproval.list };
 
 export const stockChangeRoutes: RouteObject[] = [
   { path: itemDispose.list, handle: dispose, lazy: lazyPage(changePages, 'DisposeListPage') },
@@ -45,5 +46,15 @@ export const stockChangeRoutes: RouteObject[] = [
     path: itemDisposeApproval.view,
     handle: disposeApproval,
     lazy: lazyPage(approvalPages, 'DisposeApprovalViewPage'),
+  },
+  {
+    path: stockAdjustmentApproval.list,
+    handle: adjustmentApproval,
+    lazy: lazyPage(approvalPages, 'AdjustmentApprovalListPage'),
+  },
+  {
+    path: stockAdjustmentApproval.view,
+    handle: adjustmentApproval,
+    lazy: lazyPage(approvalPages, 'AdjustmentApprovalViewPage'),
   },
 ];

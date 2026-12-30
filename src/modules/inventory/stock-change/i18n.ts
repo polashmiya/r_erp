@@ -83,6 +83,14 @@ export const stockChangeResources: AppResources = {
     'stockAdjustment.approveText':
       'The stock is set to the counted quantity and the difference is booked as a gain or a loss. The cost is calculated again now, so it can differ a little. An approved adjustment cannot be changed.',
     'stockAdjustment.printTitle': 'Stock Adjustment {{code}}',
+    'stockAdjustmentApproval.title': 'Stock Adjustment Approval',
+    'stockAdjustmentApproval.subtitle': 'Stock adjustments of {{unit}} that wait for approval.',
+    'stockAdjustmentApproval.searchLabel': 'Search pending adjustments',
+    'stockAdjustmentApproval.searchPlaceholder': 'Search code, remarks or item',
+    'stockAdjustmentApproval.emptyTitle': 'Nothing waits for approval',
+    'stockAdjustmentApproval.emptyText':
+      'New stock adjustments appear here until they are approved.',
+    'stockAdjustmentApproval.colCode': 'Adjustment no.',
   },
   bn: {
     'stockChange.notFound': 'রেকর্ডটি পাওয়া যায়নি',
@@ -162,5 +170,12 @@ export const stockChangeResources: AppResources = {
     'stockAdjustment.approveText':
       'স্টক গণনা করা পরিমাণে বসবে এবং পার্থক্যটি লাভ বা ক্ষতি হিসেবে লেখা হবে। ক্রয়মূল্য এখন আবার হিসাব হবে, তাই সামান্য আলাদা হতে পারে। অনুমোদনের পর আর বদলানো যাবে না।',
     'stockAdjustment.printTitle': 'স্টক সমন্বয় {{code}}',
+    'stockAdjustmentApproval.title': 'স্টক সমন্বয় অনুমোদন',
+    'stockAdjustmentApproval.subtitle': '{{unit}}-এর যেসব স্টক সমন্বয় অনুমোদনের অপেক্ষায়।',
+    'stockAdjustmentApproval.searchLabel': 'অপেক্ষমাণ সমন্বয় খুঁজুন',
+    'stockAdjustmentApproval.searchPlaceholder': 'কোড, মন্তব্য বা পণ্য খুঁজুন',
+    'stockAdjustmentApproval.emptyTitle': 'অনুমোদনের অপেক্ষায় কিছু নেই',
+    'stockAdjustmentApproval.emptyText': 'নতুন স্টক সমন্বয় অনুমোদন না হওয়া পর্যন্ত এখানে দেখাবে।',
+    'stockAdjustmentApproval.colCode': 'সমন্বয় নম্বর',
   },
 };

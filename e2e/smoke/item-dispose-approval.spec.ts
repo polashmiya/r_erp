@@ -4,6 +4,7 @@ import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 const expect = baseExpect.configure({ timeout: 20_000 });
 
 const LIST_URL = '/Inventory/ItemDisposeApproval';
+const ADJUSTMENT_URL = '/Inventory/StockAdjustmentApproval';
 const WRITES = /\/Inventory\/((Save|Delete|Approve|Reject)ItemDispose|SendItemDisposeToReview)$/;
 
 test.skip(!hasAccount, NEEDS_ACCOUNT);
@@ -82,6 +83,35 @@ test('Dispose Approval on the real server: every record that waits is listed', a
   await page.goto(`${LIST_URL}?adjustmentTypeId=28`);
   const adjustments = (await (await filtered).json()).data;
   await expect(rows(page)).toHaveCount(adjustments.Items.length);
+});
+
+test('Stock Adjustment Approval lists and opens adjustments only', async ({ page }) => {
+  await page.context().route(WRITES, (route) => route.abort());
+  await page.context().route(/\/GetItemDisposeById\?/, (route) =>
+    route.fulfill({
+      json: { success: true, data: { Header: adjustment, Items: [line], History: [] } },
+    }),
+  );
+  await signIn(page);
+  const answer = page.waitForResponse((r) => r.url().includes('/GetItemDisposeApprovalList?'));
+  await page.goto(ADJUSTMENT_URL);
+  const response = await answer;
+  expect(new URL(response.url()).searchParams.get('adjustmentTypeId')).toBe('28');
+  const { data } = await response.json();
+  await expect(rows(page)).toHaveCount(data.Items.length);
+
+  await page.goto(`${ADJUSTMENT_URL}View?id=${adjustment.ItemDisposeId}`);
+  await expect(page.getByRole('heading', { name: adjustment.Code, level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reject' }).click();
+  await dialog(page).getByLabel('Reason for rejecting').fill('ZZT counted wrong');
+  await page
+    .context()
+    .route(/\/RejectItemDispose$/, (route) =>
+      route.fulfill({ json: { success: true, message: '', data: {} } }),
+    );
+  await dialog(page).getByRole('button', { name: 'Reject' }).click();
+  await expect(toast(page)).toContainText('IA-ZZT rejected');
 });
 
 test('Dispose Approval with faked answers: review, approve and reject', async ({ page }) => {

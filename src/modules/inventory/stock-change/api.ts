@@ -56,7 +56,10 @@ export const stockChangeLists = {
   stockAdjustment: listOf('stockAdjustment'),
 };
 
-export const approvalLists = { itemDisposeApproval: approvalListOf('itemDisposeApproval') };
+export const approvalLists = {
+  itemDisposeApproval: approvalListOf('itemDisposeApproval'),
+  stockAdjustmentApproval: approvalListOf('stockAdjustmentApproval'),
+};
 
 const fetchDetails = (bu: BusinessUnit, id: number, signal?: AbortSignal) =>
   get<ItemDisposeDetailDto>(STOCK_CHANGE_API.details, { id, ...unitParams(bu) }, { signal });

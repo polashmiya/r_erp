@@ -113,6 +113,7 @@ const adminMenu = [
       feature('Dispose', '/Inventory/ItemDispose'),
       feature('Dispose Approval', '/Inventory/ItemDisposeApproval'),
       feature('Stock Adjustment', '/Inventory/StockAdjustment'),
+      feature('Stock Adjustment Approval', '/Inventory/StockAdjustmentApproval'),
     ]),
   ]),
 ];

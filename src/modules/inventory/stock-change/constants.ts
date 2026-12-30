@@ -46,6 +46,12 @@ export const APPROVALS = {
     view: '/Inventory/ItemDisposeApprovalView',
     exportFile: 'Item_Dispose_Approval',
   },
+  stockAdjustmentApproval: {
+    typeId: STOCK_CHANGES.stockAdjustment.typeId,
+    list: '/Inventory/StockAdjustmentApproval',
+    view: '/Inventory/StockAdjustmentApprovalView',
+    exportFile: 'Stock_Adjustment_Approval',
+  },
 } as const;
 
 export type ApprovalKind = keyof typeof APPROVALS;
