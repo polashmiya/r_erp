@@ -46,11 +46,6 @@ const NO_FILTERS: DesignFilters = {
   metalId: null,
 };
 
-const DEPENDENT_FILTERS: Partial<Record<keyof DesignFilters, (keyof DesignFilters)[]>> = {
-  itemCategoryId: ['itemSubCategoryId', 'itemMinorCategoryId'],
-  itemSubCategoryId: ['itemMinorCategoryId'],
-};
-
 const designRecord: MasterRecord<DesignDto> = {
   id: (row) => row.DesignId,
   name: (row) => `${row.DesignCode} · ${row.DesignName}`,
@@ -65,12 +60,12 @@ export function DesignListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const access = usePermission(CATALOG_DESIGN_LOCATION);
-  const state = useListState<DesignFilters, StatusView>({
+  const list = useListState<DesignFilters, StatusView>({
     filters: NO_FILTERS,
     view: 'all',
     pageSize: MASTER_PAGE_SIZE,
   });
-  const { itemCategoryId, itemSubCategoryId } = state.filters;
+  const { itemCategoryId, itemSubCategoryId } = list.draft;
   const categories = useDesignCategories();
   const subCategories = useDesignSubCategories(idOf(itemCategoryId));
   const minorCategories = useDesignMinorCategories(idOf(itemSubCategoryId));
@@ -78,19 +73,12 @@ export function DesignListPage() {
   const details = useDisclosure<DesignDto>();
   const importing = useDisclosure();
 
-  const list = {
-    ...state,
-    setFilter: <K extends keyof DesignFilters>(key: K, value: DesignFilters[K]) => {
-      state.setFilter(key, value);
-      DEPENDENT_FILTERS[key]?.forEach((name) => state.setFilter(name, null));
-    },
-  };
-
   const filters: ListFilterDef<DesignFilters>[] = [
     {
       key: 'itemCategoryId',
       label: t('catalogDesign.category'),
       options: toFilterOptions(categories.data),
+      clears: ['itemSubCategoryId', 'itemMinorCategoryId'],
     },
     ...(itemCategoryId
       ? [
@@ -98,6 +86,7 @@ export function DesignListPage() {
             key: 'itemSubCategoryId' as const,
             label: t('catalogDesign.subCategory'),
             options: toFilterOptions(subCategories.data),
+            clears: ['itemMinorCategoryId' as const],
           },
         ]
       : []),
@@ -178,6 +167,7 @@ export function DesignListPage() {
       key: 'gross',
       title: t('catalogDesign.gross'),
       align: 'end',
+      isAmount: true,
       render: (_value, row) => (row.EstGrossWeight ? `≈ ${gramsText(t, row.EstGrossWeight)}` : '—'),
     },
     {

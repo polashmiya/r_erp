@@ -2,10 +2,10 @@ import { App, Form, Input } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useRequired } from '@/kits/documents';
+import { DocumentSummary, LinesSection, toTotalRows, useRequired } from '@/kits/documents';
 import { messageOf } from '@/kits/master-data';
 import { useBu, usePermission } from '@/shared/session';
-import { AppIcon, DetailSection, Field, FieldSection, FormPageLayout } from '@/shared/ui';
+import { AppIcon, Field, FieldSection, FormPageLayout } from '@/shared/ui';
 import { formatQuantity } from '@/shared/utils';
 import { useSaveReturn } from '../api';
 import {
@@ -22,11 +22,13 @@ import {
 } from '../calculation';
 import { PURCHASE_RETURN_LOCATION, REMARKS_MAX, returnViewPath } from '../constants';
 import { newReturn, toReturnForm } from '../request';
+import { totalRows } from '../totals';
 import type { GrnLine, ItemLine, PurchaseReturnDetailsDto, ReturnFormValues } from '../types';
 import { GrnLines } from './GrnLines';
 import { ItemLines } from './ItemLines';
 import { ReturnHeaderFields } from './ReturnHeaderFields';
-import { ReturnTotals } from './ReturnTotals';
+
+const DETAIL_FIELDS = ['SupplierId', 'TransactionDate', 'BranchId', 'WarehouseId'];
 
 export function ReturnForm({
   withGrn,
@@ -58,6 +60,8 @@ export function ReturnForm({
   const totals = sumAmounts(
     withGrn ? grnLines.map(grnAmounts) : itemLines.map((line) => itemAmounts(line, vatMode)),
   );
+
+  const lineCount = withGrn ? grnLines.filter(isReturned).length : itemLines.length;
 
   const title = header
     ? t('document.editTitle', { code: header.PurchaseReturnCode })
@@ -133,32 +137,45 @@ export function ReturnForm({
           hidden: !mayWrite || !!header,
         },
       ]}
-      sections={[
+      totals={toTotalRows([
+        [t('document.sectionItems'), formatQuantity(lineCount)],
+        ...totalRows(t, totals, vatMode),
+      ])}
+      steps={[
         {
           key: 'details',
-          content: (
-            <ReturnHeaderFields
-              saved={header}
-              withGrn={withGrn}
-              locked={withGrn ? grnLines.some(isReturned) : itemLines.length > 0}
-            />
-          ),
+          label: t('common.details'),
+          fields: DETAIL_FIELDS,
+          summary: <DocumentSummary supplierName={header?.SupplierName} />,
+          sections: [
+            {
+              key: 'details',
+              content: (
+                <ReturnHeaderFields
+                  saved={header}
+                  withGrn={withGrn}
+                  locked={withGrn ? grnLines.some(isReturned) : itemLines.length > 0}
+                />
+              ),
+            },
+          ],
         },
         {
           key: 'items',
-          content: (
-            <DetailSection
-              title={t('document.sectionItems')}
-              description={t(withGrn ? 'purchaseReturn.grnHint' : 'purchaseReturn.itemsHint')}
-            >
-              {withGrn ? (
-                <Form.Item
+          label: t('document.sectionItems'),
+          fields: [withGrn ? 'GrnLines' : 'ItemLines'],
+          summary: t('document.itemCount', { count: lineCount }),
+          sections: [
+            {
+              key: 'items',
+              content: withGrn ? (
+                <LinesSection
                   key="grn"
+                  title={t('document.sectionItems')}
+                  keyboardHint={t('purchaseReturn.grnHint')}
                   name="GrnLines"
                   dependencies={['TransactionDate']}
                   rules={[{ validator: checkGrnLines }]}
-                  validateStatus=""
-                  className="erp-lines__field"
                 >
                   <GrnLines
                     key={formKey}
@@ -170,14 +187,14 @@ export function ReturnForm({
                     }}
                     returnDate={returnDate}
                   />
-                </Form.Item>
+                </LinesSection>
               ) : (
-                <Form.Item
+                <LinesSection
                   key="items"
+                  title={t('document.sectionItems')}
+                  keyboardHint={t('purchaseReturn.itemsHint')}
                   name="ItemLines"
                   rules={[{ validator: checkItemLines }]}
-                  validateStatus=""
-                  className="erp-lines__field"
                 >
                   <ItemLines
                     supplierId={supplierId}
@@ -185,25 +202,30 @@ export function ReturnForm({
                     returnDate={returnDate}
                     vatMode={vatMode}
                   />
-                </Form.Item>
-              )}
-            </DetailSection>
-          ),
+                </LinesSection>
+              ),
+            },
+          ],
         },
         {
-          key: 'totals',
-          content: (
-            <FieldSection title={t('document.sectionTotals')} columns={2}>
-              <Field
-                name="Remarks"
-                label={t('document.remarks')}
-                rules={withGrn ? undefined : required('document.remarks', true)}
-              >
-                <Input.TextArea maxLength={REMARKS_MAX} autoSize={{ minRows: 4 }} />
-              </Field>
-              <ReturnTotals totals={totals} vatMode={vatMode} />
-            </FieldSection>
-          ),
+          key: 'review',
+          label: t('common.review'),
+          sections: [
+            {
+              key: 'notes',
+              content: (
+                <FieldSection title={t('document.sectionNotes')} columns={2}>
+                  <Field
+                    name="Remarks"
+                    label={t('document.remarks')}
+                    rules={withGrn ? undefined : required('document.remarks', true)}
+                  >
+                    <Input.TextArea maxLength={REMARKS_MAX} autoSize={{ minRows: 2 }} />
+                  </Field>
+                </FieldSection>
+              ),
+            },
+          ],
         },
       ]}
     />

@@ -1,6 +1,7 @@
 import { Alert, type TableColumnsType } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
+import { toTotalRows } from '@/kits/documents';
 import { usePermission } from '@/shared/session';
 import {
   AppIcon,
@@ -18,7 +19,7 @@ import { CostCard, DesignCard, TextAlert, WeightCard } from '../components/BomSu
 import { LineNotes } from '../components/LineNotes';
 import { CostEffect } from '../components/OutputLines';
 import { BOM_LOCATION, bomCopyPath, bomEditPath } from '../constants';
-import { amountText, lotText, targetText } from '../texts';
+import { amountText, lotText, targetText, unitText } from '../texts';
 import type { BomDto, BomMaterialLineDto, BomOutputLineDto, BomOverheadLineDto } from '../types';
 import { useDefaultAction } from '../useDefaultAction';
 
@@ -75,6 +76,7 @@ export function BomViewPage() {
       key: 'amount',
       title: t('bom.amount'),
       align: 'end',
+      isAmount: true,
       render: (_value, line) => <strong>{formatMoney(line.Amount)}</strong>,
     },
   ];
@@ -109,6 +111,7 @@ export function BomViewPage() {
       key: 'effect',
       title: t('bom.costEffect'),
       align: 'end',
+      isAmount: true,
       render: (_value, line) => <CostEffect value={line.CostEffect} />,
     },
   ];
@@ -135,6 +138,7 @@ export function BomViewPage() {
       key: 'amount',
       title: t('bom.amountPerLot'),
       align: 'end',
+      isAmount: true,
       render: (_value, line) => (
         <>
           <strong>{formatMoney(line.Amount)}</strong>
@@ -179,6 +183,16 @@ export function BomViewPage() {
       { ...defaultAction(bom), hidden: !access.edit || !bom.Actions.CanSetDefault },
     ],
   });
+
+  const moneyOf = ({ Materials, Summary, Target }: BomDto) =>
+    toTotalRows([
+      [t('bom.materials'), formatNumber(Materials.length)],
+      [
+        t('bom.lotCost', { lot: lotText(Summary.LotSize, Target.LotUom) }),
+        formatMoney(Summary.StdCostPerLot),
+      ],
+      [t('bom.unitCost', { unit: unitText(Target.LotUom) }), formatMoney(Summary.StdCostPerUnit)],
+    ]);
 
   const infoOf = (bom: BomDto): [label: string, value: string | null][] => [
     [t('bom.targetType'), t(`bom.target.${bom.Target.TargetType}`)],
@@ -265,6 +279,9 @@ export function BomViewPage() {
           },
         ]
       : []),
+  ];
+
+  const asideOf = (bom: BomDto) => [
     {
       key: 'cost',
       content: <CostCard summary={bom.Summary} unit={bom.Target.LotUom} />,
@@ -293,6 +310,8 @@ export function BomViewPage() {
       ]}
       crumbs={data && [data.BomCode]}
       header={data && headerOf(data)}
+      money={data && { rows: moneyOf(data) }}
+      aside={data && asideOf(data)}
       tabs={data && [{ key: 'bom', label: t('bom.title'), sections: sectionsOf(data) }]}
     />
   );

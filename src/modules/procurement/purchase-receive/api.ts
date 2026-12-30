@@ -4,7 +4,7 @@ import { unitParams, unitQueryKey, useUnitMutation } from '@/kits/master-data';
 import { get, post, type ApiError } from '@/shared/api';
 import { useBu, type BusinessUnit } from '@/shared/session';
 import { ITEM_HISTORY_TOP, PURCHASE_RECEIVE_API } from './constants';
-import { toReceiveRequest } from './request';
+import { toReceiveForm, toReceiveRequest } from './request';
 import type {
   ItemHistoryDto,
   PaymentTypeDto,
@@ -41,6 +41,29 @@ export function useReceive(id: number) {
     enabled: id > 0,
     gcTime: 0,
   });
+}
+
+export function useFetchLastReceive() {
+  const bu = useBu();
+  const fetchPage = receiveList.useFetchPage();
+  return async (supplierId: number) => {
+    const { Items } = await fetchPage({
+      filters: {
+        status: 'Received',
+        supplierId: String(supplierId),
+        branchId: null,
+        warehouseId: null,
+        fromDate: null,
+        toDate: null,
+      },
+      search: '',
+      page: 1,
+      pageSize: 1,
+    });
+    if (!Items[0]) return [];
+    const details = await fetchDetails(bu, Items[0].PurchaseReceiveId);
+    return toReceiveForm(details).Items.map((line) => ({ ...line, Stock: null, FreeItems: [] }));
+  };
 }
 
 export function usePaymentTypes() {

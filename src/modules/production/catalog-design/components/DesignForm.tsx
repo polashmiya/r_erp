@@ -2,6 +2,7 @@ import { App, Form } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { filesOf } from '@/kits/attachments';
+import { LinesSection } from '@/kits/documents';
 import { messageOf } from '@/kits/master-data';
 import { useGoBack } from '@/shared/hooks';
 import { useBu, usePermission } from '@/shared/session';
@@ -162,18 +163,14 @@ export function DesignForm({ saved, isEdit }: { saved?: DesignDto; isEdit: boole
         {
           key: 'metals',
           content: (
-            <DetailSection
+            <LinesSection
               title={t('catalogDesign.metals')}
               description={t('catalogDesign.metalsHint')}
+              name="metals"
+              rules={[{ validator: checkMetals }]}
             >
-              <Form.Item
-                name="metals"
-                rules={[{ validator: checkMetals }]}
-                className="erp-lines__field"
-              >
-                <MetalAmounts metals={metals} />
-              </Form.Item>
-            </DetailSection>
+              <MetalAmounts metals={metals} />
+            </LinesSection>
           ),
         },
       ]}

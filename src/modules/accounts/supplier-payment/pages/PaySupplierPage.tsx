@@ -35,7 +35,7 @@ export function PaySupplierPage() {
           dues={data}
           grns={data.row.filter((grn) => grn.purchaseReceiveCode.toLowerCase().includes(wanted))}
           filtersOf={(apply) => (
-            <>
+            <div className="erp-lines__tools">
               <SearchInput
                 label={t('supplierPayment.searchGrn')}
                 placeholder={t('supplierPayment.searchGrn')}
@@ -48,7 +48,7 @@ export function PaySupplierPage() {
                   apply(lines, left);
                 }}
               />
-            </>
+            </div>
           )}
         />
       )}

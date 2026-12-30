@@ -1,7 +1,6 @@
 import { Alert } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { DocumentTotals } from '@/kits/documents';
-import { DetailSection, InitialsTile, ItemImage, TitleCell } from '@/shared/ui';
+import { DetailSection, InitialsTile, ItemImage, TitleCell, TotalList } from '@/shared/ui';
 import { costRows, weightRows } from '../texts';
 import type { BomDesignCardDto, BomSummaryDto } from '../types';
 
@@ -9,7 +8,7 @@ export function CostCard({ summary, unit }: { summary: BomSummaryDto; unit: stri
   const { t } = useTranslation();
   return (
     <DetailSection title={t('bom.costTitle')}>
-      <DocumentTotals rows={costRows(t, summary, unit)} />
+      <TotalList rows={costRows(t, summary, unit)} />
     </DetailSection>
   );
 }
@@ -18,7 +17,7 @@ export function WeightCard({ summary, unit }: { summary: BomSummaryDto; unit: st
   const { t } = useTranslation();
   return (
     <DetailSection title={t('bom.weightTitle')}>
-      <DocumentTotals rows={weightRows(t, summary, unit)} />
+      <TotalList rows={weightRows(t, summary, unit)} />
     </DetailSection>
   );
 }

@@ -87,6 +87,7 @@ export function BackupPage() {
       key: 'size',
       title: t('backup.colSize'),
       align: 'end',
+      isAmount: true,
       render: (_value, row) => formatBytes(row.FileSizeBytes),
     },
     {

@@ -11,7 +11,7 @@ import {
   remainingOf,
   spreadAmount,
   totalsOf,
-  withAmount,
+  withAmounts,
   withoutAdjustment,
 } from './calculation';
 import { dues, grn, line, otherGrn } from './fixtures';
@@ -40,17 +40,19 @@ describe('a payment line', () => {
   });
 });
 
-describe('withAmount', () => {
+describe('withAmounts', () => {
   it('adds, changes and removes a line', () => {
-    const added = withAmount([], line, 'rowAmount', 100);
+    const added = withAmounts([], line, { rowAmount: 100 });
     expect(added).toEqual([{ ...line, rowAmount: 100 }]);
-    expect(withAmount(added, added[0]!, 'vds', 5)).toEqual([{ ...line, rowAmount: 100, vds: 5 }]);
-    expect(withAmount([paid], paid, 'rowAmount', null)).toEqual([]);
+    expect(withAmounts(added, added[0]!, { vds: 5 })).toEqual([
+      { ...line, rowAmount: 100, vds: 5 },
+    ]);
+    expect(withAmounts([paid], paid, { rowAmount: null })).toEqual([]);
   });
 
   it('drops VDS when only the adjustment is left', () => {
     const both = { ...paid, adjustmentAmount: 50 };
-    expect(withAmount([both], both, 'rowAmount', 0)).toEqual([
+    expect(withAmounts([both], both, { rowAmount: 0 })).toEqual([
       { ...line, adjustmentAmount: 50, discount: 30 },
     ]);
     expect(withoutAdjustment([{ ...line, adjustmentAmount: 50, discount: 30 }])).toEqual([]);

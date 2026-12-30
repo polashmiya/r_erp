@@ -1,30 +1,42 @@
-import { Button, Pagination, Skeleton, Tooltip } from 'antd';
+import { Skeleton } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusNextInput, ItemClassFilter, ItemSearch, type ItemClasses } from '@/kits/documents';
-import { useDisclosure } from '@/shared/hooks';
-import { ActionGroup, AppIcon, DateRangeFilter, EmptyState } from '@/shared/ui';
-import { API_DATE_FORMAT } from '@/shared/utils';
-import { useReturnableLines, type ReturnSource } from '../api';
+import { LineTable, useItemOptions } from '@/kits/documents';
+import { NO_ITEM_CLASSES, useItemClassFilters, type ItemClassFilters } from '@/kits/lookups';
+import { useStagedFilters } from '@/shared/hooks';
 import {
-  grnLineProblem,
-  grnVatMode,
-  isOtherVat,
-  isReturned,
-  lineKey,
-  maxReturnQty,
-  mergeLines,
-  returnAll,
-  withQty,
-} from '../calculation';
+  ActionGroup,
+  AppIcon,
+  EmptyState,
+  FilterBar,
+  usePendingText,
+  type FilterDef,
+} from '@/shared/ui';
+import { API_DATE_FORMAT } from '@/shared/utils';
+import { useGrnOptions, useReturnableLines, type ReturnSource } from '../api';
+import { isReturned, lineKey, mergeLines, returnAll, withQty } from '../calculation';
 import { RETURNABLE_DAYS, RETURNABLE_PAGE_SIZE, RETURNABLE_TOP } from '../constants';
-import type { GrnLine, ReturnItemDto } from '../types';
-import { GrnLineRow } from './GrnLineRow';
-import { GrnSelect, type PickedGrn } from './GrnSelect';
+import type { GrnLine } from '../types';
+import { useGrnLayout } from './useGrnLayout';
 import { useReturnItems } from './useReturnItems';
 
 const NO_LINES: GrnLine[] = [];
+
+interface GrnFilters extends ItemClassFilters {
+  grnIds: string | null;
+  itemId: string | null;
+  fromDate: string | null;
+  toDate: string | null;
+}
+
+const newFilters = (): GrnFilters => ({
+  ...NO_ITEM_CLASSES,
+  grnIds: null,
+  itemId: null,
+  fromDate: dayjs().subtract(RETURNABLE_DAYS, 'day').format(API_DATE_FORMAT),
+  toDate: null,
+});
 
 export interface GrnLinesProps {
   value?: GrnLine[];
@@ -53,81 +65,55 @@ function ReturnableLines({
   returnDate,
 }: GrnLinesProps) {
   const { t } = useTranslation();
-  const classFilter = useDisclosure();
-  const [grns, setGrns] = useState<PickedGrn[]>([]);
-  const [dates, setDates] = useState<[from: string | null, to: string | null]>(() => [
-    dayjs().subtract(RETURNABLE_DAYS, 'day').format(API_DATE_FORMAT),
-    null,
-  ]);
-  const [classes, setClasses] = useState<ItemClasses>({});
-  const [item, setItem] = useState<ReturnItemDto>();
-  const [page, setPage] = useState(1);
+  const [initial] = useState(newFilters);
+  const { state, applied } = useStagedFilters(initial);
   const items = useReturnItems(source.supplierId, returnDate);
+  const layout = useGrnLayout(chosen, returnDate);
 
-  const [fromDate, toDate] = grns.length ? [null, null] : dates;
+  const { grnIds, fromDate, toDate, ...others } = applied.filters;
   const found = useReturnableLines(
     source,
-    {
-      ...classes,
-      grnIds: grns.map((grn) => grn.value).join(','),
-      fromDate,
-      toDate,
-      itemId: item?.ItemId,
-    },
+    { ...others, grnIds, ...(!grnIds && { fromDate, toDate }) },
     returnDate,
   );
-
-  const filterBy =
-    <Value,>(set: (value: Value) => void) =>
-    (value: Value) => {
-      set(value);
-      setPage(1);
-    };
-
   const lines = mergeLines(chosen, found.data ?? NO_LINES);
-  const lastPage = Math.max(1, Math.ceil(lines.length / RETURNABLE_PAGE_SIZE));
-  const start = (Math.min(page, lastPage) - 1) * RETURNABLE_PAGE_SIZE;
-  const vatMode = grnVatMode(chosen);
   const chosenCount = chosen.filter(isReturned).length;
+
+  const filters: FilterDef<GrnFilters>[] = [
+    {
+      key: 'grnIds',
+      label: t('purchaseReturn.grn'),
+      multiple: true,
+      useOptions: (term) => useGrnOptions(source, term),
+    },
+    ...(state.draft.grnIds
+      ? []
+      : [
+          {
+            key: 'fromDate' as const,
+            toKey: 'toDate' as const,
+            type: 'dateRange' as const,
+            label: t('purchaseReturn.received'),
+          },
+        ]),
+    {
+      key: 'itemId',
+      label: t('document.item'),
+      useOptions: (term) => useItemOptions(items, source.warehouseId, term),
+    },
+    ...useItemClassFilters(state.draft),
+  ];
+  const pendingText = usePendingText(state, filters);
 
   return (
     <div className="erp-stack">
-      <div className="erp-table__filters erp-lines__filters">
-        <GrnSelect source={source} value={grns} onChange={filterBy(setGrns)} />
-        {!grns.length && (
-          <DateRangeFilter
-            label={t('purchaseReturn.received')}
-            from={dates[0]}
-            to={dates[1]}
-            onChange={(from, to) => filterBy(setDates)([from, to])}
-          />
-        )}
-        <div className="erp-lines__tools">
-          <ItemSearch<ReturnItemDto>
-            {...items}
-            label={t('document.itemSearch')}
-            warehouseId={source.warehouseId}
-            classes={classes}
-            picked={item}
-            onPick={filterBy(setItem)}
-            onClear={() => filterBy(setItem)(undefined)}
-          />
-          <Tooltip title={t('document.filterItems')}>
-            <Button
-              icon={<AppIcon name="filter" />}
-              aria-label={t('document.filterItems')}
-              aria-expanded={classFilter.open}
-              onClick={classFilter.toggle}
-            />
-          </Tooltip>
-        </div>
-      </div>
-      {classFilter.open && <ItemClassFilter value={classes} onChange={filterBy(setClasses)} />}
-
+      <FilterBar state={state} filters={filters} loading={found.isFetching} />
       <div className="erp-lines__bar">
-        <span className="erp-cell-sub">
-          {t('purchaseReturn.lineCount', { count: lines.length, chosen: chosenCount })}
-          {found.data?.length === RETURNABLE_TOP &&
+        <span role="status" className="erp-cell-sub">
+          {pendingText ??
+            t('purchaseReturn.lineCount', { count: lines.length, chosen: chosenCount })}
+          {!pendingText &&
+            found.data?.length === RETURNABLE_TOP &&
             ` · ${t('purchaseReturn.moreLines', { count: RETURNABLE_TOP })}`}
         </span>
         <ActionGroup
@@ -158,52 +144,17 @@ function ReturnableLines({
           description={found.error?.message || t('purchaseReturn.noLinesHint')}
         />
       )}
-      {lines.length > 0 && (
-        <div className="erp-subtable erp-lines" aria-busy={found.isPlaceholderData}>
-          <table>
-            <thead>
-              <tr>
-                <th>{t('table.sl')}</th>
-                <th>{t('document.item')}</th>
-                <th>{t('purchaseReturn.grn')}</th>
-                <th className="erp-lines__num">{t('purchaseReturn.returnable')}</th>
-                <th className="erp-lines__num">{t('purchaseReturn.stock')}</th>
-                <th className="erp-lines__num">{t('document.cost')}</th>
-                <th>{t('purchaseReturn.returnQty')}</th>
-                <th className="erp-lines__num">{t('document.discount')}</th>
-                <th className="erp-lines__num">{t('document.vat')}</th>
-                <th className="erp-lines__num">{t('document.otherCost')}</th>
-                <th className="erp-lines__num">{t('purchaseReturn.net')}</th>
-              </tr>
-            </thead>
-            <tbody onKeyDown={focusNextInput}>
-              {lines.slice(start, start + RETURNABLE_PAGE_SIZE).map((line, index) => {
-                const max = maxReturnQty(line, chosen);
-                return (
-                  <GrnLineRow
-                    key={lineKey(line)}
-                    line={line}
-                    serial={start + index + 1}
-                    max={max}
-                    problem={grnLineProblem(line, max, vatMode, returnDate)}
-                    otherVat={isOtherVat(line, vatMode)}
-                    onQty={(qty) => onChange?.(withQty(chosen, line, qty))}
-                  />
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <Pagination
-        size="small"
-        align="end"
-        hideOnSinglePage
-        showSizeChanger={false}
-        current={Math.min(page, lastPage)}
+      <LineTable
+        layout={layout}
+        lines={lines}
+        empty={false}
+        busy={found.isPlaceholderData}
+        pending={!!pendingText}
         pageSize={RETURNABLE_PAGE_SIZE}
-        total={lines.length}
-        onChange={setPage}
+        onChange={(id, { Qty = null }) => {
+          const line = lines.find((other) => lineKey(other) === id);
+          if (line) onChange?.(withQty(chosen, line, Qty));
+        }}
       />
     </div>
   );

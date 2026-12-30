@@ -1,4 +1,4 @@
-import { PERCENT_MAX, roundAmount as round, type VatMode } from '@/kits/documents';
+import { PERCENT_MAX, roundAmount as round, type LineId, type VatMode } from '@/kits/documents';
 import type { AmountType, ReceiveLine } from './types';
 
 export type LineProblem =
@@ -75,7 +75,7 @@ export interface BatchChange {
 
 export function applyToLines(
   lines: ReceiveLine[],
-  itemIds: number[],
+  itemIds: LineId[],
   { field, mode, value }: BatchChange,
 ): ReceiveLine[] {
   const chosen = lines.filter((line) => itemIds.includes(line.ItemId));

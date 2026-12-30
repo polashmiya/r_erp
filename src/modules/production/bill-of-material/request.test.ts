@@ -8,7 +8,7 @@ import {
   toBomRequest,
   toBomValues,
   toMaterialLine,
-  withoutMaterial,
+  withoutMaterials,
 } from './request';
 
 const [goldLine, stoneLine, boxLine] = [gold, stone, box].map(toMaterialLine) as [
@@ -38,9 +38,7 @@ describe('BOM lines', () => {
   it('lose the wastage together with its material', () => {
     const wastage = newOutput('Wastage', [goldLine]);
     const scrap = newOutput('Scrap', []);
-    expect(
-      withoutMaterial({ materials: [goldLine, stoneLine], outputs: [wastage, scrap] }, 11),
-    ).toEqual({ materials: [stoneLine], outputs: [scrap] });
+    expect(withoutMaterials([wastage, scrap], [11])).toEqual([scrap]);
   });
 });
 

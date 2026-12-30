@@ -6,7 +6,7 @@ import { OptionSelect, withSaved } from '@/kits/lookups';
 import { Field, FieldInput, FieldSection } from '@/shared/ui';
 import { useBomItemTypes, useBomSearch } from '../api';
 import { BOM_API, BOM_NAME_MAX } from '../constants';
-import { withoutMaterial } from '../request';
+import { withoutMaterials } from '../request';
 import { itemText, unitText } from '../texts';
 import type { BomDesignCardDto, BomDto, BomFormValues, BomItemDto, TargetType } from '../types';
 
@@ -47,7 +47,10 @@ export function BomFields({
     form.setFieldsValue({ item: picked });
     void form.validateFields(['item']);
     if (!current.materials.some((line) => line.ItemId === picked.ItemId)) return;
-    form.setFieldsValue(withoutMaterial(current, picked.ItemId));
+    form.setFieldsValue({
+      materials: current.materials.filter((line) => line.ItemId !== picked.ItemId),
+      outputs: withoutMaterials(current.outputs, [picked.ItemId]),
+    });
     void message.warning(t('bom.ownItemRemoved', { name: picked.ItemName }));
   };
 

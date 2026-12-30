@@ -1,49 +1,52 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SupplierSelect } from '@/kits/documents';
-import { useDebouncedValue } from '@/shared/hooks';
-import { DateRangeFilter, SearchInput } from '@/shared/ui';
+import { useSupplierFilter } from '@/kits/documents';
+import { useStagedFilters } from '@/shared/hooks';
+import { FilterBar, usePendingText, type FilterDef } from '@/shared/ui';
 import { usePayableGrns } from '../api';
 import { PaymentForm } from '../components/PaymentForm';
 
+const NO_FILTERS: Record<'supplierId' | 'fromDate' | 'toDate', string | null> = {
+  supplierId: null,
+  fromDate: null,
+  toDate: null,
+};
+
 export function PayGrnsPage() {
   const { t } = useTranslation();
-  const [supplierId, setSupplierId] = useState<number>();
-  const [term, setTerm] = useState('');
-  const [dates, setDates] = useState<[from: string | null, to: string | null]>([null, null]);
+  const { state, applied } = useStagedFilters(NO_FILTERS);
+  const { supplierId, ...dates } = applied.filters;
   const grns = usePayableGrns({
-    supplierId,
-    GRN: useDebouncedValue(term.trim()),
-    fromDate: dates[0],
-    toDate: dates[1],
+    supplierId: Number(supplierId) || undefined,
+    GRN: applied.search.trim(),
+    ...dates,
   });
+  const filters: FilterDef<typeof NO_FILTERS>[] = [
+    { key: 'supplierId', label: t('document.supplier'), useOptions: useSupplierFilter },
+    {
+      key: 'fromDate',
+      toKey: 'toDate',
+      type: 'dateRange',
+      label: t('supplierPayment.received'),
+    },
+  ];
 
   return (
     <PaymentForm
       grns={grns.data}
       loading={grns.isLoading}
       stale={grns.isPlaceholderData}
+      pending={!!usePendingText(state, filters)}
       error={grns.error?.message}
       filtersOf={() => (
-        <>
-          <SupplierSelect
-            aria-label={t('document.supplier')}
-            value={supplierId}
-            onChange={setSupplierId}
-          />
-          <DateRangeFilter
-            label={t('supplierPayment.received')}
-            from={dates[0]}
-            to={dates[1]}
-            onChange={(from, to) => setDates([from, to])}
-          />
-          <SearchInput
-            label={t('supplierPayment.searchGrn')}
-            placeholder={t('supplierPayment.searchGrn')}
-            value={term}
-            onChange={setTerm}
-          />
-        </>
+        <FilterBar
+          state={state}
+          filters={filters}
+          search={{
+            label: t('supplierPayment.searchGrn'),
+            placeholder: t('supplierPayment.searchGrn'),
+          }}
+          loading={grns.isFetching}
+        />
       )}
     />
   );

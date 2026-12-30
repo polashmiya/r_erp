@@ -2,13 +2,16 @@ import { Alert, App, Form } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { LinesSection, toTotalRows } from '@/kits/documents';
 import { messageOf } from '@/kits/master-data';
 import { useGoBack } from '@/shared/hooks';
 import { useBu, usePermission } from '@/shared/session';
 import { AppIcon, DetailSection, FormPageLayout } from '@/shared/ui';
+import { formatMoney, formatQuantity } from '@/shared/utils';
 import { useBomPreview, useSaveBom } from '../api';
 import { BOM_CREATE, BOM_LOCATION, DESIGN_LOT_UNIT } from '../constants';
 import { newBom, toBomCopy, toBomValues } from '../request';
+import { lotText, unitText } from '../texts';
 import type { BomDto, BomFormValues, TargetType } from '../types';
 import { BomFields } from './BomFields';
 import { CostCard, DesignCard, TextAlert, WeightCard } from './BomSummary';
@@ -48,6 +51,19 @@ export function BomForm({
   const warnings = result?.Warnings ?? [];
   const isDesign = values.targetType === 'Design';
   const unit = isDesign ? DESIGN_LOT_UNIT : (values.item?.UomName ?? '');
+  const totals = toTotalRows([
+    [t('bom.materials'), formatQuantity(values.materials.length)],
+    ...(result
+      ? ([
+          [t('bom.materialCost'), formatMoney(result.Summary.MaterialCost)],
+          [
+            t('bom.lotCost', { lot: lotText(result.Summary.LotSize, unit) }),
+            formatMoney(result.Summary.StdCostPerLot),
+          ],
+          [t('bom.unitCost', { unit: unitText(unit) }), formatMoney(result.Summary.StdCostPerUnit)],
+        ] as [string, string][])
+      : []),
+  ]);
   const title = row ? t('document.editTitle', { code: row.BomCode }) : t('bom.new');
 
   const submit = async (submitted: BomFormValues, action: string) => {
@@ -94,68 +110,103 @@ export function BomForm({
           hidden: !!row || !access.create,
         },
       ]}
-      sections={[
-        ...(errors.length
-          ? [
-              {
-                key: 'errors',
-                content: <TextAlert type="error" title={t('bom.fixErrors')} texts={errors} />,
-              },
-            ]
-          : []),
-        ...(row?.Actions.InfoNote
-          ? [
-              {
-                key: 'note',
-                content: <Alert type="info" showIcon title={row.Actions.InfoNote} />,
-              },
-            ]
-          : []),
+      totals={totals}
+      steps={[
         {
           key: 'details',
-          content: (
-            <BomFields
-              row={row}
-              targetTypes={targetTypes}
-              values={values}
-              unit={unit}
-              suggestedName={result?.SuggestedName}
-            />
-          ),
+          label: t('common.details'),
+          fields: ['design', 'ItemTypeId', 'item', 'BomName', 'LotSize'],
+          summary: [
+            values.design?.DesignName ?? values.item?.ItemName,
+            values.BomName,
+            values.LotSize && lotText(values.LotSize, unit),
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          sections: [
+            ...(errors.length
+              ? [
+                  {
+                    key: 'errors',
+                    content: <TextAlert type="error" title={t('bom.fixErrors')} texts={errors} />,
+                  },
+                ]
+              : []),
+            ...(row?.Actions.InfoNote
+              ? [
+                  {
+                    key: 'note',
+                    content: <Alert type="info" showIcon title={row.Actions.InfoNote} />,
+                  },
+                ]
+              : []),
+            {
+              key: 'details',
+              content: (
+                <BomFields
+                  row={row}
+                  targetTypes={targetTypes}
+                  values={values}
+                  unit={unit}
+                  suggestedName={result?.SuggestedName}
+                />
+              ),
+            },
+          ],
         },
         {
           key: 'materials',
-          content: (
-            <DetailSection title={t('bom.materials')} description={t('bom.materialsHint')}>
-              <Form.Item name="materials" className="erp-lines__field">
-                <MaterialLines
-                  showErrors={showErrors}
-                  results={result?.Materials}
-                  targetItemId={isDesign ? undefined : values.item?.ItemId}
-                />
-              </Form.Item>
-            </DetailSection>
-          ),
+          label: t('bom.materials'),
+          fields: ['materials'],
+          summary: t('document.itemCount', { count: values.materials.length }),
+          sections: [
+            {
+              key: 'materials',
+              content: (
+                <LinesSection
+                  title={t('bom.materials')}
+                  description={t('bom.materialsHint')}
+                  name="materials"
+                >
+                  <MaterialLines
+                    showErrors={showErrors}
+                    results={result?.Materials}
+                    targetItemId={isDesign ? undefined : values.item?.ItemId}
+                  />
+                </LinesSection>
+              ),
+            },
+          ],
         },
         {
-          key: 'outputs',
-          content: (
-            <DetailSection title={t('bom.outputs')} description={t('bom.outputsHint')}>
-              <Form.Item name="outputs" className="erp-lines__field">
-                <OutputLines showErrors={showErrors} results={result?.Outputs} />
-              </Form.Item>
-            </DetailSection>
-          ),
-        },
-        {
-          key: 'overheads',
-          content: (
-            <DetailSection title={t('bom.overheads')} description={t('bom.overheadsHint')}>
-              <Form.Item name="overheads" className="erp-lines__field">
-                <OverheadLines showErrors={showErrors} results={result?.Overheads} />
-              </Form.Item>
-            </DetailSection>
-          ),
+          key: 'costs',
+          label: t('bom.otherCosts'),
+          sections: [
+            {
+              key: 'outputs',
+              content: (
+                <LinesSection
+                  title={t('bom.outputs')}
+                  description={t('bom.outputsHint')}
+                  name="outputs"
+                >
+                  <OutputLines showErrors={showErrors} results={result?.Outputs} />
+                </LinesSection>
+              ),
+            },
+            {
+              key: 'overheads',
+              content: (
+                <LinesSection
+                  title={t('bom.overheads')}
+                  description={t('bom.overheadsHint')}
+                  name="overheads"
+                >
+                  <OverheadLines showErrors={showErrors} results={result?.Overheads} />
+                </LinesSection>
+              ),
+            },
+          ],
         },
       ]}
       aside={[

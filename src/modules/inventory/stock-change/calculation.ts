@@ -81,5 +81,16 @@ export function lineProblem(kind: StockChangeKind, line: StockLine): LineProblem
   return Number(line.Qty) > max ? { key: 'overStock', max } : null;
 }
 
-export const isNothingChanged = (lines: StockLine[]) =>
-  lines.every((line) => !lineAmounts('stockAdjustment', line).qty);
+export const isUncounted = (line: StockLine) => line.Qty === null;
+
+export const isDifferent = (line: StockLine) => !!lineAmounts('stockAdjustment', line).qty;
+
+export const sameCount = ({ CurrentStock, IsNoDecimalQty }: StockLine) => {
+  const stock = Math.max(0, CurrentStock);
+  return IsNoDecimalQty ? Math.floor(stock) : stock;
+};
+
+export const countRest = (lines: StockLine[]) =>
+  lines.map((line) => (isUncounted(line) ? { ...line, Qty: sameCount(line) } : line));
+
+export const isNothingChanged = (lines: StockLine[]) => !lines.some(isDifferent);

@@ -1,11 +1,18 @@
 import { App, Form, Input } from 'antd';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { DocumentDateField, LocationFields, useRequired } from '@/kits/documents';
+import {
+  DocumentDateField,
+  DocumentSummary,
+  LinesSection,
+  LocationFields,
+  toTotalRows,
+  useRequired,
+} from '@/kits/documents';
 import { messageOf } from '@/kits/master-data';
 import { useBu, usePermission } from '@/shared/session';
-import { AppIcon, DetailSection, Field, FieldSection, FormPageLayout } from '@/shared/ui';
+import { AppIcon, Field, FieldSection, FormPageLayout } from '@/shared/ui';
 import { formatQuantity } from '@/shared/utils';
 import { useSaveStockChange, useStockLines } from '../api';
 import {
@@ -17,8 +24,8 @@ import {
 } from '../calculation';
 import { REMARKS_MAX, STOCK_CHANGES, viewPath, type StockChangeKind } from '../constants';
 import { newStockChange, toStockChangeForm } from '../request';
+import { totalRows } from '../totals';
 import type { ItemDisposeDetailDto, StockChangeFormValues, StockLine } from '../types';
-import { ChangeTotals } from './ChangeTotals';
 import { StockLines } from './StockLines';
 
 const DRAFT_FIELDS = ['TransactionDate', 'BranchId', 'WarehouseId'];
@@ -51,6 +58,11 @@ export function ChangeForm({
     adjustmentTypeId: typeId,
   };
   const stock = useStockLines(Form.useWatch('Items', form) ?? initial.Items, source);
+
+  useEffect(() => {
+    if (!stock.isFetching && form.getFieldError('Items').length)
+      form.validateFields(['Items']).catch(() => undefined);
+  }, [form, stock.isFetching]);
 
   const title = header ? t('document.editTitle', { code: header.Code }) : t(`${kind}.new`);
 
@@ -138,54 +150,74 @@ export function ChangeForm({
           hidden: !mayWrite || !!header,
         },
       ]}
-      sections={[
+      totals={toTotalRows(totalRows(t, kind, sumLines(kind, stock.lines)))}
+      steps={[
         {
           key: 'details',
-          content: (
-            <FieldSection title={t(`${kind}.sectionDetails`)} columns={3}>
-              <DocumentDateField />
-              <LocationFields saved={header} />
-            </FieldSection>
-          ),
+          label: t('common.details'),
+          fields: DRAFT_FIELDS,
+          summary: <DocumentSummary />,
+          sections: [
+            {
+              key: 'details',
+              content: (
+                <FieldSection title={t(`${kind}.sectionDetails`)} columns={3}>
+                  <DocumentDateField />
+                  <LocationFields saved={header} />
+                </FieldSection>
+              ),
+            },
+          ],
         },
         {
           key: 'items',
-          content: (
-            <DetailSection title={t('document.sectionItems')} description={t(`${kind}.itemsHint`)}>
-              <Form.Item
-                name="Items"
-                rules={[{ validator: checkLines }]}
-                validateStatus=""
-                className="erp-lines__field"
-              >
-                <StockLines kind={kind} source={source} branchId={branchId} stock={stock} />
-              </Form.Item>
-            </DetailSection>
-          ),
+          label: t('document.sectionItems'),
+          fields: ['Items'],
+          summary: t('document.itemCount', { count: stock.lines.length }),
+          sections: [
+            {
+              key: 'items',
+              content: (
+                <LinesSection
+                  title={t('document.sectionItems')}
+                  keyboardHint={t(`${kind}.itemsHint`)}
+                  name="Items"
+                  rules={[{ validator: checkLines }]}
+                >
+                  <StockLines kind={kind} source={source} branchId={branchId} stock={stock} />
+                </LinesSection>
+              ),
+            },
+          ],
         },
         {
-          key: 'totals',
-          content: (
-            <FieldSection
-              title={t('document.sectionTotals')}
-              description={t('stockChange.estimateHint')}
-              columns={2}
-            >
-              <Field
-                name="Remarks"
-                label={t('document.remarks')}
-                rules={required('document.remarks', true)}
-              >
-                <Input.TextArea
-                  maxLength={REMARKS_MAX}
-                  showCount
-                  autoSize={{ minRows: 4 }}
-                  placeholder={t(`${kind}.remarksPlaceholder`)}
-                />
-              </Field>
-              <ChangeTotals kind={kind} sums={sumLines(kind, stock.lines)} />
-            </FieldSection>
-          ),
+          key: 'review',
+          label: t('common.review'),
+          sections: [
+            {
+              key: 'notes',
+              content: (
+                <FieldSection
+                  title={t('document.sectionNotes')}
+                  description={t('stockChange.estimateHint')}
+                  columns={2}
+                >
+                  <Field
+                    name="Remarks"
+                    label={t('document.remarks')}
+                    rules={required('document.remarks', true)}
+                  >
+                    <Input.TextArea
+                      maxLength={REMARKS_MAX}
+                      showCount
+                      autoSize={{ minRows: 2 }}
+                      placeholder={t(`${kind}.remarksPlaceholder`)}
+                    />
+                  </Field>
+                </FieldSection>
+              ),
+            },
+          ],
         },
       ]}
     />

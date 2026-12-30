@@ -77,6 +77,7 @@ export function WalletListPage() {
       key: 'commission',
       title: t('wallet.commission'),
       align: 'end',
+      isAmount: true,
       render: (_value, row) => formatPercent(row.CommissionPercentage),
     },
     {

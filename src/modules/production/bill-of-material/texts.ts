@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { TotalRow } from '@/kits/documents';
+import type { TotalRow } from '@/shared/ui';
 import { formatMoney, formatNumber } from '@/shared/utils';
 import { SHORT_UNITS, WEIGHT_DECIMALS } from './constants';
 import type { BomSummaryDto, BomTargetDto } from './types';

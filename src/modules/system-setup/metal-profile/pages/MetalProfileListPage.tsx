@@ -1,4 +1,4 @@
-import { InputNumber, type TableColumnsType } from 'antd';
+import type { TableColumnsType } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -88,15 +88,12 @@ export function MetalProfileListPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyRow, setHistoryRow] = useState<MetalProfileDto>();
 
-  const showType = (id: string | null) => {
-    list.reset();
-    list.setFilter('metalTypeId', id);
-  };
+  const showType = (id: string | null) => list.reset({ metalTypeId: id });
 
   const typeList = {
     ...list,
     reset: () => showType(metalTypeId),
-    hasActiveFilters: !!list.search.trim() || Object.values(typeFilters).some(Boolean),
+    hasActiveFilters: !!list.query.search || Object.values(typeFilters).some(Boolean),
   };
 
   if (!metal)
@@ -190,7 +187,6 @@ export function MetalProfileListPage() {
     { header: t('metalProfile.colCreatedBy'), value: (row) => row.CreatedByName },
   ];
 
-  const rangeLabel = t(stone ? 'metalProfile.filterSize' : 'metalProfile.filterPurity');
   const filters: ListFilterDef<ProfileFilters>[] = [
     {
       key: 'UseAsItemTypeId',
@@ -210,18 +206,8 @@ export function MetalProfileListPage() {
     })),
     {
       key: stone ? 'StoneSize' : 'AcceptsPurity',
-      label: rangeLabel,
-      render: (value, onChange) => (
-        <InputNumber<number>
-          className="erp-number"
-          min={0}
-          controls={false}
-          aria-label={rangeLabel}
-          placeholder={rangeLabel}
-          value={value === null ? null : Number(value)}
-          onChange={(next) => onChange(next === null ? null : String(next))}
-        />
-      ),
+      label: t(stone ? 'metalProfile.filterSize' : 'metalProfile.filterPurity'),
+      type: 'number',
     },
     {
       key: 'Transactions',

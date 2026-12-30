@@ -1,18 +1,7 @@
 import type { TableColumnsType } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-import { DocumentHistory, DocumentStatusTag } from '@/kits/documents';
-import {
-  AppIcon,
-  DataTable,
-  DescriptionList,
-  DetailSection,
-  DetailsPageLayout,
-  SoftTag,
-  TitleCell,
-  type RecordHeaderProps,
-  type RowAction,
-} from '@/shared/ui';
+import { DocumentDetailsPage, toTotalRows, type DocumentDetails } from '@/kits/documents';
+import { AppIcon, SoftTag, TitleCell, type RowAction } from '@/shared/ui';
 import {
   formatDate,
   formatDateTime,
@@ -22,13 +11,12 @@ import {
 } from '@/shared/utils';
 import { useReturn } from '../api';
 import { isWithGrn, typeOf } from '../request';
-import { savedTotals } from '../totals';
+import { savedTotals, totalRows } from '../totals';
 import type {
   PurchaseReturnDetailsDto,
   PurchaseReturnHeaderDto,
   PurchaseReturnLineDto,
 } from '../types';
-import { ReturnTotals } from './ReturnTotals';
 
 export function ReturnDetails({
   id,
@@ -40,7 +28,6 @@ export function ReturnDetails({
   actionsOf: (header: PurchaseReturnHeaderDto) => RowAction[];
 }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { data, isLoading, error } = useReturn(id);
 
   const columnsOf = (header: PurchaseReturnHeaderDto): TableColumnsType<PurchaseReturnLineDto> => [
@@ -129,91 +116,49 @@ export function ReturnDetails({
     },
   ];
 
-  const headerOf = (header: PurchaseReturnHeaderDto): RecordHeaderProps => ({
+  const detailsOf = ({
+    Header: header,
+    Items,
+    History,
+  }: PurchaseReturnDetailsDto): DocumentDetails<PurchaseReturnLineDto> => ({
     icon: <AppIcon name="undo" />,
-    title: header.PurchaseReturnCode,
-    backTo,
-    tags: <DocumentStatusTag status={header.Status} />,
-    meta: [
-      { key: 'supplier', icon: <AppIcon name="shop" />, label: header.SupplierName },
-      { key: 'date', icon: <AppIcon name="calendar" />, label: formatDate(header.TransactionDate) },
-      {
-        key: 'warehouse',
-        icon: <AppIcon name="warehouse" />,
-        label: `${header.BranchName} · ${header.WarehouseName}`,
-      },
-    ],
+    code: header.PurchaseReturnCode,
+    status: header.Status,
+    about: { icon: <AppIcon name="shop" />, label: header.SupplierName },
+    date: header.TransactionDate,
+    place: `${header.BranchName} · ${header.WarehouseName}`,
     actions: actionsOf(header),
-  });
-
-  const sectionsOf = ({ Header: header, Items, History }: PurchaseReturnDetailsDto) => {
-    const info: [label: string, value: string | null, wide?: boolean][] = [
+    money: toTotalRows([
+      [t('document.qty'), formatQuantity(header.TotalQuantity)],
+      [t('purchaseReturn.net'), formatMoney(header.TotalNetCost)],
+    ]),
+    info: [
       [t('purchaseReturn.type'), t(`purchaseReturn.type_${typeOf(header)}`)],
       [t('document.vatMode'), t(`document.vatMode_${header.VatMode}`)],
       [t('document.challan'), header.ChallanNo],
       [t('purchaseReturn.reason'), header.ReturnReason],
+      [t('document.rejectReason'), header.RejectReason],
       [t('document.createdBy'), header.CreatedByName],
       [t('document.createdAt'), formatDateTime(header.CreatedAt)],
       [t('document.approvedBy'), header.ApprovedByName],
-      [t('document.approvedAt'), formatDateTime(header.ApprovedAt)],
-      [t('document.remarks'), header.Remarks, true],
-    ];
-    if (header.RejectReason) info.push([t('document.rejectReason'), header.RejectReason, true]);
-    return [
-      {
-        key: 'details',
-        content: (
-          <DetailSection title={t('purchaseReturn.sectionDetails')}>
-            <DescriptionList
-              columns={4}
-              items={info.map(([label, value, wide]) => ({ key: label, label, value, wide }))}
-            />
-          </DetailSection>
-        ),
-      },
-      {
-        key: 'items',
-        content: (
-          <DetailSection title={t('document.sectionItems')}>
-            <DataTable<PurchaseReturnLineDto>
-              settingsKey="purchase-return-lines"
-              rowKey="PurchaseReturnDetailsId"
-              mobileCards
-              columns={columnsOf(header)}
-              dataSource={Items}
-            />
-          </DetailSection>
-        ),
-      },
-      {
-        key: 'totals',
-        content: (
-          <DetailSection title={t('document.sectionTotals')}>
-            <ReturnTotals totals={savedTotals(header)} vatMode={header.VatMode} />
-          </DetailSection>
-        ),
-      },
-      { key: 'history', content: <DocumentHistory events={History} /> },
-    ];
-  };
+      [t('document.approvedAt'), header.ApprovedAt && formatDateTime(header.ApprovedAt)],
+      [t('document.remarks'), header.Remarks],
+    ],
+    totals: toTotalRows(totalRows(t, savedTotals(header), header.VatMode)),
+    settingsKey: 'purchase-return-lines',
+    rowKey: 'PurchaseReturnDetailsId',
+    columns: columnsOf(header),
+    lines: Items,
+    history: History,
+  });
 
   return (
-    <DetailsPageLayout
+    <DocumentDetailsPage<PurchaseReturnLineDto>
       loading={isLoading}
-      missing={!data}
-      missingTitle={error?.message || t('purchaseReturn.notFound')}
-      missingActions={[
-        {
-          key: 'back',
-          label: t('common.backToList'),
-          onClick: () => void navigate(backTo, { replace: true }),
-        },
-      ]}
-      crumbs={data && [data.Header.PurchaseReturnCode]}
-      header={data && headerOf(data.Header)}
-      tabs={
-        data && [{ key: 'details', label: t('purchaseReturn.title'), sections: sectionsOf(data) }]
-      }
+      error={error?.message}
+      missingTitle={t('purchaseReturn.notFound')}
+      backTo={backTo}
+      document={data && detailsOf(data)}
     />
   );
 }

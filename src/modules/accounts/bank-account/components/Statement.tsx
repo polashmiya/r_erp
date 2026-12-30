@@ -1,30 +1,30 @@
 import type { TableColumnsType } from 'antd';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MASTER_PAGE_SIZE, MASTER_PAGE_SIZES } from '@/kits/master-data';
-import {
-  DataTable,
-  DateRangeFilter,
-  DescriptionList,
-  DetailSection,
-  PAGE_SIZE_ALL,
-} from '@/shared/ui';
+import { MASTER_PAGE_SIZES } from '@/kits/master-data';
+import type { FilterState } from '@/shared/hooks';
+import { DataTable, DescriptionList, DetailSection, FilterBar, PAGE_SIZE_ALL } from '@/shared/ui';
 import { formatDate, formatMoney } from '@/shared/utils';
 import type { BankAccountDetailDto, BankAccountTransactionDto, StatementPeriod } from '../types';
+
+export interface StatementPaging {
+  page: number;
+  pageSize: number;
+}
 
 export function Statement({
   detail,
   loading,
-  period,
-  onPeriodChange,
+  state,
+  paging: { page, pageSize },
+  onPagingChange,
 }: {
   detail: BankAccountDetailDto;
   loading: boolean;
-  period: StatementPeriod;
-  onPeriodChange: (period: StatementPeriod) => void;
+  state: FilterState<StatementPeriod>;
+  paging: StatementPaging;
+  onPagingChange: (paging: StatementPaging) => void;
 }) {
   const { t } = useTranslation();
-  const [{ page, pageSize }, setPaging] = useState({ page: 1, pageSize: MASTER_PAGE_SIZE });
   const { Transactions: rows, BankAccount: account } = detail;
 
   const columns: TableColumnsType<BankAccountTransactionDto> = [
@@ -67,22 +67,12 @@ export function Statement({
   ];
 
   return (
-    <DetailSection
-      title={t('bankAccount.statement')}
-      extra={
-        <div>
-          <DateRangeFilter
-            label={t('document.date')}
-            from={period.from}
-            to={period.to}
-            onChange={(from, to) => {
-              setPaging((current) => ({ ...current, page: 1 }));
-              onPeriodChange({ from, to });
-            }}
-          />
-        </div>
-      }
-    >
+    <DetailSection title={t('bankAccount.statement')}>
+      <FilterBar
+        state={state}
+        filters={[{ key: 'from', toKey: 'to', type: 'dateRange', label: t('document.date') }]}
+        loading={loading}
+      />
       <DescriptionList
         items={[
           { key: 'opening', label: t('bankAccount.opening'), value: detail.OpeningBalance },
@@ -114,7 +104,7 @@ export function Statement({
           pageSize,
           pageSizeOptions: MASTER_PAGE_SIZES,
           total: rows.length,
-          onChange: (nextPage, nextSize) => setPaging({ page: nextPage, pageSize: nextSize }),
+          onChange: (nextPage, nextSize) => onPagingChange({ page: nextPage, pageSize: nextSize }),
         }}
       />
     </DetailSection>

@@ -1,18 +1,18 @@
-import { InputNumber, type TableColumnsType } from 'antd';
+import type { TableColumnsType } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { toFilterOptions } from '@/kits/lookups';
+import { NO_ITEM_CLASSES, toFilterOptions, useItemClassFilters } from '@/kits/lookups';
 import {
   MASTER_PAGE_SIZE,
   MasterListPage,
   type MasterRecord,
   type StatusView,
 } from '@/kits/master-data';
-import { useCategoryOptions } from '@/modules/system-setup/category/api';
-import { useDepartmentOptions } from '@/modules/system-setup/department/api';
-import { useMinorCategoryOptions } from '@/modules/system-setup/minor-category/api';
-import { useSubCategoryOptions } from '@/modules/system-setup/sub-category/api';
+import {} from '@/modules/system-setup/category/api';
+import {} from '@/modules/system-setup/department/api';
+import {} from '@/modules/system-setup/minor-category/api';
+import {} from '@/modules/system-setup/sub-category/api';
 import { useListState } from '@/shared/hooks';
 import {
   AppIcon,
@@ -39,23 +39,13 @@ import type { ItemFilters, ItemListDto } from '../types';
 
 const NO_FILTERS: ItemFilters = {
   itemTypeIds: null,
-  departmentIds: null,
-  categoryIds: null,
-  subCategoryIds: null,
-  minorCategoryIds: null,
+  ...NO_ITEM_CLASSES,
   supplierIds: null,
   stock: null,
   stockFrom: null,
   stockTo: null,
   sortKey: null,
   sortDir: null,
-};
-
-const DEPENDENT_FILTERS: Partial<Record<keyof ItemFilters, (keyof ItemFilters)[]>> = {
-  departmentIds: ['categoryIds', 'subCategoryIds', 'minorCategoryIds'],
-  categoryIds: ['subCategoryIds', 'minorCategoryIds'],
-  subCategoryIds: ['minorCategoryIds'],
-  stock: ['stockFrom', 'stockTo'],
 };
 
 const itemRecord: MasterRecord<ItemListDto> = {
@@ -66,8 +56,6 @@ const itemRecord: MasterRecord<ItemListDto> = {
 
 const viewPath = (row: ItemListDto) => itemViewPath(row.ItemId);
 
-const idOf = (value: string | null) => Number(value) || undefined;
-
 export function ItemProfileListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -76,12 +64,8 @@ export function ItemProfileListPage() {
     view: 'all',
     pageSize: MASTER_PAGE_SIZE,
   });
-  const { departmentIds, categoryIds, subCategoryIds, stock } = state.filters;
   const types = useItemTypeOptions();
-  const departments = useDepartmentOptions();
-  const categories = useCategoryOptions(idOf(departmentIds));
-  const subCategories = useSubCategoryOptions(idOf(categoryIds));
-  const minorCategories = useMinorCategoryOptions(idOf(subCategoryIds));
+  const classFilters = useItemClassFilters(state.draft);
   const suppliers = useSupplierOptions();
   const [stockOpen, setStockOpen] = useState(false);
   const [stockRow, setStockRow] = useState<ItemListDto>();
@@ -93,60 +77,11 @@ export function ItemProfileListPage() {
       sortKey: state.sort?.field ?? null,
       sortDir: state.sort?.order ?? null,
     },
-    setFilter: <K extends keyof ItemFilters>(key: K, value: ItemFilters[K]) => {
-      state.setFilter(key, value);
-      DEPENDENT_FILTERS[key]?.forEach((name) => state.setFilter(name, null));
-    },
-  };
-
-  const stockLimit = (key: 'stockFrom' | 'stockTo'): ListFilterDef<ItemFilters> => {
-    const label = t(`itemProfile.${key}`);
-    return {
-      key,
-      label,
-      render: (value, onChange) => (
-        <InputNumber<number>
-          className="erp-number"
-          controls={false}
-          aria-label={label}
-          placeholder={label}
-          value={value === null ? null : Number(value)}
-          onChange={(next) => onChange(next === null ? null : String(next))}
-        />
-      ),
-    };
   };
 
   const filters: ListFilterDef<ItemFilters>[] = [
     { key: 'itemTypeIds', label: t('itemProfile.type'), options: toFilterOptions(types.data) },
-    {
-      key: 'departmentIds',
-      label: t('itemProfile.department'),
-      options: toFilterOptions(departments.data),
-    },
-    {
-      key: 'categoryIds',
-      label: t('itemProfile.category'),
-      options: toFilterOptions(categories.data),
-    },
-    ...(categoryIds
-      ? [
-          {
-            key: 'subCategoryIds' as const,
-            label: t('itemProfile.subCategory'),
-            options: toFilterOptions(subCategories.data),
-          },
-        ]
-      : []),
-    ...(subCategoryIds
-      ? [
-          {
-            key: 'minorCategoryIds' as const,
-            label: t('itemProfile.minorCategory'),
-            options: toFilterOptions(minorCategories.data),
-          },
-        ]
-      : []),
+    ...classFilters,
     {
       key: 'supplierIds',
       label: t('itemProfile.supplier'),
@@ -156,8 +91,18 @@ export function ItemProfileListPage() {
       key: 'stock',
       label: t('itemProfile.stockLevel'),
       options: STOCK_LEVELS.map((value) => ({ value, label: t(`itemProfile.stock_${value}`) })),
+      clears: ['stockFrom', 'stockTo'],
     },
-    ...(stock === 'range' ? [stockLimit('stockFrom'), stockLimit('stockTo')] : []),
+    ...(state.draft.stock === 'range'
+      ? [
+          {
+            key: 'stockFrom' as const,
+            toKey: 'stockTo' as const,
+            type: 'numberRange' as const,
+            label: t('itemProfile.stockRange'),
+          },
+        ]
+      : []),
   ];
 
   const columns: TableColumnsType<ItemListDto> = [
@@ -215,6 +160,7 @@ export function ItemProfileListPage() {
       key: 'salesPrice',
       title: t('itemProfile.sales'),
       align: 'end',
+      isAmount: true,
       sorter: true,
       render: (_value, row) => formatMoney(row.SalesPrice),
     },

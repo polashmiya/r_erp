@@ -46,12 +46,12 @@ export function UserListPage() {
 
   const list: ListState<UserFilters, StatusView> = {
     ...state,
-    setFilter: (key, value) => {
-      if (key === 'lock' && value) state.setView('all');
-      state.setFilter(key, value);
+    apply: (patch) => {
+      if (state.draft.lock) state.setView('all');
+      state.apply(patch);
     },
     setView: (view) => {
-      state.setFilter('lock', null);
+      state.apply({ lock: null });
       state.setView(view);
     },
   };

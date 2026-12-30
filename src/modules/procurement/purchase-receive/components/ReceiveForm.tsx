@@ -2,26 +2,30 @@ import { App, Form, Input } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { DocumentSummary, LinesSection, toTotalRows } from '@/kits/documents';
 import { messageOf } from '@/kits/master-data';
 import { useBu, usePermission } from '@/shared/session';
-import {
-  AppIcon,
-  DetailSection,
-  Field,
-  FieldSection,
-  FormPageLayout,
-  useConfirm,
-} from '@/shared/ui';
+import { AppIcon, Field, FieldSection, FormPageLayout, useConfirm } from '@/shared/ui';
+import { formatQuantity } from '@/shared/utils';
 import { usePaymentTypes, useSaveReceive } from '../api';
 import { lineProblem, receiveProblem, sumLines } from '../calculation';
 import { PURCHASE_RECEIVE_LOCATION, receiveViewPath } from '../constants';
 import { newReceive, toReceiveForm } from '../request';
+import { totalRows } from '../totals';
 import type { PurchaseReceiveDetailsDto, ReceiveFormValues, ReceiveLine } from '../types';
 import { ReceiveHeaderFields } from './ReceiveHeaderFields';
 import { ReceiveLines } from './ReceiveLines';
-import { ReceiveTotals } from './ReceiveTotals';
 
 const DRAFT_FIELDS = ['SupplierId', 'TransactionDate', 'BranchId', 'WarehouseId', 'Items'];
+const DETAIL_FIELDS = [
+  'SupplierId',
+  'TransactionDate',
+  'BranchId',
+  'WarehouseId',
+  'ChallanNo',
+  'PaymentTypeId',
+  'PaymentDays',
+];
 
 export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }) {
   const { t } = useTranslation();
@@ -38,6 +42,7 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
 
   const paymentTypeId = Form.useWatch('PaymentTypeId', form);
   const warehouseId = Form.useWatch('WarehouseId', form);
+  const supplierId = Form.useWatch('SupplierId', form);
   const vatMode = Form.useWatch('VatMode', form) ?? initial.VatMode;
   const lines = Form.useWatch('Items', form) ?? initial.Items;
   const needsPaymentDays = !!paymentTypes.data?.find((type) => type.PaymentTypeId === paymentTypeId)
@@ -122,43 +127,68 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
           key: 'receive',
           label: t('purchaseReceive.receive'),
           icon: <AppIcon name="check" />,
+          variant: 'primary',
           standalone: true,
           hidden: !mayWrite,
         },
       ]}
-      sections={[
+      totals={toTotalRows([
+        [t('document.sectionItems'), formatQuantity(lines.length)],
+        ...totalRows(t, sumLines(lines, vatMode), vatMode),
+      ])}
+      steps={[
         {
           key: 'details',
-          content: <ReceiveHeaderFields saved={header} needsPaymentDays={needsPaymentDays} />,
+          label: t('common.details'),
+          fields: DETAIL_FIELDS,
+          summary: <DocumentSummary supplierName={header?.SupplierName} />,
+          sections: [
+            {
+              key: 'details',
+              content: <ReceiveHeaderFields saved={header} needsPaymentDays={needsPaymentDays} />,
+            },
+          ],
         },
         {
           key: 'items',
-          content: (
-            <DetailSection
-              title={t('document.sectionItems')}
-              description={t('purchaseReceive.itemsHint')}
-            >
-              <Form.Item
-                name="Items"
-                rules={[{ validator: checkLines }]}
-                validateStatus=""
-                className="erp-lines__field"
-              >
-                <ReceiveLines vatMode={vatMode} warehouseId={warehouseId} />
-              </Form.Item>
-            </DetailSection>
-          ),
+          label: t('document.sectionItems'),
+          fields: ['Items'],
+          summary: t('document.itemCount', { count: lines.length }),
+          sections: [
+            {
+              key: 'items',
+              content: (
+                <LinesSection
+                  title={t('document.sectionItems')}
+                  keyboardHint={t('purchaseReceive.itemsHint')}
+                  name="Items"
+                  rules={[{ validator: checkLines }]}
+                >
+                  <ReceiveLines
+                    vatMode={vatMode}
+                    warehouseId={warehouseId}
+                    supplierId={supplierId}
+                  />
+                </LinesSection>
+              ),
+            },
+          ],
         },
         {
-          key: 'totals',
-          content: (
-            <FieldSection title={t('document.sectionTotals')} columns={2}>
-              <Field name="Remarks" label={t('document.remarks')}>
-                <Input.TextArea autoSize={{ minRows: 4 }} />
-              </Field>
-              <ReceiveTotals totals={sumLines(lines, vatMode)} vatMode={vatMode} />
-            </FieldSection>
-          ),
+          key: 'review',
+          label: t('common.review'),
+          sections: [
+            {
+              key: 'notes',
+              content: (
+                <FieldSection title={t('document.sectionNotes')} columns={2}>
+                  <Field name="Remarks" label={t('document.remarks')}>
+                    <Input.TextArea autoSize={{ minRows: 2 }} />
+                  </Field>
+                </FieldSection>
+              ),
+            },
+          ],
         },
       ]}
     />

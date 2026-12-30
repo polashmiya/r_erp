@@ -10,8 +10,8 @@ import {
 } from '@/kits/lookups';
 import type { VoucherDto } from '@/kits/vouchers';
 import { Field, FieldInput, FieldSection, MoneyInput } from '@/shared/ui';
-import { INSTRUMENT_NO_MAX, INSTRUMENT_TYPES, TEXT_MAX, VOUCHER_TYPES } from '../constants';
-import { hasSides, isBank, isCash } from '../lines';
+import { INSTRUMENT_NO_MAX, INSTRUMENT_TYPES, VOUCHER_TYPES } from '../constants';
+import { isBank, isCash } from '../lines';
 import { cashBankRowOf } from '../request';
 import type { VoucherFormValues, VoucherType } from '../types';
 import { HeadBalance } from './HeadBalance';
@@ -152,17 +152,6 @@ export function VoucherFields({
           onChange={(id) => dropOwnLine(bankLedgerOf(id))}
         />
       )}
-      <Field
-        name="ManualNarration"
-        label={t('voucher.narration')}
-        className="erp-field-span-2"
-        rules={hasSides(type) ? required('voucher.narration', true) : undefined}
-      >
-        <Input maxLength={TEXT_MAX} />
-      </Field>
-      <Field name="Remarks" label={t('document.remarks')} className="erp-field-span-2">
-        <Input maxLength={TEXT_MAX} />
-      </Field>
     </FieldSection>
   );
 }

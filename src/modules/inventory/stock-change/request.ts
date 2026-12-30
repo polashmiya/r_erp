@@ -40,9 +40,10 @@ export function toStockLine(
   kind: StockChangeKind,
   item: ItemDisposeItemDto,
   stockKey: string,
+  qty?: number,
 ): StockLine {
-  const stock = Math.max(0, availableOf(kind, item));
-  const start = kind === 'stockAdjustment' ? stock : Math.min(1, stock);
+  if (qty || kind === 'stockAdjustment') return { ...item, Qty: qty ?? null, stockKey };
+  const start = Math.min(1, Math.max(0, availableOf(kind, item)));
   return { ...item, Qty: item.IsNoDecimalQty ? Math.floor(start) : start, stockKey };
 }
 

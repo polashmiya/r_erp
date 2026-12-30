@@ -53,17 +53,16 @@ export function mergeLines(chosen: PaymentLine[], found: PayableGrnDto[]): Payme
 
 function tidy(line: PaymentLine): PaymentLine {
   const next = { ...line };
-  for (const key of AMOUNT_KEYS) if (!mayEnter(next, key)) next[key] = null;
+  for (const key of AMOUNT_KEYS) next[key] = (mayEnter(next, key) && next[key]) || null;
   return next;
 }
 
-export function withAmount(
+export function withAmounts(
   lines: PaymentLine[],
   line: PaymentLine,
-  key: AmountKey,
-  amount: number | null,
+  amounts: Partial<Amounts>,
 ): PaymentLine[] {
-  const next = tidy({ ...line, [key]: amount || null });
+  const next = tidy({ ...line, ...amounts });
   const isLine = (other: PaymentLine) => other.purchaseReceiveId === line.purchaseReceiveId;
   if (!isPaid(next)) return lines.filter((other) => !isLine(other));
   return lines.some(isLine)

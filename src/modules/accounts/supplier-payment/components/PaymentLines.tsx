@@ -1,12 +1,12 @@
-import { Pagination, Skeleton } from 'antd';
-import { useState, type ReactNode } from 'react';
+import { Skeleton } from 'antd';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusNextInput } from '@/kits/documents';
+import { LineTable } from '@/kits/documents';
 import { ActionGroup, AppIcon, EmptyState } from '@/shared/ui';
-import { keysOf, mergeLines, payAll, withAmount } from '../calculation';
+import { mergeLines, payAll, withAmounts } from '../calculation';
 import { GRN_PAGE_SIZE, PAYABLE_MAX } from '../constants';
 import type { PayableGrnDto, PaymentLine, PaymentMode } from '../types';
-import { PaymentLineRow } from './PaymentLineRow';
+import { usePaymentLayout } from './usePaymentLayout';
 
 const NO_LINES: PaymentLine[] = [];
 const NO_GRNS: PayableGrnDto[] = [];
@@ -17,6 +17,7 @@ export interface PaymentLinesProps {
   grns?: PayableGrnDto[];
   loading?: boolean;
   stale?: boolean;
+  pending?: boolean;
   error?: string;
   mode: PaymentMode;
   hasAdjustment: boolean;
@@ -30,6 +31,7 @@ export function PaymentLines({
   grns = NO_GRNS,
   loading,
   stale,
+  pending,
   error,
   mode,
   hasAdjustment,
@@ -37,16 +39,12 @@ export function PaymentLines({
   filters,
 }: PaymentLinesProps) {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
-  const keys = keysOf(mode, hasAdjustment);
+  const layout = usePaymentLayout(mode, hasAdjustment, showSupplier);
   const lines = mergeLines(chosen, grns);
-  const lastPage = Math.max(1, Math.ceil(lines.length / GRN_PAGE_SIZE));
-  const current = Math.min(page, lastPage);
-  const start = (current - 1) * GRN_PAGE_SIZE;
 
   return (
     <div className="erp-stack">
-      <div className="erp-table__filters erp-lines__filters">{filters}</div>
+      {filters}
       <div className="erp-lines__bar">
         <span className="erp-cell-sub">
           {t('supplierPayment.grnCount', { count: lines.length, chosen: chosen.length })}
@@ -82,47 +80,17 @@ export function PaymentLines({
           description={error || t('supplierPayment.noGrnsText')}
         />
       )}
-      {lines.length > 0 && (
-        <div className="erp-subtable erp-lines" aria-busy={stale}>
-          <table>
-            <thead>
-              <tr>
-                <th>{t('table.sl')}</th>
-                <th>{t('supplierPayment.grn')}</th>
-                {showSupplier && <th>{t('document.supplier')}</th>}
-                <th className="erp-lines__num">{t('supplierPayment.net')}</th>
-                <th className="erp-lines__num">{t('supplierPayment.paid')}</th>
-                <th className="erp-lines__num">{t('supplierPayment.due')}</th>
-                {keys.map((key) => (
-                  <th key={key}>{t(`supplierPayment.amount_${key}`)}</th>
-                ))}
-                <th className="erp-lines__num">{t('supplierPayment.left')}</th>
-              </tr>
-            </thead>
-            <tbody onKeyDown={focusNextInput}>
-              {lines.slice(start, start + GRN_PAGE_SIZE).map((line, index) => (
-                <PaymentLineRow
-                  key={line.purchaseReceiveId}
-                  line={line}
-                  serial={start + index + 1}
-                  keys={keys}
-                  showSupplier={showSupplier}
-                  onAmount={(key, amount) => onChange?.(withAmount(chosen, line, key, amount))}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <Pagination
-        size="small"
-        align="end"
-        hideOnSinglePage
-        showSizeChanger={false}
-        current={current}
+      <LineTable
+        layout={layout}
+        lines={lines}
+        empty={false}
+        busy={stale}
+        pending={pending}
         pageSize={GRN_PAGE_SIZE}
-        total={lines.length}
-        onChange={setPage}
+        onChange={(id, amounts) => {
+          const line = lines.find((other) => other.purchaseReceiveId === id);
+          if (line) onChange?.(withAmounts(chosen, line, amounts));
+        }}
       />
     </div>
   );

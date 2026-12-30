@@ -1,23 +1,31 @@
-import { Alert, App, Button, Tooltip, type RefSelectProps } from 'antd';
+import { Alert, Button, type RefSelectProps } from 'antd';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ItemPicker } from '@/kits/documents';
-import { useDisclosure } from '@/shared/hooks';
+import {
+  ItemEntry,
+  ItemFinder,
+  LineTable,
+  useLines,
+  type ItemPick,
+  type ItemSource,
+} from '@/kits/documents';
+import { useDisclosure, useIsPhone } from '@/shared/hooks';
 import { AppIcon } from '@/shared/ui';
 import { formatMoney, formatQuantity } from '@/shared/utils';
 import type { useStockLines } from '../api';
-import { availableOf, codeOf, stockKeyOf } from '../calculation';
-import { LINE_LABELS, STOCK_CHANGE_API, type StockChangeKind } from '../constants';
+import { availableOf, codeOf, countRest, isDifferent, stockKeyOf } from '../calculation';
+import { STOCK_CHANGE_API, type StockChangeKind } from '../constants';
 import { toStockLine } from '../request';
 import type { ItemDisposeItemDto, StockLine, StockSource } from '../types';
+import { CountBar } from './CountBar';
 import { ImportModal } from './ImportModal';
-import { StockLineRow } from './StockLineRow';
+import { useStockLayout } from './useStockLayout';
 import { WarehouseStockModal } from './WarehouseStockModal';
 
 export function StockLines({
   kind,
   onChange,
-  source,
+  source: stockSource,
   branchId,
   stock: { lines, isFetching, error },
 }: {
@@ -28,106 +36,104 @@ export function StockLines({
   stock: ReturnType<typeof useStockLines>;
 }) {
   const { t } = useTranslation();
-  const { message } = App.useApp();
+  const phone = useIsPhone();
   const search = useRef<RefSelectProps>(null);
-  const [newest, setNewest] = useState<number>();
   const warehouseStock = useDisclosure<StockLine>();
   const importing = useDisclosure();
-  const labels = LINE_LABELS[kind];
-  const { warehouseId, ...params } = source;
-  const isBlocked = (item: ItemDisposeItemDto) =>
-    kind === 'itemDispose' && availableOf(kind, item) <= 0;
-  const isAdded = (item: ItemDisposeItemDto) => lines.some((line) => line.ItemId === item.ItemId);
+  const [differentIds, setDifferentIds] = useState<number[]>();
+  const layout = useStockLayout(kind, isFetching, warehouseStock.onOpen);
+  const { table, focusOn, update, add } = useLines({
+    layout,
+    lines,
+    onChange,
+    qtyKey: 'Qty',
+  });
 
-  const addItem = (item: ItemDisposeItemDto) => {
-    if (isAdded(item)) {
-      void message.info(t('document.alreadyAdded', { name: item.ItemName }));
-      return;
-    }
-    if (isBlocked(item)) {
-      void message.warning(t('stockChange.itemNoStock', { name: item.ItemName }));
-      return;
-    }
-    onChange?.([toStockLine(kind, item, stockKeyOf(source)), ...lines]);
-    setNewest(item.ItemId);
+  const isCount = kind === 'stockAdjustment';
+  const { warehouseId, ...params } = stockSource;
+  const source: ItemSource<ItemDisposeItemDto> = {
+    url: STOCK_CHANGE_API.items,
+    params,
+    noQty: isCount,
+    detailOf: (item) =>
+      t('stockChange.itemOption', {
+        code: codeOf(item),
+        stock: formatQuantity(availableOf(kind, item)),
+        unit: item.UomName,
+        cost: formatMoney(item.AverageCostPrice),
+      }),
+    blockedText: (item) =>
+      !isCount && availableOf(kind, item) <= 0
+        ? t('stockChange.itemNoStock', { name: item.ItemName })
+        : undefined,
   };
+  const entry = {
+    source,
+    warehouseId,
+    isAdded: (item: ItemDisposeItemDto) => lines.some((line) => line.ItemId === item.ItemId),
+    onAdd: (picks: ItemPick<ItemDisposeItemDto>[]) =>
+      add(picks.map(({ item, qty }) => toStockLine(kind, item, stockKeyOf(stockSource), qty))),
+  };
+  const shown = differentIds ? lines.filter((line) => differentIds.includes(line.ItemId)) : lines;
+  const showNext = (itemId: number) => {
+    setDifferentIds(undefined);
+    focusOn(itemId);
+  };
+
+  const content = (
+    <div className="erp-stack">
+      {isCount && lines.length > 0 && (
+        <CountBar
+          lines={lines}
+          onlyDifferent={!!differentIds}
+          onToggleDifferent={() =>
+            setDifferentIds(
+              differentIds ? undefined : lines.filter(isDifferent).map((line) => line.ItemId),
+            )
+          }
+          onNext={showNext}
+          onCountRest={() => update(countRest)}
+        />
+      )}
+      <LineTable
+        {...table}
+        lines={shown}
+        busy={isFetching}
+        onEnter={isCount ? undefined : () => search.current?.focus()}
+        onEnd={() => search.current?.focus()}
+      />
+    </div>
+  );
 
   return (
     <div className="erp-stack">
-      <ItemPicker<ItemDisposeItemDto>
+      <ItemEntry<ItemDisposeItemDto>
+        {...entry}
         ref={search}
-        url={STOCK_CHANGE_API.items}
-        params={params}
-        warehouseId={warehouseId}
-        detailOf={(item) =>
-          t('stockChange.itemOption', {
-            code: codeOf(item),
-            stock: formatQuantity(availableOf(kind, item)),
-            unit: item.UomName,
-            cost: formatMoney(item.AverageCostPrice),
-          })
-        }
-        tagOf={(item) => isAdded(item) && t('document.added')}
-        isBlocked={isBlocked}
-        onPick={addItem}
+        canBrowse={!isCount}
         extra={
-          <Tooltip title={t('stockChange.import')}>
-            <Button
-              icon={<AppIcon name="upload" />}
-              aria-label={t('stockChange.import')}
-              disabled={!warehouseId || !source.asOfDate}
-              onClick={() => importing.onOpen()}
-            />
-          </Tooltip>
+          <Button
+            icon={<AppIcon name="upload" />}
+            aria-label={t('stockChange.import')}
+            title={t('stockChange.import')}
+            disabled={!warehouseId || !stockSource.asOfDate}
+            onClick={() => importing.onOpen()}
+          />
         }
       />
       {error && <Alert type="error" showIcon title={error.message || t('master.failed')} />}
-      {lines.length > 0 && (
-        <div className="erp-subtable erp-lines" aria-busy={isFetching}>
-          <table>
-            <thead>
-              <tr>
-                <th>{t('table.sl')}</th>
-                <th>{t('document.item')}</th>
-                <th className="erp-lines__num">{t('document.averageCost')}</th>
-                <th className="erp-lines__num">{t('document.salePrice')}</th>
-                <th className="erp-lines__num">{t(labels.stock)}</th>
-                <th>{t(labels.entered)}</th>
-                <th className="erp-lines__num">{t(labels.result)}</th>
-                <th className="erp-lines__num">{t(`${kind}.cost`)}</th>
-                <th className="erp-lines__num">{t(`${kind}.sales`)}</th>
-                <th aria-label={t('table.actions')} />
-              </tr>
-            </thead>
-            <tbody>
-              {lines.map((line, index) => (
-                <StockLineRow
-                  kind={kind}
-                  key={line.ItemId}
-                  line={line}
-                  serial={index + 1}
-                  isNewest={line.ItemId === newest}
-                  isLoading={isFetching}
-                  onQty={(Qty) =>
-                    onChange?.(
-                      lines.map((other) =>
-                        other.ItemId === line.ItemId ? { ...other, Qty } : other,
-                      ),
-                    )
-                  }
-                  onRemove={() => onChange?.(lines.filter((other) => other.ItemId !== line.ItemId))}
-                  onShowStock={() => warehouseStock.onOpen(line)}
-                  onNext={() => search.current?.focus()}
-                />
-              ))}
-            </tbody>
-          </table>
+      {isCount && !phone && warehouseId ? (
+        <div className="erp-pick-split">
+          <ItemFinder<ItemDisposeItemDto> {...entry} />
+          {content}
         </div>
+      ) : (
+        content
       )}
       <ImportModal
         kind={kind}
         open={importing.open}
-        source={source}
+        source={stockSource}
         lines={lines}
         onImport={(next) => onChange?.(next)}
         onClose={importing.onClose}

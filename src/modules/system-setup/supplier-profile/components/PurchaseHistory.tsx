@@ -45,6 +45,7 @@ export function PurchaseHistory({ supplierId }: { supplierId: number }) {
       key: 'net',
       title: t('supplierProfile.colNet'),
       align: 'end',
+      isAmount: true,
       render: (_value, row) => formatMoney(row.TotalNetCost),
     },
     {

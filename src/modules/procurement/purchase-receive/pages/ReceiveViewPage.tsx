@@ -1,27 +1,13 @@
 import type { TableColumnsType } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import { DocumentStatusTag } from '@/kits/documents';
-import {
-  AppIcon,
-  DataTable,
-  DescriptionList,
-  DetailSection,
-  DetailsPageLayout,
-  TitleCell,
-  type RecordHeaderProps,
-} from '@/shared/ui';
-import {
-  formatDate,
-  formatDateTime,
-  formatMoney,
-  formatPercent,
-  formatQuantity,
-} from '@/shared/utils';
+import { DocumentDetailsPage, toTotalRows, type DocumentDetails } from '@/kits/documents';
+import { AppIcon, TitleCell } from '@/shared/ui';
+import { formatDateTime, formatMoney, formatPercent, formatQuantity } from '@/shared/utils';
 import { useReceive } from '../api';
-import { ReceiveTotals } from '../components/ReceiveTotals';
 import { useReceiveActions } from '../components/useReceiveActions';
 import { PURCHASE_RECEIVE_LOCATION } from '../constants';
+import { savedSums, totalRows } from '../totals';
 import type {
   AmountType,
   PurchaseReceiveDetailsDto,
@@ -119,116 +105,63 @@ export function ReceiveViewPage() {
     },
   ];
 
-  const headerOf = (header: PurchaseReceiveHeaderDto): RecordHeaderProps => ({
-    icon: <AppIcon name="truck" />,
-    title: header.PurchaseReceiveCode,
-    backTo: PURCHASE_RECEIVE_LOCATION,
-    tags: <DocumentStatusTag status={header.Status} />,
-    meta: [
-      { key: 'supplier', icon: <AppIcon name="shop" />, label: header.SupplierName },
-      {
-        key: 'date',
-        icon: <AppIcon name="calendar" />,
-        label: formatDate(header.TransactionDate),
-      },
-      {
-        key: 'warehouse',
-        icon: <AppIcon name="warehouse" />,
-        label: `${header.BranchName} · ${header.WarehouseName}`,
-      },
-    ],
-    actions: actionsOf(header),
-  });
-
-  const sectionsOf = ({ Header: header, Items }: PurchaseReceiveDetailsDto) => {
-    const info: [label: string, value: string | null, wide?: boolean][] = [
-      [t('document.challan'), header.ChallanNo],
-      [t('purchaseReceive.supplierInvoice'), header.SupplierInvoiceNo],
-      [
-        t('purchaseReceive.paymentType'),
+  const detailsOf = ({
+    Header: header,
+    Items,
+  }: PurchaseReceiveDetailsDto): DocumentDetails<PurchaseReceiveLineDto> => {
+    const { TotalNetCost: net, TotalPaidAmount: paid, TotalPendingAmount: due } = header;
+    const paymentDays =
+      header.PaymentDays && t('purchaseReceive.days', { count: header.PaymentDays });
+    return {
+      icon: <AppIcon name="truck" />,
+      code: header.PurchaseReceiveCode,
+      status: header.Status,
+      about: { icon: <AppIcon name="shop" />, label: header.SupplierName },
+      date: header.TransactionDate,
+      place: `${header.BranchName} · ${header.WarehouseName}`,
+      actions: actionsOf(header),
+      money: toTotalRows([
+        [t('document.qty'), formatQuantity(header.TotalQuantity)],
+        [t('purchaseReceive.netPayable'), formatMoney(net)],
+      ]),
+      progress:
+        header.Status === 'Received'
+          ? {
+              percent: net > 0 ? (paid / net) * 100 : 0,
+              done: `${t('purchaseReceive.paid')} ${formatMoney(paid)}`,
+              left: `${t('purchaseReceive.pending')} ${formatMoney(due)}`,
+            }
+          : undefined,
+      info: [
+        [t('document.challan'), header.ChallanNo],
+        [t('purchaseReceive.supplierInvoice'), header.SupplierInvoiceNo],
         [
-          header.PaymentTypeName,
-          header.PaymentDays && t('purchaseReceive.days', { count: header.PaymentDays }),
-        ]
-          .filter(Boolean)
-          .join(' · '),
+          t('purchaseReceive.paymentType'),
+          [header.PaymentTypeName, paymentDays].filter(Boolean).join(' · '),
+        ],
+        [t('document.vatMode'), t(`document.vatMode_${header.VatMode}`)],
+        [t('document.createdBy'), header.CreatedByName],
+        [t('document.createdAt'), formatDateTime(header.CreatedAt)],
+        [t('purchaseReceive.receivedBy'), header.ApprovedByName],
+        [t('purchaseReceive.receivedAt'), header.ApprovedAt && formatDateTime(header.ApprovedAt)],
+        [t('document.remarks'), header.Remarks],
       ],
-      [t('document.vatMode'), t(`document.vatMode_${header.VatMode}`)],
-      [t('document.createdBy'), header.CreatedByName],
-      [t('document.createdAt'), formatDateTime(header.CreatedAt)],
-      [t('purchaseReceive.receivedBy'), header.ApprovedByName],
-      [t('purchaseReceive.receivedAt'), formatDateTime(header.ApprovedAt)],
-      [t('document.remarks'), header.Remarks, true],
-    ];
-    return [
-      {
-        key: 'details',
-        content: (
-          <DetailSection title={t('purchaseReceive.sectionDetails')}>
-            <DescriptionList
-              columns={4}
-              items={info.map(([label, value, wide]) => ({ key: label, label, value, wide }))}
-            />
-          </DetailSection>
-        ),
-      },
-      {
-        key: 'items',
-        content: (
-          <DetailSection title={t('document.sectionItems')}>
-            <DataTable<PurchaseReceiveLineDto>
-              settingsKey="purchase-receive-lines"
-              rowKey="PurchaseReceiveDetailsId"
-              mobileCards
-              columns={columnsOf(header)}
-              dataSource={Items}
-            />
-          </DetailSection>
-        ),
-      },
-      {
-        key: 'totals',
-        content: (
-          <DetailSection title={t('document.sectionTotals')}>
-            <ReceiveTotals
-              vatMode={header.VatMode}
-              totals={{
-                qty: header.TotalQuantity,
-                freeQty: header.TotalFreeQuantity,
-                gross: header.TotalGrossCost,
-                discount: header.TotalDiscount,
-                total: header.TotalGrossCost - header.TotalDiscount,
-                vat: header.TotalVAT,
-                other: header.TotalOtherCost,
-                net: header.TotalNetCost,
-              }}
-              paid={header.Status === 'Received' ? header.TotalPaidAmount : undefined}
-              pending={header.Status === 'Received' ? header.TotalPendingAmount : undefined}
-            />
-          </DetailSection>
-        ),
-      },
-    ];
+      totals: toTotalRows(totalRows(t, savedSums(header), header.VatMode)),
+      settingsKey: 'purchase-receive-lines',
+      rowKey: 'PurchaseReceiveDetailsId',
+      columns: columnsOf(header),
+      lines: Items,
+    };
   };
 
   return (
     <>
-      <DetailsPageLayout
+      <DocumentDetailsPage<PurchaseReceiveLineDto>
         loading={receive.isLoading}
-        missing={!receive.data}
-        missingTitle={receive.error?.message || t('purchaseReceive.notFound')}
-        missingActions={[{ key: 'back', label: t('common.backToList'), onClick: backToList }]}
-        crumbs={receive.data && [receive.data.Header.PurchaseReceiveCode]}
-        header={receive.data && headerOf(receive.data.Header)}
-        tabs={
-          receive.data && [
-            {
-              key: 'details',
-              label: t('purchaseReceive.title'),
-              sections: sectionsOf(receive.data),
-            },
-          ]
-        }
+        error={receive.error?.message}
+        missingTitle={t('purchaseReceive.notFound')}
+        backTo={PURCHASE_RECEIVE_LOCATION}
+        document={receive.data && detailsOf(receive.data)}
       />
       {printSheet}
     </>

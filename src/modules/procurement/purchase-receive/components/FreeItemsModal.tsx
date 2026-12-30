@@ -1,9 +1,11 @@
-import { App } from 'antd';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ItemSearch, NumberCell } from '@/kits/documents';
-import { AppModal, RowActions, AppIcon, TitleCell } from '@/shared/ui';
-import type { FreeLine, ReceiveLine } from '../types';
+import { ItemSearch, LineTable, useLines, type LineLayout } from '@/kits/documents';
+import { AppModal } from '@/shared/ui';
+import type { FreeLine, PurchaseItemDto, ReceiveLine } from '../types';
 import { useReceiveItems } from './useReceiveItems';
+
+const NO_ITEMS: FreeLine[] = [];
 
 export function FreeItemsModal({
   open,
@@ -19,10 +21,36 @@ export function FreeItemsModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { message } = App.useApp();
-  const items = line?.FreeItems ?? [];
-  const isAdded = (itemId: number) => items.some((item) => item.ItemId === itemId);
-  const source = useReceiveItems(isAdded);
+  const items = line?.FreeItems ?? NO_ITEMS;
+  const source = useReceiveItems();
+  const layout = useMemo(
+    (): LineLayout<FreeLine> => ({
+      idOf: (free) => free.ItemId,
+      nameOf: (free) => free.ItemName,
+      detailOf: (free) => [free.ItemCode, free.UomName].filter(Boolean).join(' · '),
+      columns: [
+        {
+          key: 'qty',
+          label: t('document.freeQty'),
+          size: 'money',
+          isQty: true,
+          input: (free) => ({
+            value: free.Qty,
+            status: free.Qty ? undefined : 'error',
+            patch: (Qty) => ({ Qty }),
+          }),
+        },
+      ],
+    }),
+    [t],
+  );
+  const { table, add } = useLines({
+    layout,
+    lines: items,
+    onChange,
+    qtyKey: 'Qty',
+    append: true,
+  });
 
   return (
     <AppModal
@@ -33,78 +61,25 @@ export function FreeItemsModal({
       actions={[{ key: 'done', label: t('common.close'), onClick: onClose }]}
     >
       <div className="erp-stack">
-        <ItemSearch
-          {...source}
+        <ItemSearch<PurchaseItemDto>
+          source={source}
           label={t('purchaseReceive.freeSearch')}
           warehouseId={warehouseId}
-          onPick={(item) => {
-            if (isAdded(item.ItemId))
-              return void message.info(t('document.alreadyAdded', { name: item.ItemName }));
-            onChange([
-              ...items,
+          tagOf={(item) => items.some((free) => free.ItemId === item.ItemId) && t('document.added')}
+          takesQty
+          onPick={(item, qty = 1) =>
+            add([
               {
                 ItemId: item.ItemId,
                 ItemName: item.ItemName,
                 ItemCode: item.ItemCode || item.BarCode,
                 UomName: item.UomName,
-                Qty: 1,
+                Qty: qty,
               },
-            ]);
-          }}
+            ])
+          }
         />
-        {items.length > 0 && (
-          <div className="erp-subtable">
-            <table>
-              <thead>
-                <tr>
-                  <th>{t('document.item')}</th>
-                  <th className="erp-lines__qty">{t('document.qty')}</th>
-                  <th className="erp-subtable__col-action" aria-label={t('table.actions')} />
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((free) => (
-                  <tr key={free.ItemId}>
-                    <td>
-                      <TitleCell
-                        title={free.ItemName}
-                        subtitle={[free.ItemCode, free.UomName].filter(Boolean).join(' · ')}
-                      />
-                    </td>
-                    <td>
-                      <NumberCell
-                        aria-label={`${t('document.freeQty')}: ${free.ItemName}`}
-                        value={free.Qty}
-                        status={free.Qty ? undefined : 'error'}
-                        onChange={(Qty) =>
-                          onChange(
-                            items.map((item) =>
-                              item.ItemId === free.ItemId ? { ...item, Qty } : item,
-                            ),
-                          )
-                        }
-                      />
-                    </td>
-                    <td>
-                      <RowActions
-                        actions={[
-                          {
-                            key: 'remove',
-                            label: `${t('document.remove')}: ${free.ItemName}`,
-                            icon: <AppIcon name="delete" />,
-                            danger: true,
-                            onClick: () =>
-                              onChange(items.filter((item) => item.ItemId !== free.ItemId)),
-                          },
-                        ]}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <LineTable {...table} empty={false} />
       </div>
     </AppModal>
   );

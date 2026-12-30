@@ -10,7 +10,7 @@ import {
   type MasterRecord,
   type StatusView,
 } from '@/kits/master-data';
-import { useListState, type ListState } from '@/shared/hooks';
+import { useListState } from '@/shared/hooks';
 import { usePermission } from '@/shared/session';
 import { AppIcon, InitialsTile, SoftTag, TitleCell } from '@/shared/ui';
 import { formatDate, type CsvColumn } from '@/shared/utils';
@@ -43,19 +43,12 @@ export function CounterListPage() {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const access = usePermission(POS_COUNTER_LOCATION);
-  const state = useListState<CounterFilters, StatusView>({
+  const list = useListState<CounterFilters, StatusView>({
     filters: NO_FILTERS,
     view: 'all',
     pageSize: MASTER_PAGE_SIZE,
   });
-  const list: ListState<CounterFilters, StatusView> = {
-    ...state,
-    setFilter: (key, value) => {
-      if (key === 'branchIds') state.setFilter('warehouseIds', null);
-      state.setFilter(key, value);
-    },
-  };
-  const branchId = Number(list.filters.branchIds) || undefined;
+  const branchId = Number(list.draft.branchIds) || undefined;
   const counters = useCounterOptions();
   const branches = useBranchOptions();
   const warehouses = useWarehouseOptions(branchId);
@@ -151,6 +144,7 @@ export function CounterListPage() {
             key: 'branchIds',
             label: t('posCounter.branch'),
             options: toFilterOptions(branches.data),
+            clears: ['warehouseIds'],
           },
           ...(branchId
             ? [

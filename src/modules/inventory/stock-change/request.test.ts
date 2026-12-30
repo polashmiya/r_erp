@@ -12,13 +12,10 @@ describe('toStockLine', () => {
     expect(toStockLine('itemDispose', loose, 'key').Qty).toBe(0.25);
   });
 
-  it('starts a count with the system stock', () => {
-    const count = (changes: object) =>
-      toStockLine('stockAdjustment', { ...stockItem, ...changes }, 'key').Qty;
-    expect(count({})).toBe(5);
-    expect(count({ CurrentStock: 2.5 })).toBe(2);
-    expect(count({ CurrentStock: 2.5, IsNoDecimalQty: false })).toBe(2.5);
-    expect(count({ CurrentStock: -4 })).toBe(0);
+  it('leaves a count empty until something is scanned', () => {
+    expect(toStockLine('stockAdjustment', stockItem, 'key').Qty).toBeNull();
+    expect(toStockLine('stockAdjustment', stockItem, 'key', 3).Qty).toBe(3);
+    expect(toStockLine('itemDispose', stockItem, 'key', 3).Qty).toBe(3);
   });
 });
 

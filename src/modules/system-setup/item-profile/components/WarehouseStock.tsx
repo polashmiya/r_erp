@@ -23,6 +23,7 @@ export function WarehouseStock({ itemId }: { itemId: number }) {
       key: 'current',
       title: t('itemProfile.stock'),
       align: 'end',
+      isAmount: true,
       render: (_value, row) => formatQuantity(row.CurrentStock),
     },
   ];

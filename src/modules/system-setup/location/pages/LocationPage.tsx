@@ -15,7 +15,7 @@ import {
 } from '@/modules/system-setup/location-group/api';
 import { useListState } from '@/shared/hooks';
 import { useBu } from '@/shared/session';
-import { FilterSelect, InitialsTile, SoftTag, TitleCell } from '@/shared/ui';
+import { InitialsTile, SoftTag, TitleCell } from '@/shared/ui';
 import { formatDate, formatNumber, type CsvColumn } from '@/shared/utils';
 import { locationApi } from '../api';
 import { LocationFormFields } from '../components/LocationFormFields';
@@ -49,7 +49,7 @@ export function LocationPage() {
   });
   const branches = useBranchOptions();
   const types = useLocationTypeOptions();
-  const groups = useLocationGroupOptions(Number(list.filters.locationTypeId) || undefined, false);
+  const groups = useLocationGroupOptions(Number(list.draft.locationTypeId) || undefined, false);
   const [form] = Form.useForm<LocationFormValues>();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<LocationDto>();
@@ -149,17 +149,8 @@ export function LocationPage() {
           {
             key: 'locationTypeId',
             label: t('location.fieldType'),
-            render: (value, onChange) => (
-              <FilterSelect
-                label={t('location.fieldType')}
-                options={toFilterOptions(types.data)}
-                value={value}
-                onChange={(next) => {
-                  onChange(next);
-                  list.setFilter('locationGroupId', null);
-                }}
-              />
-            ),
+            options: toFilterOptions(types.data),
+            clears: ['locationGroupId'],
           },
           {
             key: 'locationGroupId',

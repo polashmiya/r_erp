@@ -1,3 +1,4 @@
+import type { LineId } from '@/kits/documents';
 import type { BusinessUnit } from '@/shared/session';
 import type {
   BomDto,
@@ -35,6 +36,14 @@ export const toMaterialLine = ({
   Remarks: null,
 });
 
+export const toPastedLine = (
+  item: BomItemOptionDto,
+  [Quantity = null, TolerancePct = null, Pieces = null]: (number | null)[],
+): MaterialLine => {
+  const line = toMaterialLine(item);
+  return { ...line, Quantity, Pieces, TolerancePct: TolerancePct ?? line.TolerancePct };
+};
+
 const mainMaterial = (materials: MaterialLine[]) =>
   materials.find((line) => line.MaterialKind === 'Metal') ?? materials[0];
 
@@ -54,13 +63,8 @@ export const newOverhead = (): OverheadLine => ({
   Rate: null,
 });
 
-export const withoutMaterial = (
-  { materials, outputs }: Pick<BomFormValues, 'materials' | 'outputs'>,
-  itemId: number,
-) => ({
-  materials: materials.filter((line) => line.ItemId !== itemId),
-  outputs: outputs.filter((line) => line.SourceItemId !== itemId),
-});
+export const withoutMaterials = (outputs: OutputLine[], itemIds: LineId[]) =>
+  outputs.filter((line) => !line.SourceItemId || !itemIds.includes(line.SourceItemId));
 
 export function toBomValues(bom: BomDto): BomFormValues {
   const { Target } = bom;

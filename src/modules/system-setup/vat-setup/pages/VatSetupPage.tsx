@@ -89,6 +89,7 @@ export function VatSetupPage() {
       title: t('vat.fieldPercentage'),
       sorter: true,
       align: 'end',
+      isAmount: true,
       render: (_value, row) => formatPercent(row.VatPercentage),
     },
     {

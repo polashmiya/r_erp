@@ -1,8 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { createDocumentList, type ItemClasses } from '@/kits/documents';
 import { unitParams, unitQueryKey, useUnitMutation } from '@/kits/master-data';
 import { get, post, type ApiError } from '@/shared/api';
 import { useBu, type BusinessUnit } from '@/shared/session';
+import type { FilterOptions } from '@/shared/ui';
+import { formatDate, formatQuantity } from '@/shared/utils';
 import { GRN_TOP, PURCHASE_RETURN_API, RETURNABLE_TOP } from './constants';
 import { toReturnRequest } from './request';
 import type {
@@ -31,10 +34,10 @@ export interface ReturnSource {
 }
 
 export interface ReturnableFilters extends ItemClasses {
-  grnIds?: string;
+  grnIds: string | null;
   fromDate?: string | null;
   toDate?: string | null;
-  itemId?: number;
+  itemId: string | null;
 }
 
 export const returnList = createDocumentList<
@@ -62,9 +65,14 @@ export function useReturn(id: number) {
   });
 }
 
-export function useGrns(source: ReturnSource, search: string) {
+export function useGrnOptions(source: ReturnSource, search: string): FilterOptions {
+  const { t } = useTranslation();
   const bu = useBu();
-  return useQuery<GrnDto[], ApiError>({
+  const {
+    data = [],
+    isFetching,
+    error,
+  } = useQuery<GrnDto[], ApiError>({
     queryKey: unitQueryKey(bu, KEY, 'grns', source, search),
     queryFn: ({ signal }) =>
       get<GrnDto[]>(
@@ -74,6 +82,21 @@ export function useGrns(source: ReturnSource, search: string) {
       ),
     placeholderData: keepPreviousData,
   });
+  return {
+    options: data.map((grn) => ({
+      value: String(grn.PurchaseReceiveId),
+      label: grn.GrnCode,
+      detail: [
+        formatDate(grn.TransactionDate),
+        grn.ChallanNo && t('document.challanIs', { no: grn.ChallanNo }),
+        t('purchaseReturn.returnableIs', { qty: formatQuantity(grn.ReturnableQty) }),
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    })),
+    loading: isFetching,
+    error: error?.message,
+  };
 }
 
 export function useReturnableLines(

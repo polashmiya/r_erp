@@ -2,6 +2,7 @@ import { App, Form, Input } from 'antd';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { LinesSection } from '@/kits/documents';
 import { OptionSelect } from '@/kits/lookups';
 import { messageOf } from '@/kits/master-data';
 import { useBu, usePermission } from '@/shared/session';
@@ -14,7 +15,7 @@ import {
   FormPageLayout,
   MoneyInput,
 } from '@/shared/ui';
-import { formatMoney } from '@/shared/utils';
+import { formatDate, formatMoney } from '@/shared/utils';
 import { useAdjustmentHeads, useDebitHeads, useEmployees, useSavePayment } from '../api';
 import { clearableOf, ledgerGapOf, linesProblem, mergeLines, remainingOf } from '../calculation';
 import { REMARKS_MAX, SUPPLIER_PAYMENT, SUPPLIER_PAYMENT_PAID } from '../constants';
@@ -22,12 +23,20 @@ import { newPayment } from '../request';
 import type { PaymentFormValues, PaymentLine, SupplierDues } from '../types';
 import { PaymentFields } from './PaymentFields';
 import { PaymentLines, type PaymentLinesProps } from './PaymentLines';
-import { PaymentTotals } from './PaymentTotals';
 import { usePayFrom } from './usePayFrom';
+import { usePaymentTotals } from './usePaymentTotals';
+
+const DETAIL_FIELDS = [
+  'paymentDate',
+  'branchId',
+  'cashId',
+  'bankAccountId',
+  'adjustingChartOfAccId',
+];
 
 export interface PaymentFormProps extends Pick<
   PaymentLinesProps,
-  'grns' | 'loading' | 'stale' | 'error'
+  'grns' | 'loading' | 'stale' | 'pending' | 'error'
 > {
   dues?: SupplierDues;
   filtersOf: (apply: (lines: PaymentLine[], advance: number) => void) => ReactNode;
@@ -57,6 +66,7 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
   const additionalAmount = Form.useWatch('additionalAmount', form);
   const payFrom = usePayFrom({ mode, branchId, cashId, bankAccountId, paymentDate });
 
+  const totals = usePaymentTotals({ mode, lines, advanceAmount, additionalAmount }, payFrom);
   const clearable = dues && clearableOf(dues);
   const supplier = dues?.row[0];
   const title = dues
@@ -139,145 +149,169 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
           hidden: !access.create,
         },
       ]}
-      sections={[
-        ...(dues
-          ? [
-              {
-                key: 'supplier',
-                content: (
-                  <DetailSection title={t('document.supplier')}>
-                    <DescriptionList
-                      columns={4}
-                      items={[
-                        ['mobile', t('document.mobile'), supplier?.mobile],
-                        ['net', t('supplierPayment.net'), formatMoney(dues.header.totalAmount)],
-                        [
-                          'returned',
-                          t('supplierPayment.returned'),
-                          formatMoney(dues.header.returnAmount),
-                        ],
-                        ['paid', t('supplierPayment.paid'), formatMoney(dues.header.paidAmount)],
-                        ['due', t('supplierPayment.due'), formatMoney(dues.header.pendingAmount)],
-                        [
-                          'ledger',
-                          t('supplierPayment.ledger'),
-                          formatMoney(Math.abs(dues.ledgerBalance)),
-                        ],
-                        [
-                          'difference',
-                          t('supplierPayment.difference'),
-                          formatMoney(ledgerGapOf(dues)),
-                        ],
-                      ].map(([key, label, value]) => ({ key: key!, label, value }))}
-                    />
-                  </DetailSection>
-                ),
-              },
-            ]
-          : []),
+      totals={totals}
+      steps={[
         {
-          key: 'payment',
-          content: (
-            <PaymentFields
-              mode={mode}
-              payFrom={payFrom}
-              adjustmentHeads={adjustmentHeads.source}
-              employees={dues && employees.source}
-              clearable={clearable}
-            />
-          ),
+          key: 'details',
+          label: t('common.details'),
+          fields: DETAIL_FIELDS,
+          summary: [supplier?.supplierName, formatDate(paymentDate), payFrom.name]
+            .filter(Boolean)
+            .join(' · '),
+          sections: [
+            ...(dues
+              ? [
+                  {
+                    key: 'supplier',
+                    content: (
+                      <DetailSection title={t('document.supplier')}>
+                        <DescriptionList
+                          columns={4}
+                          items={[
+                            ['mobile', t('document.mobile'), supplier?.mobile],
+                            ['net', t('supplierPayment.net'), formatMoney(dues.header.totalAmount)],
+                            [
+                              'returned',
+                              t('supplierPayment.returned'),
+                              formatMoney(dues.header.returnAmount),
+                            ],
+                            [
+                              'paid',
+                              t('supplierPayment.paid'),
+                              formatMoney(dues.header.paidAmount),
+                            ],
+                            [
+                              'due',
+                              t('supplierPayment.due'),
+                              formatMoney(dues.header.pendingAmount),
+                            ],
+                            [
+                              'ledger',
+                              t('supplierPayment.ledger'),
+                              formatMoney(Math.abs(dues.ledgerBalance)),
+                            ],
+                            [
+                              'difference',
+                              t('supplierPayment.difference'),
+                              formatMoney(ledgerGapOf(dues)),
+                            ],
+                          ].map(([key, label, value]) => ({ key: key!, label, value }))}
+                        />
+                      </DetailSection>
+                    ),
+                  },
+                ]
+              : []),
+            {
+              key: 'payment',
+              content: (
+                <PaymentFields
+                  mode={mode}
+                  payFrom={payFrom}
+                  adjustmentHeads={adjustmentHeads.source}
+                  employees={dues && employees.source}
+                  clearable={clearable}
+                />
+              ),
+            },
+          ],
         },
         {
           key: 'lines',
-          content: (
-            <DetailSection
-              title={t('supplierPayment.sectionGrns')}
-              description={t('supplierPayment.grnsHint')}
-            >
-              <Form.Item
-                name="lines"
-                dependencies={['adjustingChartOfAccId', 'mode']}
-                rules={[{ validator: checkLines }]}
-                validateStatus=""
-                className="erp-lines__field"
-              >
-                <PaymentLines
-                  {...grnSource}
-                  mode={mode}
-                  hasAdjustment={!!adjustmentId}
-                  showSupplier={!dues}
-                  filters={filtersOf(applySpread)}
-                />
-              </Form.Item>
-            </DetailSection>
-          ),
+          label: t('supplierPayment.grn'),
+          fields: ['lines'],
+          summary: t('supplierPayment.grnCount', { count: lines.length, chosen: lines.length }),
+          sections: [
+            {
+              key: 'lines',
+              content: (
+                <LinesSection
+                  title={t('supplierPayment.sectionGrns')}
+                  keyboardHint={t('supplierPayment.grnsHint')}
+                  name="lines"
+                  dependencies={['adjustingChartOfAccId', 'mode']}
+                  rules={[{ validator: checkLines }]}
+                >
+                  <PaymentLines
+                    {...grnSource}
+                    mode={mode}
+                    hasAdjustment={!!adjustmentId}
+                    showSupplier={!dues}
+                    filters={filtersOf(applySpread)}
+                  />
+                </LinesSection>
+              ),
+            },
+          ],
         },
-        ...(dues && mode !== 'clear'
-          ? [
-              {
-                key: 'extra',
-                content: (
-                  <FieldSection
-                    title={t('supplierPayment.sectionExtra')}
-                    description={t('supplierPayment.extraHint')}
-                    columns={3}
-                  >
-                    <Field
-                      name="advanceAmount"
-                      label={t('supplierPayment.advance')}
-                      dependencies={['lines']}
-                      rules={[{ validator: checkAdvance }]}
-                    >
-                      <MoneyInput compact className="erp-w-full" />
-                    </Field>
-                    <Field
-                      name="additionalChartofAccId"
-                      label={t('supplierPayment.additionalHead')}
-                      dependencies={['additionalAmount']}
-                      rules={[
-                        {
-                          validator: (_rule, value?: number) =>
-                            !value && form.getFieldValue('additionalAmount')
-                              ? requiredError('supplierPayment.additionalHead')
-                              : Promise.resolve(),
-                        },
-                      ]}
-                    >
-                      <OptionSelect source={debitHeads.source} />
-                    </Field>
-                    <Field
-                      name="additionalAmount"
-                      label={t('supplierPayment.additionalAmount')}
-                      dependencies={['additionalChartofAccId']}
-                      rules={[
-                        {
-                          validator: (_rule, value?: number | null) =>
-                            !value && form.getFieldValue('additionalChartofAccId')
-                              ? requiredError('supplierPayment.additionalAmount')
-                              : Promise.resolve(),
-                        },
-                      ]}
-                    >
-                      <MoneyInput compact className="erp-w-full" />
-                    </Field>
-                  </FieldSection>
-                ),
-              },
-            ]
-          : []),
         {
-          key: 'totals',
-          content: (
-            <FieldSection title={t('document.sectionTotals')} columns={2}>
-              <Field name="remarks" label={t('document.remarks')}>
-                <Input.TextArea maxLength={REMARKS_MAX} autoSize={{ minRows: 4 }} />
-              </Field>
-              <PaymentTotals
-                values={{ mode, lines, advanceAmount, additionalAmount }}
-                payFrom={payFrom}
-              />
-            </FieldSection>
-          ),
+          key: 'review',
+          label: t('common.review'),
+          sections: [
+            ...(dues && mode !== 'clear'
+              ? [
+                  {
+                    key: 'extra',
+                    content: (
+                      <FieldSection
+                        title={t('supplierPayment.sectionExtra')}
+                        description={t('supplierPayment.extraHint')}
+                        columns={3}
+                      >
+                        <Field
+                          name="advanceAmount"
+                          label={t('supplierPayment.advance')}
+                          dependencies={['lines']}
+                          rules={[{ validator: checkAdvance }]}
+                        >
+                          <MoneyInput compact className="erp-w-full" />
+                        </Field>
+                        <Field
+                          name="additionalChartofAccId"
+                          label={t('supplierPayment.additionalHead')}
+                          dependencies={['additionalAmount']}
+                          rules={[
+                            {
+                              validator: (_rule, value?: number) =>
+                                !value && form.getFieldValue('additionalAmount')
+                                  ? requiredError('supplierPayment.additionalHead')
+                                  : Promise.resolve(),
+                            },
+                          ]}
+                        >
+                          <OptionSelect source={debitHeads.source} />
+                        </Field>
+                        <Field
+                          name="additionalAmount"
+                          label={t('supplierPayment.additionalAmount')}
+                          dependencies={['additionalChartofAccId']}
+                          rules={[
+                            {
+                              validator: (_rule, value?: number | null) =>
+                                !value && form.getFieldValue('additionalChartofAccId')
+                                  ? requiredError('supplierPayment.additionalAmount')
+                                  : Promise.resolve(),
+                            },
+                          ]}
+                        >
+                          <MoneyInput compact className="erp-w-full" />
+                        </Field>
+                      </FieldSection>
+                    ),
+                  },
+                ]
+              : []),
+            {
+              key: 'notes',
+              content: (
+                <FieldSection title={t('document.sectionNotes')} columns={2}>
+                  <Field name="remarks" label={t('document.remarks')}>
+                    <Input.TextArea maxLength={REMARKS_MAX} autoSize={{ minRows: 2 }} />
+                  </Field>
+                </FieldSection>
+              ),
+            },
+          ],
         },
       ]}
     />

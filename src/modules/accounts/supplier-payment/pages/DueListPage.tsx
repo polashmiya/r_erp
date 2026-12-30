@@ -60,6 +60,7 @@ export function DueListPage() {
         Object.fromEntries(AMOUNTS.map(([key, field]) => [key, formatMoney(totals[field])]))
       }
       rowKey="supplierId"
+      preview={false}
       hrefOf={(row) => (access.create ? paySupplierPath(row.supplierId) : null)}
       rowActions={(row) => [
         {

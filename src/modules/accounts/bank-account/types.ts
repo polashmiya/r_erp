@@ -96,7 +96,4 @@ export interface BankBranchFormValues {
   BranchAddress?: string;
 }
 
-export interface StatementPeriod {
-  from: string | null;
-  to: string | null;
-}
+export type StatementPeriod = Record<'from' | 'to', string | null>;

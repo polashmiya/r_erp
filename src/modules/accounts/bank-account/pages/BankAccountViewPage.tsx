@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
+import { MASTER_PAGE_SIZE } from '@/kits/master-data';
+import { useStagedFilters } from '@/shared/hooks';
 import { usePermission } from '@/shared/session';
 import {
   AppIcon,
@@ -18,13 +20,19 @@ import { BANK_ACCOUNT_LOCATION, bankAccountEditPath, OVERDRAFT_TYPE } from '../c
 import { ledgerOf } from '../request';
 import type { BankAccountDto, StatementPeriod } from '../types';
 
+const ALL_DATES: StatementPeriod = { from: null, to: null };
+
 export function BankAccountViewPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const id = Number(params.get('id'));
   const access = usePermission(BANK_ACCOUNT_LOCATION);
-  const [period, setPeriod] = useState<StatementPeriod>({ from: null, to: null });
+  const [paging, setPaging] = useState({ page: 1, pageSize: MASTER_PAGE_SIZE });
+  const { state, applied } = useStagedFilters(ALL_DATES, undefined, () =>
+    setPaging((current) => ({ ...current, page: 1 })),
+  );
+  const period = applied.filters;
   const [printing, setPrinting] = useState(false);
   const statement = useStatement(id, period);
   const account = statement.data?.BankAccount;
@@ -109,8 +117,9 @@ export function BankAccountViewPage() {
             <Statement
               detail={statement.data}
               loading={statement.isFetching}
-              period={period}
-              onPeriodChange={setPeriod}
+              state={state}
+              paging={paging}
+              onPagingChange={setPaging}
             />
           </section>
         )}

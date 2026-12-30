@@ -129,6 +129,7 @@ export function BomListPage() {
       key: 'cost',
       title: t('bom.costPerUnit'),
       align: 'end',
+      isAmount: true,
       render: (_value, row) => formatMoney(row.StdCostPerUnit),
     },
     {
