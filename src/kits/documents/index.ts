@@ -24,6 +24,7 @@ export { ItemSearch } from './ItemSearch';
 export { LocationFields } from './LocationFields';
 export { NumberCell, type NumberCellRef } from './NumberCell';
 export { ReasonModal } from './ReasonModal';
+export { SearchBox, type SearchOptions } from './SearchBox';
 export { SupplierSelect } from './SupplierSelect';
 export type { ItemClasses, PurchasableItem, SupplierDto, VatMode } from './types';
 export { useApproval } from './useApproval';

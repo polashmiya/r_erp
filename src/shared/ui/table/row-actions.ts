@@ -12,6 +12,7 @@ export interface RowAction {
   danger?: boolean;
   tone?: StatusTone;
   checked?: boolean;
+  disabled?: boolean;
   confirm?: ActionConfirm;
   onClick: () => unknown;
 }

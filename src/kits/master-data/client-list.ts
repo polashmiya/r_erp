@@ -5,11 +5,14 @@ export type StatusView = 'all' | 'active' | 'inactive';
 
 type SortValue = string | number | null | undefined;
 
+export type RowLocks = Partial<Record<'edit' | 'delete' | 'status', string | null>>;
+
 export interface MasterRecord<Row> {
   id: (row: Row) => number;
   name: (row: Row) => string;
   isActive: (row: Row) => boolean;
   updatedAt?: (row: Row) => string | null;
+  locks?: (row: Row) => RowLocks;
   search?: (row: Row) => (string | null | undefined)[];
   sort?: Record<string, (row: Row) => SortValue>;
 }

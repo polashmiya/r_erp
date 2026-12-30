@@ -123,18 +123,23 @@ export function MasterListView<Row extends object, Filters extends ListFilters>(
     }
   };
 
+  const lockable = (label: string, reason?: string | null) => ({
+    label: reason ? `${label}: ${reason}` : label,
+    disabled: !!reason,
+  });
+
   const rowActions = (row: Row): RowAction[] => [
     ...(moreActions?.(row) ?? []),
     {
       key: 'edit',
-      label: t('master.edit'),
+      ...lockable(t('master.edit'), record.locks?.(row).edit),
       icon: <AppIcon name="edit" />,
       hidden: !access.edit,
       onClick: () => onEdit(row),
     },
     {
       key: 'delete',
-      label: t('master.delete'),
+      ...lockable(t('master.delete'), record.locks?.(row).delete),
       icon: <AppIcon name="delete" />,
       danger: true,
       hidden: !canDelete,
@@ -148,7 +153,10 @@ export function MasterListView<Row extends object, Filters extends ListFilters>(
     },
     {
       key: 'status',
-      label: isActive(row) ? t('master.deactivate') : t('master.activate'),
+      ...lockable(
+        isActive(row) ? t('master.deactivate') : t('master.activate'),
+        record.locks?.(row).status,
+      ),
       icon: <AppIcon name={isActive(row) ? 'toggle-on' : 'toggle-off'} />,
       checked: isActive(row),
       hidden: !access.edit,

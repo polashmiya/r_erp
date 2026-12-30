@@ -119,6 +119,7 @@ const adminMenu = [
   module(5, 'Production', 'ri-tools-line', [
     subModule(50, 'Design', 'ri-tools-line', [
       feature('Catalog Design', '/Production/CatalogDesign'),
+      feature('Bill of Material', '/Production/BillOfMaterial'),
     ]),
   ]),
 ];

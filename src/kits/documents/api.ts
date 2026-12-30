@@ -1,10 +1,11 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useDepartmentOptions } from '@/kits/lookups';
 import { unitParams, unitQueryKey } from '@/kits/master-data';
 import { get, type ApiError, type Paged } from '@/shared/api';
 import type { ListFilters } from '@/shared/hooks';
 import { useBu, type BusinessUnit } from '@/shared/session';
 import { DOCUMENT_API, ITEM_SEARCH_TOP, ITEM_SUGGESTION_TOP, SUPPLIER_TOP } from './constants';
+import type { SearchOptions } from './SearchBox';
 import type { ItemClasses, SearchedItem, SupplierDto } from './types';
 
 export interface DocumentListQuery<Filters extends ListFilters> {
@@ -75,47 +76,39 @@ export function useSuppliers(search: string) {
 export function useItemSearch<Item extends SearchedItem>({
   url,
   params,
-  search,
   warehouseId,
   classes,
-  enabled,
 }: {
   url: string;
   params?: object;
-  search: string;
   warehouseId?: number;
   classes: ItemClasses;
-  enabled: boolean;
 }) {
   const bu = useBu();
-  const client = useQueryClient();
   const departments = useDepartmentOptions();
-  const suggest = !search && !Object.values(classes).some(Boolean);
+  const isWide = !Object.values(classes).some(Boolean);
 
-  const optionsFor = (term: string) => ({
-    queryKey: unitQueryKey(bu, 'document', 'items', url, params, term, warehouseId, classes),
-    queryFn: ({ signal }: { signal: AbortSignal }) =>
-      get<Item[]>(
-        url,
-        {
-          ...unitParams(bu),
-          ...params,
-          warehouseId,
-          search: term,
-          ...classes,
-          ...(suggest && !term
-            ? { departmentIds: departments.data?.map((item) => item.value).join(',') }
-            : {}),
-          top: term ? ITEM_SEARCH_TOP : ITEM_SUGGESTION_TOP,
-        },
-        { signal },
-      ),
-  });
-
-  const items = useQuery<Item[], ApiError>({
-    ...optionsFor(search),
-    enabled: enabled && !!warehouseId && (!suggest || !!departments.data),
-  });
-
-  return { items, find: (term: string) => client.fetchQuery(optionsFor(term)) };
+  return (search: string): SearchOptions<Item> => {
+    const suggest = isWide && !search;
+    return {
+      queryKey: unitQueryKey(bu, 'document', 'items', url, params, search, warehouseId, classes),
+      queryFn: ({ signal }) =>
+        get<Item[]>(
+          url,
+          {
+            ...unitParams(bu),
+            ...params,
+            warehouseId,
+            search,
+            ...classes,
+            ...(suggest && {
+              departmentIds: departments.data?.map((item) => item.value).join(','),
+            }),
+            top: search ? ITEM_SEARCH_TOP : ITEM_SUGGESTION_TOP,
+          },
+          { signal },
+        ),
+      enabled: !!warehouseId && (!suggest || !!departments.data),
+    };
+  };
 }

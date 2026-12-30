@@ -2237,6 +2237,10 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
   min-width: 1040px;
 }
 
+.erp-subtable--wide table {
+  min-width: 720px;
+}
+
 .erp-lines th .ant-checkbox-wrapper {
   color: inherit;
 }
@@ -2278,6 +2282,11 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
   min-width: 180px;
 }
 
+.erp-lines__type {
+  width: 170px;
+  min-width: 170px;
+}
+
 .erp-lines__qty {
   width: 80px;
 }
@@ -2288,6 +2297,7 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
 
 .erp-lines__amount {
   width: 124px;
+  min-width: 124px;
 }
 
 .erp-lines__pay {

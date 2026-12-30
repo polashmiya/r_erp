@@ -33,6 +33,7 @@ export function RowActions({
             <Switch
               size="small"
               checked={action.checked}
+              disabled={action.disabled}
               aria-label={action.label}
               onClick={(_checked, event) => {
                 event.stopPropagation();
