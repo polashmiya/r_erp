@@ -4,18 +4,11 @@ import { useLanguageStore } from '@/shared/i18n';
 import { useBu } from '@/shared/session';
 import { PrintSheet } from '@/shared/ui';
 import { amountInWords } from '@/shared/utils';
+import { PrintTable, type PrintColumn } from './PrintTable';
 
 const SIGNATURES = ['preparedBy', 'checkedBy', 'authorisedBy'];
 
 export type PrintField = [label: string, value: ReactNode];
-
-export interface PrintColumn<Line> {
-  key: string;
-  title: string;
-  isNumber?: boolean;
-  render: (line: Line, index: number) => ReactNode;
-  total?: ReactNode;
-}
 
 export interface DocumentPrintProps<Line> {
   code: string;
@@ -29,8 +22,6 @@ export interface DocumentPrintProps<Line> {
   sums: PrintField[];
   onDone: () => void;
 }
-
-const numberClass = (column: { isNumber?: boolean }) => (column.isNumber ? 'is-num' : undefined);
 
 export function DocumentPrint<Line>({
   code,
@@ -47,11 +38,6 @@ export function DocumentPrint<Line>({
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
   const bu = useBu();
-  const all: PrintColumn<Line>[] = [
-    { key: 'serial', title: t('table.sl'), render: (_line, index) => index + 1 },
-    ...columns,
-  ];
-  const firstTotal = all.findIndex((column) => column.total !== undefined);
 
   return (
     <PrintSheet title={code} onDone={onDone}>
@@ -68,40 +54,7 @@ export function DocumentPrint<Line>({
           </div>
         ))}
       </dl>
-      <table>
-        <thead>
-          <tr>
-            {all.map((column) => (
-              <th key={column.key} className={numberClass(column)}>
-                {column.title}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((line, index) => (
-            <tr key={index}>
-              {all.map((column) => (
-                <td key={column.key} className={numberClass(column)}>
-                  {column.render(line, index)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-        {firstTotal > 0 && (
-          <tfoot>
-            <tr>
-              <th colSpan={firstTotal}>{t('table.total')}</th>
-              {all.slice(firstTotal).map((column) => (
-                <th key={column.key} className={numberClass(column)}>
-                  {column.total}
-                </th>
-              ))}
-            </tr>
-          </tfoot>
-        )}
-      </table>
+      <PrintTable columns={columns} lines={lines} />
       <section className="erp-print__end">
         <div>
           {amount !== undefined && (

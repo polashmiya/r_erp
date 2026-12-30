@@ -1,4 +1,5 @@
 import { mergeResources } from '@/shared/i18n';
+import { chartOfAccountsResources } from './chart-of-accounts/i18n';
 import { supplierPaymentResources } from './supplier-payment/i18n';
 
-export const accountsResources = mergeResources(supplierPaymentResources);
+export const accountsResources = mergeResources(supplierPaymentResources, chartOfAccountsResources);

@@ -2,6 +2,7 @@ import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { Switch, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { ActionButton } from '@/shared/ui/actions/ActionButton';
+import { useRunAction } from '@/shared/ui/actions/useRunAction';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import type { RowAction } from './row-actions';
 
@@ -15,6 +16,7 @@ export function RowActions({
   compact?: boolean;
 }) {
   const { t } = useTranslation();
+  const runAction = useRunAction();
   const visible = actions.filter((action) => !action.hidden);
   const inline = compact ? [] : visible.filter((action) => !action.inMenu);
   const menu = compact ? visible : visible.filter((action) => action.inMenu);
@@ -37,7 +39,7 @@ export function RowActions({
               aria-label={action.label}
               onClick={(_checked, event) => {
                 event.stopPropagation();
-                void action.onClick();
+                void runAction(toItem(action));
               }}
             />
           </Tooltip>

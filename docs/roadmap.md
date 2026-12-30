@@ -50,7 +50,7 @@ What works today:
 | Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                                  |
 | POS                | POS Counter, Counter Message, Wallet                                                                                                                                  |
 | Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval                   |
-| Accounts           | Supplier Payment (due suppliers, payments with voucher and PDF, due invoices; pay a supplier or chosen GRNs, clear old dues)                                          |
+| Accounts           | Supplier Payment (due suppliers, payments with voucher, due invoices, pay by supplier or GRN), Chart of Accounts (one foldable tree with balances, print, export)     |
 | Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                         |
 | Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default) |
 
@@ -247,7 +247,7 @@ normal screen, L a screen with many rules.
 
 | #   | Screen               | URL                              | What it does                                                                                               | Size | Status |
 | --- | -------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- | ------ |
-| 12  | Chart of Accounts    | `/Accounts/ChartOfAccountsSetup` | Classes, categories and account heads: create, edit, status, delete                                        | L    | To do  |
+| 12  | Chart of Accounts    | `/Accounts/ChartOfAccountsSetup` | Classes, categories and account heads: create, edit, status, delete                                        | L    | Done   |
 | 13  | Bank Account         | `/Accounts/BankAccountSetup`     | List, form, details, new bank branch                                                                       | M    | To do  |
 | 14  | Journal Entry        | `/Accounts/JournalEntry`         | Six voucher types, voucher templates, change the date or delete a posted voucher, audit log                | L    | To do  |
 | 15  | Journal Approval     | `/Accounts/JournalApproval`      | Approve pending vouchers, one or many                                                                      | M    | To do  |
@@ -347,7 +347,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | Done; final steps (receive, approve, pay) faked in tests   |
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                       |
-| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | To do                                                      |
+| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Chart of Accounts done; Bank Account next                  |
 | P13 Reports       | 12 reports                                                                                                                                             | To do                                                      |
 
 ## What the shared kit already has

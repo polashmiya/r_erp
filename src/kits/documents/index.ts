@@ -12,7 +12,7 @@ export {
   type DocumentFilters,
   type DocumentListPageProps,
 } from './DocumentListPage';
-export { DocumentPrint, type PrintColumn, type PrintField } from './DocumentPrint';
+export { DocumentPrint, type PrintField } from './DocumentPrint';
 export { DocumentReceipt } from './DocumentReceipt';
 export { DocumentStatusTag, type DocumentStatus } from './DocumentStatusTag';
 export { DocumentTotals, type TotalRow } from './DocumentTotals';
@@ -23,6 +23,7 @@ export { ItemPicker } from './ItemPicker';
 export { ItemSearch } from './ItemSearch';
 export { LocationFields } from './LocationFields';
 export { NumberCell, type NumberCellRef } from './NumberCell';
+export { PrintTable, type PrintColumn } from './PrintTable';
 export { ReasonModal } from './ReasonModal';
 export { SearchBox, type SearchOptions } from './SearchBox';
 export { SupplierSelect } from './SupplierSelect';

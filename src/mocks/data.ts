@@ -106,6 +106,7 @@ const adminMenu = [
   module(3, 'Accounts', 'ri-bank-line', [
     subModule(30, 'Payments', 'ri-money-dollar-circle-line', [
       feature('Supplier Payment', '/Accounts/SupplierPayment'),
+      feature('Chart of Accounts', '/Accounts/ChartOfAccountsSetup'),
     ]),
   ]),
   module(4, 'Inventory', 'ri-archive-line', [
