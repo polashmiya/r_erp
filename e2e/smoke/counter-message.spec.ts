@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const LIST_URL = '/POS/CounterMessageSetup';
@@ -81,7 +82,7 @@ test('Counter Message on the real server: list, create, duplicate, edit, status 
       SelectedCounterIds: [FAKE_COUNTER.CounterID],
     });
     await expect(toast).toContainText('created');
-    await page.getByLabel('Search messages').fill(text);
+    await searchList(page, 'Search messages', text);
     await expect(row).toContainText('Not mapped');
   });
 
@@ -96,7 +97,7 @@ test('Counter Message on the real server: list, create, duplicate, edit, status 
   });
 
   await test.step('edit', async () => {
-    await page.getByLabel('Search messages').fill(text);
+    await searchList(page, 'Search messages', text);
     await expect(page).toHaveURL(/[?&]q=/);
     await row.getByRole('button', { name: 'Edit' }).click();
     await expect(page).toHaveURL(/\/POS\/CounterMessageEdit\?id=\d+$/);

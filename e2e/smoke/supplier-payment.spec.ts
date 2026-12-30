@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { fieldError } from '../support/form';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -22,7 +23,7 @@ const dialog = (page: Page) => page.getByRole('dialog');
 const optionsOf = (page: Page) => page.locator('.ant-select-item-option:visible');
 const amountOf = (page: Page, column: string, code: string) =>
   page.getByLabel(`${column}: ${code}`, { exact: true });
-const paidOut = (page: Page) => page.locator('.erp-totals .is-strong');
+const paidOut = (page: Page) => page.locator('.erp-fbar .is-strong');
 const save = (page: Page) => page.getByRole('button', { name: 'Save payment' }).click();
 const mode = (page: Page, name: string) =>
   page.locator('.ant-segmented-item').filter({ hasText: name }).click();
@@ -148,8 +149,8 @@ test('Supplier Payment with faked answers: pay a supplier', async ({ page }) => 
 
   await test.step('nothing is sent while something is wrong', async () => {
     await save(page);
-    await expect(page.getByText('Enter an amount on at least one GRN')).toBeVisible();
-    await expect(page.getByText('Branch is required')).toBeVisible();
+    await expect(fieldError(page, 'Enter an amount on at least one GRN')).toBeVisible();
+    await expect(fieldError(page, 'Branch is required')).toBeVisible();
     await choose(page, 'Branch');
     await expect(page.getByText('Balance ৳ 1,500.00')).toBeVisible();
 
@@ -158,8 +159,8 @@ test('Supplier Payment with faked answers: pay a supplier', async ({ page }) => 
     await expect(lines(page).first()).toContainText('Only 700.00 is due');
     await page.getByLabel('Advance', { exact: true }).fill('50');
     await save(page);
-    await expect(page.getByText('GRN-ZZT-7: only ৳ 700.00 is due')).toBeVisible();
-    await expect(page.getByText('Pay every GRN in full before giving an advance')).toBeVisible();
+    await expect(fieldError(page, 'GRN-ZZT-7: only ৳ 700.00 is due')).toBeVisible();
+    await expect(fieldError(page, 'Pay every GRN in full before giving an advance')).toBeVisible();
     expect(calls).toHaveLength(0);
   });
 
@@ -169,7 +170,7 @@ test('Supplier Payment with faked answers: pay a supplier', async ({ page }) => 
     await expect(amountOf(page, 'Payment', 'GRN-ZZT-8')).toHaveValue('300.00');
     await expect(paidOut(page)).toContainText('1,600.00');
     await save(page);
-    await expect(page.getByText('Only ৳ 1,500.00 is available')).toBeVisible();
+    await expect(fieldError(page, 'Only ৳ 1,500.00 is available')).toBeVisible();
     expect(calls).toHaveLength(0);
 
     await page.getByLabel('Amount to pay').fill('1200');
@@ -213,9 +214,9 @@ test('Supplier Payment with faked answers: pay a supplier', async ({ page }) => 
     await choose(page, 'Branch');
     await mode(page, 'Clear');
     await expect(page.getByLabel('Advance', { exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Full: GRN-ZZT-7' }).click();
+    await page.getByRole('button', { name: /^Payment: GRN-ZZT-7: / }).click();
     await save(page);
-    await expect(page.getByText('Only ৳ 400.00 can be cleared')).toBeVisible();
+    await expect(fieldError(page, 'Only ৳ 400.00 can be cleared')).toBeVisible();
     await amountOf(page, 'Payment', 'GRN-ZZT-7').fill('400');
     await save(page);
     await expect(toast(page)).toContainText('GRN dues cleared');
@@ -241,8 +242,8 @@ test('Supplier Payment with faked answers: pay by GRN and delete a payment', asy
     await amountOf(page, 'Payment', 'GRN-ZZT-7').fill('500');
     await amountOf(page, 'VDS', 'GRN-ZZT-7').fill('20');
     await save(page);
-    await expect(page.getByText('Instrument / cheque no. is required')).toBeVisible();
-    await expect(page.getByText(/^Enter an adjustment on at least one GRN/)).toBeVisible();
+    await expect(fieldError(page, 'Instrument / cheque no. is required')).toBeVisible();
+    await expect(fieldError(page, /^Enter an adjustment on at least one GRN/)).toBeVisible();
     await page.getByLabel('Instrument / cheque no.').fill('ZZT-9');
     await amountOf(page, 'Adjustment', 'GRN-ZZT-8').fill('100');
     await save(page);

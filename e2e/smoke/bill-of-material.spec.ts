@@ -1,4 +1,6 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { fieldError } from '../support/form';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -46,7 +48,7 @@ async function search(page: Page, label: string, endpoint: string, text: string)
   const answer = page.waitForResponse(
     (r) => r.url().includes(endpoint) && new URL(r.url()).searchParams.get('search') === text,
   );
-  await page.getByLabel(label).fill(text);
+  await searchList(page, label, text);
   await answer;
 }
 
@@ -93,10 +95,10 @@ test('BOMs of a new design on the real server: create, copy, default, edit and d
     await expect(page.getByText('avg 0.0037 ct')).toBeVisible();
     await expect(page.getByText(/Average .* is outside this/)).toHaveCount(0);
     await button(page, 'Add output or wastage').click();
-    await number(page, 'Wastage %: 1').fill('6.4');
+    await number(page, 'Qty / %: Output 1').fill('6.4');
     await button(page, 'Add overhead').click();
-    await choose(page, 'Account Head: 1', 'Cost of sales');
-    await number(page, 'Rate: 1').fill('2000');
+    await choose(page, 'Account Head: Overhead 1', 'Cost of sales');
+    await number(page, 'Rate: Overhead 1').fill('2000');
     await expect(aside(page, 'Weight').last()).toContainText('0.580 g');
     await expect(aside(page, 'Standard cost').last()).toContainText('2,000.00');
 
@@ -196,8 +198,8 @@ test('BOM form and list with faked writes: checks, own item and a BOM in product
   await test.step('nothing is sent without a target or with a lot of 0', async () => {
     await number(page, 'Lot Size').fill('0');
     await button(page, 'Create').click();
-    await expect(page.getByText('Design is required')).toBeVisible();
-    await expect(page.getByText('Lot Size must be more than 0')).toBeVisible();
+    await expect(fieldError(page, 'Design is required')).toBeVisible();
+    await expect(fieldError(page, 'Lot Size must be more than 0')).toBeVisible();
     await expect(button(page, 'Add output or wastage')).toBeDisabled();
     expect(sent).toHaveLength(0);
     await number(page, 'Lot Size').fill('2');
@@ -217,13 +219,12 @@ test('BOM form and list with faked writes: checks, own item and a BOM in product
 
   await test.step('wastage follows its material; scrap asks for an item', async () => {
     await button(page, 'Add output or wastage').click();
-    await expect(number(page, 'Wastage %: 1')).toBeVisible();
-    await choose(page, 'Type: 1', 'Recoverable Scrap');
-    await expect(number(page, 'Wastage %: 1')).toHaveCount(0);
-    await expect(number(page, 'Quantity: 1')).toBeVisible();
-    await choose(page, 'Type: 1', 'Wastage (Loss)');
+    await expect(number(page, 'Qty / %: Output 1')).toBeVisible();
+    await choose(page, 'Type: Output 1', 'Recoverable Scrap');
+    await expect(field(page, 'From Material / Output Item: Output 1')).toHaveValue('');
+    await choose(page, 'Type: Output 1', 'Wastage (Loss)');
     await button(page, `Remove: ${GOLD}`).click();
-    await expect(field(page, 'Type: 1')).toHaveCount(0);
+    await expect(field(page, 'Type: Output 1')).toHaveCount(0);
   });
 
   await test.step('a refused save lists what the server found', async () => {

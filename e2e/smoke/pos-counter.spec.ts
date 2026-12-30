@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page, type Request } from '@playwright/test';
+import { chooseFilter, filterChip, searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -72,7 +73,7 @@ async function fillCounter(page: Page) {
 async function findCounter(page: Page) {
   const answer = page.waitForResponse((r) => r.url().includes('search=ZZT'));
   await page.goto(LIST_URL);
-  await page.getByLabel('Search counters').fill(NAME);
+  await searchList(page, 'Search counters', NAME);
   await answer;
   await expect(counterRow(page)).toHaveCount(1);
 }
@@ -145,17 +146,14 @@ test('POS Counter on the real server: list, filters, view and a refused create',
   });
 
   await test.step('the warehouse filter follows the branch', async () => {
-    await page.getByRole('button', { name: 'Show filters' }).click();
-    await expect(page.getByRole('combobox', { name: 'Warehouse' })).toHaveCount(0);
+    await expect(filterChip(page, 'Warehouse')).toHaveCount(0);
     const byBranch = page.waitForResponse((r) => /GetPosCounterList\?.*branchIds=\d/.test(r.url()));
-    await page.getByRole('combobox', { name: 'Branch' }).click();
-    await optionsOf(page).nth(1).click();
+    await chooseFilter(page, 'Branch');
     expect((await (await byBranch).json()).success).toBe(true);
     const byWarehouse = page.waitForResponse((r) =>
       /GetPosCounterList\?.*warehouseIds=\d/.test(r.url()),
     );
-    await page.getByRole('combobox', { name: 'Warehouse' }).click();
-    await optionsOf(page).nth(1).click();
+    await chooseFilter(page, 'Warehouse');
     expect((await (await byWarehouse).json()).success).toBe(true);
   });
 

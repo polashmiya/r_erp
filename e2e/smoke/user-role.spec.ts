@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const ROLE_ROOT = '/SystemSetup/UserRole';
@@ -55,7 +56,7 @@ test('User Role on the real server: list, one reused test role, permissions and 
   }
 
   await test.step('search finds the role', async () => {
-    await page.getByLabel('Search roles').fill(ROLE);
+    await searchList(page, 'Search roles', ROLE);
     await expect(page).toHaveURL(/q=ZZT/);
     await expect(row).toHaveCount(1);
   });

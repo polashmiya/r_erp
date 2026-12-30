@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const SUPPLIER_GROUP_URL = '/SystemSetup/SupplierGroup';
@@ -31,7 +32,7 @@ test('Supplier Group on the real server: list, create, edit, status, duplicate a
     await dialog.getByLabel('Group name').fill(name);
     await dialog.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(page.getByText(`“${name}” created`)).toBeVisible();
-    await page.getByLabel('Search supplier groups').fill(name);
+    await searchList(page, 'Search supplier groups', name);
     await expect(row).toBeVisible();
   });
 

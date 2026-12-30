@@ -21,6 +21,8 @@ const countOf = (page: Page, item: string | RegExp = '') =>
   lines(page)
     .filter({ hasText: item })
     .getByRole('spinbutton', { name: /^Physical stock/ });
+const sameCount = (page: Page) =>
+  lines(page).getByRole('button', { name: /^Physical stock.*same/i });
 const errors = (page: Page) => page.locator('.ant-form-item-explain-error');
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
 const answerOf = (page: Page, name: string) =>
@@ -149,6 +151,7 @@ test('Stock Adjustment on the real server: list, print, draft, edit, save and de
     await pick(page, Items[0].Barcode ?? Items[0].ItemCode);
     await expect(lines(page)).toHaveCount(1);
     await expect(countOf(page)).toBeFocused();
+    await sameCount(page).click();
     await page.getByRole('button', { name: 'More options' }).click();
     await page.getByRole('menuitem', { name: /^Save as draft/ }).click();
     await expect(toast(page)).toContainText(/Draft IA-\S+ saved/);
@@ -161,7 +164,7 @@ test('Stock Adjustment on the real server: list, print, draft, edit, save and de
     await save(page).click();
     await expect(errors(page)).toContainText(['Nothing to adjust']);
     await countOf(page).fill(String(count));
-    await expect(page.locator('.erp-totals')).toContainText('+2');
+    await expect(page.locator('.erp-fbar')).toContainText('+2');
     const saved = answerOf(page, 'SaveItemDispose');
     await save(page).click();
     const { ItemDisposeCode: code, Status } = await dataOf(saved);
@@ -188,14 +191,17 @@ test('Stock Adjustment with faked answers: counting, CSV import and editing', as
   await choose(page, 'Branch');
   await choose(page, 'Warehouse');
 
-  await test.step('the count starts at the system stock', async () => {
+  await test.step('the count starts empty and one press takes the system stock', async () => {
     await pick(page, 'ZZT sponge');
+    await expect(countOf(page)).toHaveValue('');
+    await expect(page.getByText('0 of 1 counted')).toBeVisible();
+    await sameCount(page).click();
     await expect(countOf(page)).toHaveValue('5');
     await countOf(page).fill('3');
     await expect(lines(page)).toContainText('-200.00');
     await expect(lines(page)).toContainText('-300.00');
     await countOf(page).fill('');
-    await expect(lines(page)).toContainText('Enter the counted stock, 0 when there is none');
+    await expect(page.getByText('0 of 1 counted')).toBeVisible();
   });
 
   await test.step('a CSV file fills in the counts and tells what it left out', async () => {
@@ -216,7 +222,7 @@ test('Stock Adjustment with faked answers: counting, CSV import and editing', as
     await expect(modal).toBeHidden();
     await expect(countOf(page, 'ZZT sponge')).toHaveValue('6');
     await expect(countOf(page, 'ZZT towel')).toHaveValue('3');
-    await expect(page.locator('.erp-totals .is-strong')).toContainText('+400.00');
+    await expect(page.locator('.erp-fbar .is-strong')).toContainText('+400.00');
   });
 
   await test.step('the counts are sent, not the differences', async () => {

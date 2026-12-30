@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -18,7 +19,6 @@ const rows = (page: Page) => page.locator('tbody tr.ant-table-row');
 const rowOf = (page: Page, name: string) => rows(page).filter({ hasText: name });
 const nameField = (page: Page) => page.getByRole('textbox', { name: 'Account Name' });
 const codeField = (page: Page) => page.getByRole('textbox', { name: 'Code', exact: true });
-const search = (page: Page) => page.getByLabel('Search accounts');
 
 async function openChart(page: Page) {
   await page.goto(LIST_URL);
@@ -62,7 +62,7 @@ test('A class, a category and an account on the real server: create, edit, statu
     await dialog(page).getByRole('button', { name: 'Create', exact: true }).click();
     await expect(toast(page)).toContainText(`“${cls}” created`);
     await expect(dialog(page)).toHaveCount(0);
-    await search(page).fill(own);
+    await searchList(page, 'Search accounts', own);
     await add(page, cls, 'Add category', category);
     await expect(rowOf(page, category)).toContainText(`${own}01`);
     await add(page, category, 'Add chart of account', account);
@@ -137,7 +137,7 @@ test('Chart with faked writes: folding, filters, export, print and locked rows',
   });
 
   await test.step('a search keeps the parents of what it finds', async () => {
-    await search(page).fill('cash in hand');
+    await searchList(page, 'Search accounts', 'cash in hand');
     await expect(rows(page)).toHaveCount(4);
     await expect(rows(page).first()).toContainText('Current Assets');
     await expect(rows(page).last()).toContainText('Cash in hand');
@@ -151,7 +151,7 @@ test('Chart with faked writes: folding, filters, export, print and locked rows',
   });
 
   await test.step('bank and system rows change by code only', async () => {
-    await search(page).fill(BANK_CATEGORY);
+    await searchList(page, 'Search accounts', BANK_CATEGORY);
     await expect(rowOf(page, 'Cash in hand')).toHaveCount(0);
     const bank = rows(page).nth(3);
     await expect(rowOf(page, BANK_CATEGORY).getByRole('button', { name: 'Add' })).toHaveCount(0);

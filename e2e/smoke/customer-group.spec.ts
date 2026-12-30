@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const CUSTOMER_GROUP_URL = '/SystemSetup/CustomerGroup';
@@ -31,7 +32,7 @@ test('Customer Group on the real server: list, create, edit, status, duplicate a
     await dialog.getByLabel('Group name').fill(name);
     await dialog.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(page.getByText(`“${name}” created`)).toBeVisible();
-    await page.getByLabel('Search customer groups').fill(name);
+    await searchList(page, 'Search customer groups', name);
     await expect(row).toBeVisible();
   });
 

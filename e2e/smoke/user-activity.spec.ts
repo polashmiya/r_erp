@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const PAGE_URL = '/SystemSetup/UserActivity/Index';
@@ -31,6 +32,6 @@ test('User Activity on the real server: list, details, summary and search', asyn
   await expect(page.getByRole('dialog').getByText('Most used screens')).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await page.getByLabel('Search activity').fill(NO_MATCH);
+  await searchList(page, 'Search activity', NO_MATCH);
   await expect(page.getByText(first.screenName)).toHaveCount(0);
 });

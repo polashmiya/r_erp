@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const TEST_NAME = 'ZZT smoke group';
@@ -28,7 +29,7 @@ test('Location group on the real server: list, create once, edit, duplicate and 
     expect((await response.json()).success).toBe(true);
     await expect(page.getByRole('heading', { name: 'Location Group' })).toBeVisible();
     const search = page.waitForResponse((r) => r.url().includes('search=ZZT'));
-    await page.getByLabel('Search location groups').fill(TEST_NAME);
+    await searchList(page, 'Search location groups', TEST_NAME);
     await search;
     await expect(row.or(page.getByText('Nothing matches')).first()).toBeVisible();
   });

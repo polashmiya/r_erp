@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseFilter } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const SUB_CATEGORY_URL = '/SystemSetup/SubCategory';
@@ -65,10 +66,8 @@ test('Sub Category on the real server: list, dependent form, edit, status, dupli
     });
 
     await test.step('the category filter goes to the server and prefills a new record', async () => {
-      await page.getByRole('button', { name: 'Show filters' }).click();
       const filtered = page.waitForResponse((r) => r.url().includes(`categoryId=${CategoryID}`));
-      await page.getByLabel('Category', { exact: true }).fill(tag);
-      await option.filter({ hasText: parent }).click();
+      await chooseFilter(page, 'Category', { find: tag, text: parent });
       expect((await (await filtered).json()).data.TotalCount).toBe(1);
       await expect(row).toContainText(parent);
     });

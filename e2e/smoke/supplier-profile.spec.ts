@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -62,7 +63,7 @@ test('Supplier Profile on the real server: one test supplier, files, view, copy 
     expect((await response.json()).success).toBe(true);
     await expect(heading(page, 'Supplier Profile')).toBeVisible();
     const search = page.waitForResponse((r) => r.url().includes('search=ZZT'));
-    await page.getByLabel('Search suppliers').fill(NAME);
+    await searchList(page, 'Search suppliers', NAME);
     await search;
     await expect(row.or(page.getByText('Nothing matches')).first()).toBeVisible();
   });
@@ -123,7 +124,7 @@ test('Supplier Profile on the real server: one test supplier, files, view, copy 
 
   await test.step('the supplier ends inactive', async () => {
     await page.goto(LIST_URL);
-    await page.getByLabel('Search suppliers').fill(NAME);
+    await searchList(page, 'Search suppliers', NAME);
     await expect(row).toHaveCount(1);
     await row.getByRole('switch', { name: 'Activate', exact: true }).click();
     await expect(toast).toContainText(`“${NAME}” activated`);

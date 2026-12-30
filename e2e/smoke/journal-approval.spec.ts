@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -116,7 +117,7 @@ test('Journal Approval on the real server with faked answers for approve and rej
 
   await test.step('search and export', async () => {
     const found = listOf(page);
-    await page.getByLabel('Search vouchers to approve').fill(first.Code);
+    await searchList(page, 'Search vouchers to approve', first.Code);
     expect((await found).map((row) => row.Code)).toEqual([first.Code]);
     await expect(rows(page)).toHaveCount(1);
     const download = page.waitForEvent('download');

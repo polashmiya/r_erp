@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const LIST_URL = '/POS/WalletSetup';
@@ -17,7 +18,7 @@ const walletRow = (page: Page) => page.locator('tbody tr', { hasText: NAME });
 async function findWallet(page: Page) {
   await page.goto(LIST_URL);
   const answer = page.waitForResponse((r) => r.url().includes('search=ZZT'));
-  await page.getByLabel('Search wallets').fill(NAME);
+  await searchList(page, 'Search wallets', NAME);
   await answer;
   await expect(page.locator('tbody tr', { hasText: 'Nagad' })).toHaveCount(0);
 }
@@ -65,6 +66,7 @@ test('Wallet on the real server: create once, edit, file, status and duplicate n
 
   await findWallet(page);
   await walletRow(page).getByText(NAME).click();
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(page.getByText(remark)).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: `Download ${FILE.name}` }).click();

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { filterChip, searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const LIST_URL = '/SystemSetup/MetalProfile';
@@ -43,12 +44,13 @@ test('Metal Profile rules on real data, without saving', async ({ page }) => {
     await page.getByRole('button', { name: 'Export' }).click();
     expect((await download).suggestedFilename()).toMatch(/^Metal_Profile_Diamond_\d{8}\.xlsx$/);
 
-    await page.getByRole('button', { name: 'Show filters' }).click();
     const filtered = page.waitForResponse((r) => r.url().includes('StoneSize=0.35'));
-    await page.getByLabel('Stone size (ct / pc)').fill('0.35');
+    await filterChip(page, 'Stone size').click();
+    await page.getByRole('dialog').getByRole('spinbutton').fill('0.35');
+    await page.getByRole('dialog').getByRole('spinbutton').press('Enter');
     const found = (await (await filtered).json()).data.TotalCount;
     await expect(page.locator('.erp-table')).toContainText(`of ${found}`);
-    await page.getByRole('button', { name: 'Reset' }).first().click();
+    await page.getByRole('button', { name: 'Clear all' }).click();
     await expect(page.getByRole('tab', { name: 'Diamond' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -181,7 +183,7 @@ test('Metal Profile on the real server: create, duplicate, edit, history, status
   });
 
   await test.step('edit the MM range', async () => {
-    await page.getByLabel('Search profiles').fill(code);
+    await searchList(page, 'Search profiles', code);
     await expect(page).toHaveURL(/[?&]q=/);
     await row.getByRole('button', { name: 'Edit' }).click();
     await page.getByLabel('MM from').fill('90.5');

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseFilter, searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const CATEGORY_URL = '/SystemSetup/Category';
@@ -14,7 +15,6 @@ test('Category on the real server: list, filter, create, edit, status, duplicate
   const name = `ZZT category ${tag}`;
   const row = page.locator('tr', { hasText: name });
   const dialog = page.getByRole('dialog');
-  const option = page.locator('.ant-select-item-option:visible');
   let department = '';
 
   await signIn(page);
@@ -31,10 +31,8 @@ test('Category on the real server: list, filter, create, edit, status, duplicate
   });
 
   await test.step('the department filter goes to the server', async () => {
-    await page.getByRole('button', { name: 'Show filters' }).click();
     const filtered = page.waitForResponse((r) => r.url().includes('departmentId='));
-    await page.getByLabel('Department', { exact: true }).click();
-    await option.filter({ hasText: department }).click();
+    await chooseFilter(page, 'Department', { text: department });
     expect((await (await filtered).json()).data.TotalCount).toBeGreaterThan(0);
   });
 
@@ -45,7 +43,7 @@ test('Category on the real server: list, filter, create, edit, status, duplicate
     await dialog.getByLabel('Category code').fill(code.toLowerCase());
     await dialog.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(page.getByText(`“${name}” created`)).toBeVisible();
-    await page.getByLabel('Search categories').fill(tag);
+    await searchList(page, 'Search categories', tag);
     await expect(row).toContainText(code);
   });
 

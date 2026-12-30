@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { chooseFilter, filterChip, searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -49,7 +50,7 @@ async function search(page: Page, text: string) {
     (r) =>
       r.url().includes('/GetDesignList') && new URL(r.url()).searchParams.get('search') === text,
   );
-  await page.getByLabel('Search designs').fill(text);
+  await searchList(page, 'Search designs', text);
   await answer;
 }
 
@@ -221,19 +222,15 @@ test('Design form and list with faked writes: checks, copy, a linked item and re
   });
 
   await test.step('a filter opens the next one', async () => {
-    await page.getByRole('button', { name: 'Show filters' }).click();
-    const filter = (name: string) => page.getByRole('combobox', { name, exact: true });
-    await expect(filter('Item Subcategory')).toHaveCount(0);
-    await filter('Item Category').click();
+    await expect(filterChip(page, 'Item Subcategory')).toHaveCount(0);
     const byCategory = page.waitForResponse((r) =>
       /GetDesignList.*itemCategoryId=\d/.test(r.url()),
     );
-    await optionsOf(page).filter({ hasText: 'Ornaments' }).first().click();
+    await chooseFilter(page, 'Item Category', { text: 'Ornaments' });
     expect((await (await byCategory).json()).success).toBe(true);
-    await expect(filter('Item Subcategory')).toBeVisible();
+    await expect(filterChip(page, 'Item Subcategory')).toBeVisible();
     const byMetal = page.waitForResponse((r) => /GetDesignList.*metalId=\d/.test(r.url()));
-    await filter('Metal').click();
-    await optionsOf(page).filter({ hasText: 'Ruby' }).click();
+    await chooseFilter(page, 'Metal', { text: 'Ruby' });
     expect((await (await byMetal).json()).success).toBe(true);
   });
 

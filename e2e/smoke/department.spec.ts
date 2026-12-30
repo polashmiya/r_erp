@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const DEPARTMENT_URL = '/SystemSetup/Department';
@@ -33,7 +34,7 @@ test('Department on the real server: list, create, edit, status, duplicate and d
     await dialog.getByLabel('Department code').fill(code.toLowerCase());
     await dialog.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(page.getByText(`“${name}” created`)).toBeVisible();
-    await page.getByLabel('Search departments').fill(code);
+    await searchList(page, 'Search departments', code);
     await expect(row).toBeVisible();
   });
 

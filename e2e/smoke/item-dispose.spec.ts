@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page, type Response } from '@playwright/test';
+import { fieldError } from '../support/form';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -135,7 +136,7 @@ test('Dispose on the real server: list, print, draft, edit, save and delete', as
     await expect(qtyOf(page)).toHaveValue('1');
     await qtyOf(page).fill('2');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(page.getByText('Remarks is required')).toBeVisible();
+    await expect(fieldError(page, 'Remarks is required')).toBeVisible();
     await page.getByLabel('Remarks').fill(REMARKS);
     const saved = answerOf(page, 'SaveItemDispose');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -183,7 +184,7 @@ test('Dispose with faked answers: stock limits, warehouse change and refusals', 
     await qtyOf(page).fill('3');
     await qtyOf(page).press('Enter');
     await expect(search(page)).toBeFocused();
-    await expect(page.locator('.erp-totals .is-strong')).toContainText('300.00');
+    await expect(page.locator('.erp-fbar .is-strong')).toContainText('300.00');
     await expect(page.locator('.ant-form-item-explain-error')).toHaveCount(0);
   });
 

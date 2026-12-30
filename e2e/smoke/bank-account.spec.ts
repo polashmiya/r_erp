@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { filterChip, searchList, viewList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -52,7 +53,7 @@ test('Bank Account on the real server: list, filters, statement and print', asyn
     await expect(rows(page)).toHaveCount((await typed).data.Items.length);
     await page.goto(LIST_URL);
     await expect(rows(page)).toHaveCount(accounts.length);
-    await page.getByLabel('Search bank accounts').fill('ZZT nothing');
+    await searchList(page, 'Search bank accounts', 'ZZT nothing');
     await expect(rows(page)).toHaveCount(0);
   });
 
@@ -70,11 +71,13 @@ test('Bank Account on the real server: list, filters, statement and print', asyn
     await expect.poll(printed).toMatch(/Bank Account Statement.*All dates.*Closing balance/);
 
     const filtered = answerOf(page, /GetBankAccountDetails.*fromDate=2020-01-01/);
-    await page.getByPlaceholder('From').click();
-    await page.getByPlaceholder('From').fill('1 Jan 2020');
+    await filterChip(page, 'Date').click();
+    const dates = page.getByRole('dialog', { name: 'Date', exact: true });
+    await dates.getByLabel('From').fill('1 Jan 2020');
     await page.keyboard.press('Enter');
-    await page.getByPlaceholder('To').fill('31 Jan 2020');
+    await dates.getByLabel('To').fill('31 Jan 2020');
     await page.keyboard.press('Enter');
+    await viewList(page);
     expect((await filtered).data.Transactions).toEqual([]);
     await expect(page.getByText('Nothing was posted to this account')).toBeVisible();
   });

@@ -1,4 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const UOM_URL = '/SystemSetup/UnitOfMeasurement/Index';
@@ -39,7 +40,7 @@ test('UOM on the real server: list, create, edit, status and a server message', 
     await dialog.getByRole('button', { name: 'Create', exact: true }).click();
     expect((await create).postDataJSON()).toMatchObject({ UomCode: code, IsDecimalAllowed: true });
     await expect(page.getByText(`“${name}” created`)).toBeVisible();
-    await page.getByLabel('Search units of measurement').fill(code);
+    await searchList(page, 'Search units of measurement', code);
     await expect(row).toBeVisible();
   });
 

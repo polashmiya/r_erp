@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseFilter } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const MINOR_CATEGORY_URL = '/SystemSetup/MinorCategory';
@@ -86,12 +87,10 @@ test('Minor Category on the real server: list, dependent form, filter, edit, sta
     });
 
     await test.step('the sub category filter is searched by category name too', async () => {
-      await page.getByRole('button', { name: 'Show filters' }).click();
       const filtered = page.waitForResponse((r) =>
         r.url().includes(`subCategoryId=${SubCategoryID}`),
       );
-      await page.getByLabel('Sub category', { exact: true }).fill(categoryName);
-      await option.filter({ hasText: subName }).click();
+      await chooseFilter(page, 'Sub category', { find: categoryName, text: subName });
       expect((await (await filtered).json()).data.TotalCount).toBe(1);
       await expect(row).toContainText(subName);
     });

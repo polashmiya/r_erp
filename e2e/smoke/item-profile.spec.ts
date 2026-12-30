@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { chooseFilter, filterChip, searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -49,7 +50,7 @@ const search = async (page: Page, text: string) => {
   const answer = page.waitForResponse(
     (r) => new URL(r.url()).searchParams.get('search') === text && r.url().includes('/GetItemList'),
   );
-  await page.getByLabel('Search items').fill(text);
+  await searchList(page, 'Search items', text);
   await answer;
 };
 
@@ -95,12 +96,13 @@ test('Item list on the real server: paging, sorting, filters and the export limi
   });
 
   await test.step('filters are applied by the server', async () => {
-    await page.getByRole('button', { name: 'Show filters' }).click();
     const ranged = page.waitForResponse((r) => r.url().includes('stockTo=5'));
-    await page.getByRole('combobox', { name: 'Stock', exact: true }).click();
-    await optionsOf(page).filter({ hasText: 'Custom range' }).click();
-    await page.getByLabel('Stock from').fill('2');
-    await page.getByLabel('Stock to').fill('5');
+    await chooseFilter(page, 'Stock', { text: 'Custom range' });
+    await filterChip(page, 'Stock quantity').click();
+    const range = page.getByRole('dialog', { name: 'Stock quantity' });
+    await range.getByLabel('From').fill('2');
+    await range.getByLabel('To').fill('5');
+    await range.getByLabel('To').press('Enter');
     const items: { CurrentStock: number }[] = (await (await ranged).json()).data.Items;
     expect(items.length).toBeGreaterThan(0);
     expect(items.every((item) => item.CurrentStock >= 2 && item.CurrentStock <= 5)).toBe(true);

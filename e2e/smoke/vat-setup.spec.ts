@@ -1,4 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const TEST_NAME = 'ZZT smoke VAT';
@@ -24,7 +25,7 @@ test('VAT on the real server: list, create once, edit, duplicate and status', as
     expect((await response.json()).success).toBe(true);
     await expect(page).toHaveURL(/\/SystemSetup\/VatSetup\/Index/);
     await expect(page.getByRole('heading', { name: 'VAT Setup' })).toBeVisible();
-    await page.getByLabel('Search VAT rates').fill(TEST_NAME);
+    await searchList(page, 'Search VAT rates', TEST_NAME);
     await expect(row.or(page.getByText('Nothing matches')).first()).toBeVisible();
   });
 

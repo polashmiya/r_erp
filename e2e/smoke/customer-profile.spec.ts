@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -71,7 +72,7 @@ test('Customer Profile on the real server: one test customer, export, view and s
 
   await test.step('the search is done by the server', async () => {
     const search = page.waitForResponse((r) => r.url().includes('search=ZZT'));
-    await page.getByLabel('Search customers').fill(NAME);
+    await searchList(page, 'Search customers', NAME);
     await search;
     await expect(row.or(page.getByText('Nothing matches')).first()).toBeVisible();
   });
@@ -125,7 +126,7 @@ test('Customer Profile on the real server: one test customer, export, view and s
 
   await test.step('the customer ends inactive', async () => {
     await page.goto(LIST_URL);
-    await page.getByLabel('Search customers').fill(NAME);
+    await searchList(page, 'Search customers', NAME);
     await expect(row).toHaveCount(1);
     await row.getByRole('switch', { name: 'Activate', exact: true }).click();
     await expect(toast).toContainText(`“${NAME}” activated`);

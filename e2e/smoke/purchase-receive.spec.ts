@@ -1,4 +1,6 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { chooseFilter, filterChip } from '../support/list';
+import { fieldError } from '../support/form';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -67,12 +69,10 @@ test('Purchase Receive on the real server: list, view, print and a draft', async
     await expect(page.locator('tfoot')).toContainText('Total');
     await expect(page.locator('tbody').getByRole('button', { name: 'Edit' })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Show filters' }).click();
     const byBranch = page.waitForResponse((r) => /List\?.*branchId=\d/.test(r.url()));
-    await page.getByRole('combobox', { name: 'Branch' }).click();
-    await optionsOf(page).nth(1).click();
+    await chooseFilter(page, 'Branch');
     expect((await (await byBranch).json()).success).toBe(true);
-    await expect(page.getByRole('combobox', { name: 'Warehouse' })).toBeVisible();
+    await expect(filterChip(page, 'Warehouse')).toBeVisible();
   });
 
   await test.step('a received purchase can be viewed and printed but not edited', async () => {
@@ -98,9 +98,10 @@ test('Purchase Receive on the real server: list, view, print and a draft', async
     await page.goto(CREATE_URL);
     await expect(page.getByRole('combobox', { name: 'Search items' })).toBeDisabled();
     await page.getByRole('button', { name: 'Save as draft' }).click();
-    await expect(page.getByText('Supplier is required')).toBeVisible();
-    await expect(page.getByText('Add at least one item')).toBeVisible();
-    await expect(page.getByText('Challan no. is required')).toHaveCount(0);
+    const problems = page.locator('.erp-fbar').getByRole('alert');
+    await expect(problems).toContainText('Supplier is required');
+    await expect(problems).toContainText('Add at least one item');
+    await expect(problems).not.toContainText('Challan no. is required');
   });
 
   await test.step('save a draft with a discount, VAT and a free item', async () => {
@@ -116,7 +117,7 @@ test('Purchase Receive on the real server: list, view, print and a draft', async
     await page.getByRole('combobox', { name: 'VAT mode' }).click();
     await optionsOf(page).filter({ hasText: 'VAT added' }).click();
     await page.getByLabel(`VAT: ${item}`, { exact: true }).fill('5');
-    await expect(page.locator('.erp-totals .is-strong')).toContainText('378.00');
+    await expect(page.locator('.erp-fbar .is-strong')).toContainText('378.00');
 
     await page.getByRole('button', { name: `Free items: ${item}` }).click();
     const free = await addItem(page, 'Search free items');
@@ -142,7 +143,7 @@ test('Purchase Receive on the real server: list, view, print and a draft', async
     await page.getByRole('button', { name: 'Set discount, VAT or other cost' }).click();
     await page.getByLabel('Value').fill('0');
     await page.getByRole('button', { name: 'Apply' }).click();
-    await expect(page.locator('.erp-totals .is-strong')).toContainText('420.00');
+    await expect(page.locator('.erp-fbar .is-strong')).toContainText('420.00');
     await page.getByRole('button', { name: 'Save as draft' }).click();
     await expect(heading(page, code)).toBeVisible();
     await expect(page.locator('.erp-totals')).toContainText('420.00');
@@ -180,19 +181,19 @@ test('Purchase Receive with faked answers: receive from the form and from the li
     const cost = page.getByLabel(`Unit cost: ${item}`, { exact: true });
     await cost.fill('0');
     await page.keyboard.press('Control+Enter');
-    await expect(page.getByText('Challan no. is required')).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'Fix this first' })).toContainText(
+      'Challan no. is required',
+    );
 
     await page.getByLabel('Challan no.').fill('ZZT');
     await page.getByRole('combobox', { name: 'Payment type' }).click();
     await optionsOf(page).filter({ hasText: /cash/i }).first().click();
     await page.getByRole('button', { name: 'Receive', exact: true }).click();
-    await expect(page.locator('.ant-form-item-explain-error')).toContainText(
-      'Unit cost must be more than 0',
-    );
+    await expect(fieldError(page, 'Unit cost must be more than 0')).toBeVisible();
     await cost.fill('50');
   });
 
-  await test.step('a barcode and Enter adds an item once', async () => {
+  await test.step('a barcode and Enter adds an item, the second scan raises its qty', async () => {
     const search = page.getByRole('combobox', { name: 'Search items' });
     await search.click();
     await expect(optionsOf(page).nth(1)).toBeVisible();
@@ -205,7 +206,7 @@ test('Purchase Receive with faked answers: receive from the form and from the li
     await search.click();
     await search.pressSequentially(itemCode);
     await search.press('Enter');
-    await expect(toast(page)).toContainText('is already in the list');
+    await expect(toast(page)).toContainText('Qty is now 2');
     await expect(lines(page)).toHaveCount(2);
     await lines(page)
       .first()

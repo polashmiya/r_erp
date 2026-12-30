@@ -99,7 +99,7 @@ test('Journal Entry on the real server: lists, view, print, edit form and a temp
     await page.goto(`/Accounts/JournalEntryEdit?id=${row.JournalVoucherHeaderId}`);
     await expect(page.getByRole('heading', { name: `Edit ${row.Code}` })).toBeVisible();
     await expect(page.getByLabel('Voucher type')).toBeDisabled();
-    await expect(page.locator('.erp-subtable tfoot')).toContainText(
+    await expect(page.locator('.erp-fbar')).toContainText(
       row.Amount.toLocaleString('en-IN', { minimumFractionDigits: 2 }),
     );
     await page.goto('/Accounts/JournalEntryEdit?id=999999999');

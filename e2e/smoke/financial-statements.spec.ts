@@ -197,6 +197,7 @@ test('Filters that belong together, a failed report and the ledger of a supplier
   await test.step('the payment ledger of a supplier', async () => {
     await page.goto('/SystemSetup/SupplierProfile');
     await rows(page).first().click();
+    await button(page, 'Open').click();
     const asked = page.waitForRequest(/GetPartyLedgerReport\?.*typeId=2/);
     await button(page, 'Payment ledger').click();
     await asked;

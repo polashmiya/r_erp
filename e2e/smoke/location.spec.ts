@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const TEST_NAME = 'ZZT smoke location';
@@ -42,7 +43,7 @@ test('Location on the real server: list, create once, edit, duplicate and status
     expect((await response.json()).success).toBe(true);
     await expect(page.getByRole('heading', { name: 'Location', exact: true })).toBeVisible();
     const search = page.waitForResponse((r) => r.url().includes('search=ZZT'));
-    await page.getByLabel('Search locations').fill(TEST_NAME);
+    await searchList(page, 'Search locations', TEST_NAME);
     await search;
     await expect(row.or(page.getByText('Nothing matches')).first()).toBeVisible();
   });

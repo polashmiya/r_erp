@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { chooseFilter } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -19,7 +20,7 @@ const optionsOf = (page: Page) => page.locator('.ant-select-item-option:visible'
 const rows = (page: Page) => page.locator('tbody tr.ant-table-row');
 const lines = (page: Page) => page.locator('.erp-lines tbody tr');
 const qtyOf = (page: Page, name: string) => page.getByLabel(`Return qty: ${name}`, { exact: true });
-const netTotal = (page: Page) => page.locator('.erp-totals .is-strong');
+const netTotal = (page: Page) => page.locator('.erp-fbar .is-strong');
 
 async function chooseFirst(page: Page, label: string) {
   await page.getByRole('combobox', { name: label }).click();
@@ -163,22 +164,20 @@ test('Purchase Return with faked answers: with and without a GRN, edit and cance
     await first.press('Enter');
     await expect(second).toBeFocused();
     await expect(netTotal(page)).toContainText('213.00');
-    await page.getByRole('button', { name: /^Max .*GRN-ZZT-8$/ }).click();
+    await page.getByRole('button', { name: /^Return qty: .*GRN-ZZT-8: / }).click();
     await expect(second).toHaveValue('7');
 
     await page.getByRole('button', { name: 'Clear quantities' }).click();
     await expect(page.getByRole('combobox', { name: 'Supplier' })).toBeEnabled();
-    await page.getByRole('button', { name: 'Return all' }).click();
+    await page.getByRole('button', { name: 'Return all', exact: true }).click();
     await expect(first).toHaveValue('8');
     await expect(second).toHaveValue('1');
   });
 
   await test.step('picking a GRN asks for its lines and keeps what was entered', async () => {
     const asked = page.waitForRequest((r) => /ReturnableLines\?.*grnIds=7/.test(r.url()));
-    await page.getByRole('combobox', { name: 'GRN' }).click();
-    await optionsOf(page).filter({ hasText: 'GRN-ZZT-7' }).click();
+    await chooseFilter(page, 'GRN', { text: 'GRN-ZZT-7' });
     expect(new URL((await asked).url()).searchParams.get('fromDate')).toBeNull();
-    await page.getByRole('combobox', { name: 'GRN' }).press('Escape');
     await expect(qtyOf(page, 'ZZT soap GRN-ZZT-7')).toHaveValue('8');
   });
 
