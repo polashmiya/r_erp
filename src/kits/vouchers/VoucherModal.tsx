@@ -1,41 +1,38 @@
 import { Alert, Skeleton, type TableColumnsType } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DocumentPrint, DocumentStatusTag, type PrintField } from '@/kits/documents';
-import { AppIcon, AppModal, DataTable, DescriptionList, TitleCell } from '@/shared/ui';
-import { formatDate, formatDateTime, formatMoney } from '@/shared/utils';
+import { DocumentStatusTag } from '@/kits/documents';
+import {
+  AppIcon,
+  AppModal,
+  DataTable,
+  DescriptionList,
+  DetailSection,
+  Timeline,
+  TitleCell,
+  type ActionItem,
+} from '@/shared/ui';
+import { formatDate, formatDateTime } from '@/shared/utils';
 import { useVoucher } from './api';
+import { creditOf, debitOf, moneyText, sheetOf } from './rows';
 import type { VoucherDto, VoucherRef, VoucherRowDto } from './types';
+import { useVoucherInfo } from './useVoucherInfo';
+import { VoucherPrint } from './VoucherPrint';
 
-const debitOf = (row: VoucherRowDto) => Math.max(row.Amount, 0);
-const creditOf = (row: VoucherRowDto) => Math.max(-row.Amount, 0);
-const sumOf = (rows: VoucherRowDto[], amountOf: (row: VoucherRowDto) => number) =>
-  rows.reduce((sum, row) => sum + amountOf(row), 0);
-
-const money = (amount: number) => (amount ? formatMoney(amount, { symbol: false }) : '');
-
-export function VoucherModal({ voucher, onClose }: { voucher?: VoucherRef; onClose: () => void }) {
+export function VoucherModal({
+  voucher,
+  actionsOf,
+  onClose,
+}: {
+  voucher?: VoucherRef;
+  actionsOf?: (voucher: VoucherDto) => ActionItem[];
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
+  const infoOf = useVoucherInfo();
   const { data, isLoading, error } = useVoucher(voucher);
   const [printing, setPrinting] = useState(false);
-
-  const rows = [...(data?.Rows ?? [])].sort((a, b) => b.Amount - a.Amount);
-  const debit = sumOf(rows, debitOf);
-  const credit = sumOf(rows, creditOf);
-
-  const infoOf = (entry: VoucherDto): PrintField[] => [
-    [t('document.date'), formatDate(entry.TransactionDate)],
-    [t('document.branch'), entry.BranchName],
-    [t('document.createdBy'), entry.CreatedByName],
-    [t('document.createdAt'), formatDateTime(entry.CreatedAt)],
-    ...(entry.InstrumentNo
-      ? ([
-          [t('voucher.instrumentNo'), entry.InstrumentNo],
-          [t('voucher.instrumentDate'), formatDate(entry.InstrumentDate)],
-        ] as PrintField[])
-      : []),
-    [t('voucher.narration'), entry.ManualNarration || entry.Narration?.trim()],
-  ];
+  const sheet = data && sheetOf(data);
 
   const columns: TableColumnsType<VoucherRowDto> = [
     {
@@ -54,13 +51,13 @@ export function VoucherModal({ voucher, onClose }: { voucher?: VoucherRef; onClo
       key: 'debit',
       title: t('voucher.debit'),
       align: 'end',
-      render: (_value, row) => money(debitOf(row)),
+      render: (_value, row) => moneyText(debitOf(row)),
     },
     {
       key: 'credit',
       title: t('voucher.credit'),
       align: 'end',
-      render: (_value, row) => money(creditOf(row)),
+      render: (_value, row) => moneyText(creditOf(row)),
     },
   ];
 
@@ -78,6 +75,7 @@ export function VoucherModal({ voucher, onClose }: { voucher?: VoucherRef; onClo
         subtitle={data?.VoucherTypeName}
         actions={[
           { key: 'close', label: t('common.close'), variant: 'text', onClick: onClose },
+          ...((data && actionsOf?.(data)) ?? []),
           {
             key: 'print',
             label: t('document.print'),
@@ -91,8 +89,16 @@ export function VoucherModal({ voucher, onClose }: { voucher?: VoucherRef; onClo
       >
         {isLoading && <Skeleton active />}
         {error && <Alert type="error" showIcon title={error.message || t('master.failed')} />}
-        {data && (
+        {sheet && (
           <div className="erp-stack">
+            {data.RejectReason && (
+              <Alert
+                type="error"
+                showIcon
+                title={t('document.rejectReason')}
+                description={data.RejectReason}
+              />
+            )}
             <DescriptionList
               columns={2}
               items={infoOf(data).map(([label, value], index, all) => ({
@@ -104,47 +110,31 @@ export function VoucherModal({ voucher, onClose }: { voucher?: VoucherRef; onClo
             />
             <DataTable<VoucherRowDto>
               settingsKey="voucher-rows"
-              rowKey={(row) => rows.indexOf(row)}
+              rowKey={(row) => sheet.rows.indexOf(row)}
               mobileCards
               columns={columns}
-              dataSource={rows}
-              totals={{ debit: money(debit), credit: money(credit) }}
+              dataSource={sheet.rows}
+              totals={{ debit: moneyText(sheet.debit), credit: moneyText(sheet.credit) }}
             />
+            {data.AuditLog.length > 0 && (
+              <DetailSection title={t('voucher.dateChanges')}>
+                <Timeline
+                  items={data.AuditLog.map((change) => ({
+                    key: String(change.JournalVoucherAuditLogId),
+                    title: t('voucher.dateChange', {
+                      from: formatDate(change.OldTransactionDate),
+                      to: formatDate(change.NewTransactionDate),
+                    }),
+                    detail: change.Remarks,
+                    meta: `${change.ActionByName} · ${formatDateTime(change.ActionAt)}`,
+                  }))}
+                />
+              </DetailSection>
+            )}
           </div>
         )}
       </AppModal>
-      {printing && data && (
-        <DocumentPrint
-          code={data.Code}
-          title={t('voucher.printTitle', { type: data.VoucherTypeName, code: data.Code })}
-          place={[data.BranchName]}
-          info={infoOf(data)}
-          columns={[
-            { key: 'code', title: t('voucher.accountCode'), render: (row) => row.ChartOfAccCode },
-            { key: 'account', title: t('voucher.account'), render: (row) => row.ChartOfAccName },
-            { key: 'partner', title: t('voucher.partner'), render: (row) => row.PartnerName },
-            {
-              key: 'debit',
-              title: t('voucher.debit'),
-              isNumber: true,
-              render: (row) => money(debitOf(row)),
-              total: money(debit),
-            },
-            {
-              key: 'credit',
-              title: t('voucher.credit'),
-              isNumber: true,
-              render: (row) => money(creditOf(row)),
-              total: money(credit),
-            },
-          ]}
-          lines={rows}
-          amount={debit}
-          remarks={data.Remarks}
-          sums={[]}
-          onDone={() => setPrinting(false)}
-        />
-      )}
+      {printing && data && <VoucherPrint voucher={data} onDone={() => setPrinting(false)} />}
     </>
   );
 }

@@ -10,8 +10,11 @@ export const voucherResources: AppResources = {
     'voucher.debit': 'Debit',
     'voucher.credit': 'Credit',
     'voucher.narration': 'Narration',
+    'voucher.instrumentType': 'Payment type',
     'voucher.instrumentNo': 'Instrument no.',
     'voucher.instrumentDate': 'Instrument date',
+    'voucher.dateChanges': 'Date changes',
+    'voucher.dateChange': '{{from}} changed to {{to}}',
   },
   bn: {
     'voucher.title': 'ভাউচার',
@@ -22,7 +25,10 @@ export const voucherResources: AppResources = {
     'voucher.debit': 'ডেবিট',
     'voucher.credit': 'ক্রেডিট',
     'voucher.narration': 'বিবরণ',
+    'voucher.instrumentType': 'পেমেন্টের ধরন',
     'voucher.instrumentNo': 'ইনস্ট্রুমেন্ট নম্বর',
     'voucher.instrumentDate': 'ইনস্ট্রুমেন্টের তারিখ',
+    'voucher.dateChanges': 'তারিখ পরিবর্তন',
+    'voucher.dateChange': '{{from}} থেকে {{to}} করা হয়েছে',
   },
 };

@@ -108,6 +108,7 @@ const adminMenu = [
       feature('Supplier Payment', '/Accounts/SupplierPayment'),
       feature('Chart of Accounts', '/Accounts/ChartOfAccountsSetup'),
       feature('Bank Account', '/Accounts/BankAccountSetup'),
+      feature('Journal Entry', '/Accounts/JournalEntry'),
     ]),
   ]),
   module(4, 'Inventory', 'ri-archive-line', [

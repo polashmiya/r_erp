@@ -50,7 +50,7 @@ What works today:
 | Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                                  |
 | POS                | POS Counter, Counter Message, Wallet                                                                                                                                  |
 | Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval                   |
-| Accounts           | Supplier Payment (vouchers, pay by supplier or GRN), Chart of Accounts (one foldable tree), Bank Account (statement, new branch, overdraft)                           |
+| Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types, templates)                              |
 | Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                         |
 | Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default) |
 
@@ -249,7 +249,7 @@ normal screen, L a screen with many rules.
 | --- | -------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- | ------ |
 | 12  | Chart of Accounts    | `/Accounts/ChartOfAccountsSetup` | Classes, categories and account heads: create, edit, status, delete                                        | L    | Done   |
 | 13  | Bank Account         | `/Accounts/BankAccountSetup`     | List, form, details, new bank branch                                                                       | M    | Done   |
-| 14  | Journal Entry        | `/Accounts/JournalEntry`         | Six voucher types, voucher templates, change the date or delete a posted voucher, audit log                | L    | To do  |
+| 14  | Journal Entry        | `/Accounts/JournalEntry`         | Six voucher types, voucher templates, change the date or delete a posted voucher, audit log                | L    | Done   |
 | 15  | Journal Approval     | `/Accounts/JournalApproval`      | Approve pending vouchers, one or many                                                                      | M    | To do  |
 | 16  | Financial Statements | `/Accounts/FinancialStatements`  | Ledger, Trial Balance, Income Statement, Balance Sheet; also the Payment Ledger button in Supplier Profile | L    | To do  |
 
@@ -333,22 +333,22 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 
 ## Phases
 
-| Phase             | Scope                                                                                                                                                  | Status                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| P0 Kickoff        | Decisions written down, backend requests, test accounts                                                                                                | Decisions and requests written; test accounts still needed  |
-| P1 Setup          | Vite, React 19, TypeScript, lint, tests, theme and styles from the all-in-one ERP, i18n, HTTP layer, dev proxy, MSW                                    | Done                                                        |
-| P2 Auth and shell | Login (+ site code), forced change, forgot/reset, session boot, menu → sidebar, business-unit switcher, permission gate, keep-alive, sign-out, profile | Done on mocks; re-test on the real server when B-2 is live  |
-| P3 Kits           | Master-data kit on `CrudApi`, lookups with `dependsOn`, export, attachments step                                                                       | Done                                                        |
-| P4 Simple masters | UOM, Department (pilots), then VAT, Category, Sub/Minor Category, Location Group, Location, Supplier/Customer Group                                    | Done on real data                                           |
-| P5 Profiles       | Supplier, Customer, Item, Metal Profile, Wallet                                                                                                        | Done on real data                                           |
-| P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Done on real data; backup actions not verified (403)        |
-| P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Waits for the backend                                       |
-| P8 Password reset | An admin resets a user's password                                                                                                                      | Done on real data                                           |
-| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | Done; final steps (receive, approve, pay) faked in tests    |
-| P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                        |
-| P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                        |
-| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Chart of Accounts and Bank Account done; Journal Entry next |
-| P13 Reports       | 12 reports                                                                                                                                             | To do                                                       |
+| Phase             | Scope                                                                                                                                                  | Status                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| P0 Kickoff        | Decisions written down, backend requests, test accounts                                                                                                | Decisions and requests written; test accounts still needed |
+| P1 Setup          | Vite, React 19, TypeScript, lint, tests, theme and styles from the all-in-one ERP, i18n, HTTP layer, dev proxy, MSW                                    | Done                                                       |
+| P2 Auth and shell | Login (+ site code), forced change, forgot/reset, session boot, menu → sidebar, business-unit switcher, permission gate, keep-alive, sign-out, profile | Done on mocks; re-test on the real server when B-2 is live |
+| P3 Kits           | Master-data kit on `CrudApi`, lookups with `dependsOn`, export, attachments step                                                                       | Done                                                       |
+| P4 Simple masters | UOM, Department (pilots), then VAT, Category, Sub/Minor Category, Location Group, Location, Supplier/Customer Group                                    | Done on real data                                          |
+| P5 Profiles       | Supplier, Customer, Item, Metal Profile, Wallet                                                                                                        | Done on real data                                          |
+| P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Done on real data; backup actions not verified (403)       |
+| P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Waits for the backend                                      |
+| P8 Password reset | An admin resets a user's password                                                                                                                      | Done on real data                                          |
+| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | Done; final steps (receive, approve, pay) faked in tests   |
+| P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
+| P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                       |
+| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Steps 12 to 14 done; Journal Approval next                 |
+| P13 Reports       | 12 reports                                                                                                                                             | To do                                                      |
 
 ## What the shared kit already has
 

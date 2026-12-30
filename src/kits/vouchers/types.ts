@@ -11,6 +11,15 @@ export interface VoucherRowDto {
   Remarks: string | null;
 }
 
+export interface VoucherAuditLogDto {
+  JournalVoucherAuditLogId: number;
+  OldTransactionDate: string;
+  NewTransactionDate: string | null;
+  Remarks: string;
+  ActionByName: string;
+  ActionAt: string;
+}
+
 export interface VoucherDto {
   JournalVoucherHeaderId: number | null;
   SubLedgerHeaderId: number | null;
@@ -23,6 +32,9 @@ export interface VoucherDto {
   Narration: string | null;
   ManualNarration: string | null;
   Remarks: string | null;
+  BankAccountId: number | null;
+  BankChartOfAccId: number | null;
+  StrAttachmentId: string | null;
   InstrumentNo: string | null;
   InstrumentDate: string | null;
   InstrumentType: string | null;
@@ -34,6 +46,7 @@ export interface VoucherDto {
   CreatedByName: string;
   CreatedAt: string;
   Rows: VoucherRowDto[];
+  AuditLog: VoucherAuditLogDto[];
 }
 
 export interface VoucherRef {
