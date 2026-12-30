@@ -135,6 +135,9 @@ const adminMenu = [
       feature('Stock Adjustment', '/Reports/StockAdjustmentReport', READ_ONLY),
       feature('Supplier Analysis', '/Reports/SupplierAnalysisReport', READ_ONLY),
     ]),
+    subModule(61, 'Sales', 'ri-bar-chart-line', [
+      feature('Sales Analysis', '/Reports/SalesAnalysisReport', READ_ONLY),
+    ]),
   ]),
 ];
 

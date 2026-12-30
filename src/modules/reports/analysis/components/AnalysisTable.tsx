@@ -90,6 +90,7 @@ export function AnalysisTable({
       title: t(column.label),
       align: isNumeric(column) ? ('end' as const) : undefined,
       isAmount: column.isMain,
+      isTitle: column.isDrill,
       render: (_value: unknown, line: AnalysisLine) => cellOf(column, line),
     })),
   ];

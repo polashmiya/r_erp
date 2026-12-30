@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ReportPage } from '@/kits/reports';
 import { useAnalysis } from '../api';
 import { ANALYSIS_PAGE_SIZE } from '../constants';
-import { newAnalysisValues, usedValues } from '../request';
+import { idsOfRow, newAnalysisValues, usedValues } from '../request';
 import type { AnalysisReport, AnalysisValues } from '../types';
 import { AnalysisDrill, type DrillTarget } from './AnalysisDrill';
 import { AnalysisFields } from './AnalysisFields';
@@ -55,18 +55,17 @@ export function AnalysisView({ report }: { report: AnalysisReport }) {
             paging={paging}
             onPagingChange={setPaging}
             onDrill={(row) =>
-              setTarget({ id: Number(row.DimId), name: String(row.DimName).trim(), values })
+              setTarget({
+                ids: idsOfRow(report, values, row),
+                name: String(row.DimName).trim(),
+                values,
+              })
             }
           />
         )}
       </ReportPage>
       {target && (
-        <AnalysisDrill
-          key={target.id}
-          report={report}
-          target={target}
-          onClose={() => setTarget(undefined)}
-        />
+        <AnalysisDrill report={report} target={target} onClose={() => setTarget(undefined)} />
       )}
       {sheet}
     </>

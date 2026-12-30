@@ -6,20 +6,20 @@ import { AppIcon, AppModal } from '@/shared/ui';
 import { formatDate } from '@/shared/utils';
 import { useAnalysis } from '../api';
 import { ANALYSIS_PAGE_SIZE } from '../constants';
-import { drillValues } from '../request';
+import { drillValues, type idsOfRow } from '../request';
 import type { AnalysisMode, AnalysisReport, AnalysisValues } from '../types';
 import { AnalysisTable } from './AnalysisTable';
 import { useAnalysisOutput } from './useAnalysisOutput';
 
 export interface DrillTarget {
-  id: number;
+  ids: ReturnType<typeof idsOfRow>;
   name: string;
   values: AnalysisValues;
 }
 
 export function AnalysisDrill({
   report,
-  target: { id, name, values },
+  target: { ids, name, values },
   onClose,
 }: {
   report: AnalysisReport;
@@ -29,7 +29,7 @@ export function AnalysisDrill({
   const { t } = useTranslation();
   const hasDocuments = !!report.documents && values.view !== 'document';
   const [run, setRun] = useState(() => ({
-    values: drillValues(values, id, hasDocuments ? 'summary' : 'details'),
+    values: drillValues(values, ids, hasDocuments ? 'summary' : 'details'),
   }));
   const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
   const { data, error, isFetching } = useAnalysis(report, run, paging);
@@ -72,7 +72,7 @@ export function AnalysisDrill({
                 { value: 'details', label: t('analysis.items') },
               ]}
               onChange={(mode) => {
-                setRun({ values: drillValues(values, id, mode) });
+                setRun({ values: drillValues(values, ids, mode) });
                 setPaging({ ...paging, page: 1 });
               }}
             />

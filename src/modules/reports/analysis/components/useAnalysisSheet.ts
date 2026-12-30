@@ -49,8 +49,9 @@ export function useAnalysisSheet(report: AnalysisReport) {
             branchNames || t('report.allBranches'),
           ];
 
+    const labelled = columns.find((column) => column.isDrill) ?? columns[0];
     const labelOf = (column: AnalysisColumn, line: AnalysisLine) =>
-      line.kind !== 'row' && column === columns[0] ? line.label : undefined;
+      line.kind !== 'row' && column === labelled ? line.label : undefined;
     const valueOf = (column: AnalysisColumn, line: AnalysisLine) => {
       if (line.kind === 'row') return line.row[column.field];
       return line.kind === 'total' ? totalOf(column, line.sums) : undefined;

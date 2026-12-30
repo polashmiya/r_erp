@@ -15,6 +15,7 @@ import type {
   AnalysisMode,
   AnalysisPaging,
   AnalysisReport,
+  AnalysisRow,
   AnalysisValues,
   Dimension,
   FilterKey,
@@ -62,16 +63,25 @@ export function usedValues(report: AnalysisReport, values: AnalysisValues): Anal
   };
 }
 
+export function idsOfRow({ rowIds }: AnalysisReport, { view }: AnalysisValues, row: AnalysisRow) {
+  const fields = rowIds ?? { [idFilterOf(view)]: 'DimId' };
+  return Object.fromEntries(
+    Object.entries(fields)
+      .filter(([, field]) => row[field])
+      .map(([filter, field]) => [filter, [Number(row[field])]]),
+  );
+}
+
 export const drillValues = (
   values: AnalysisValues,
-  id: number,
+  ids: Partial<Record<FilterKey, number[]>>,
   mode: AnalysisMode,
 ): AnalysisValues => ({
   ...pick(values, [...FILTER_KEYS]),
   period: values.period,
   view: mode === 'summary' ? 'document' : values.view,
   mode,
-  [idFilterOf(values.view)]: [id],
+  ...ids,
 });
 
 export function toAnalysisRequest(
@@ -80,7 +90,7 @@ export function toAnalysisRequest(
   { page, pageSize }: AnalysisPaging,
 ) {
   if (mode === 'movement') return { adjustmentId: filters.documentIds?.[0], fromDate, toDate };
-  const { documents, noIds = '' } = report;
+  const { documents, noIds = '', viewParam = 'viewByTypeId' } = report;
   const paramOf = (key: FilterKey) => (key === 'documentIds' && documents?.param) || key;
   const idOf = (ids?: AnalysisReport['views'], dimension?: Dimension) =>
     (dimension && ids?.[dimension]) ?? 0;
@@ -95,7 +105,7 @@ export function toAnalysisRequest(
     };
   return {
     ...idsOf(report.filters ?? FILTER_KEYS),
-    viewByTypeId: idOf(report.views, view),
+    [viewParam]: idOf(report.views, view),
     groupByTypeId: idOf(report.groups, group),
     filterByTypeId: measure ?? 0,
     filterByMinValue: (measure && min) ?? ANY_MIN,

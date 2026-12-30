@@ -17,7 +17,8 @@ export function cellOf<T>(column: ColumnType<T>, row: T, index: number): ReactNo
 }
 
 export function partsOf<T>(columns: ColumnType<T>[]) {
-  const [title, ...rest] = columns;
+  const title = columns.find((column) => column.isTitle) ?? columns[0];
+  const rest = columns.filter((column) => column !== title);
   const status = rest.find((column) => STATUS_COLUMN_KEYS.includes(String(column.key)));
   const amount = rest.find((column) => column.isAmount);
   return {

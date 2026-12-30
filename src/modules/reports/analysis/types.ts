@@ -48,8 +48,10 @@ export interface AnalysisReport {
   users?: string;
   filters?: readonly FilterKey[];
   noIds?: string;
+  viewParam?: string;
   maxSuppliers?: number;
-  toRow?: (row: AnalysisRow) => AnalysisRow;
+  rowIds?: Partial<Record<FilterKey, string>>;
+  toRow?: (row: AnalysisRow, shape: Pick<AnalysisValues, 'view' | 'group'>) => AnalysisRow;
   views: Partial<Record<Dimension, number>>;
   groups: Partial<Record<Dimension, number>>;
   groupsOf: (view: Dimension) => Dimension[];

@@ -69,6 +69,10 @@ export const analysisResources: AppResources = {
     'analysis.bySupplier.subtitle':
       'What came in, what went out and what is left of each supplier. Stock that goes out has a minus sign',
 
+    'analysis.sales.title': 'Sales analysis',
+    'analysis.sales.subtitle':
+      'What was sold, at what cost, discount and VAT, and with what gross margin (GM)',
+
     'analysis.DimDeptName': 'Department',
     'analysis.DimCatName': 'Category',
     'analysis.DimSubCatName': 'Sub category',
@@ -165,6 +169,12 @@ export const analysisResources: AppResources = {
     'analysis.Stock': 'Stock',
     'analysis.StockAmtCost': 'Stock at cost',
     'analysis.StockAmtSale': 'Stock at sale price',
+    'analysis.QTY': 'Quantity',
+    'analysis.CostAmt': 'Cost',
+    'analysis.GrossSaleAmt': 'Gross sale',
+    'analysis.NetSaleAmt': 'Net sale',
+    'analysis.GMgross': 'GM (gross)',
+    'analysis.GMnet': 'GM (net)',
   },
   bn: {
     'analysis.viewBy': 'কী অনুযায়ী',
@@ -231,6 +241,9 @@ export const analysisResources: AppResources = {
     'analysis.bySupplier.title': 'সাপ্লায়ার বিশ্লেষণ',
     'analysis.bySupplier.subtitle':
       'প্রতি সাপ্লায়ারের কী এসেছে, কী গেছে এবং কী বাকি আছে। স্টক থেকে কমলে বিয়োগ চিহ্ন থাকে',
+
+    'analysis.sales.title': 'বিক্রয় বিশ্লেষণ',
+    'analysis.sales.subtitle': 'কী বিক্রি হয়েছে, তার খরচ, ছাড় ও ভ্যাট কত এবং গ্রস মার্জিন (জিএম) কত',
 
     'analysis.DimDeptName': 'বিভাগ',
     'analysis.DimCatName': 'ক্যাটাগরি',
@@ -328,5 +341,11 @@ export const analysisResources: AppResources = {
     'analysis.Stock': 'স্টক',
     'analysis.StockAmtCost': 'স্টকের খরচ',
     'analysis.StockAmtSale': 'স্টকের বিক্রয়মূল্য',
+    'analysis.QTY': 'পরিমাণ',
+    'analysis.CostAmt': 'খরচ',
+    'analysis.GrossSaleAmt': 'মোট বিক্রি',
+    'analysis.NetSaleAmt': 'নিট বিক্রি',
+    'analysis.GMgross': 'জিএম (মোট)',
+    'analysis.GMnet': 'জিএম (নিট)',
   },
 };

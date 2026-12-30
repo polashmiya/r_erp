@@ -25,6 +25,7 @@ declare module 'antd/es/table/interface' {
   interface ColumnType {
     isCopy?: boolean;
     isAmount?: boolean;
+    isTitle?: boolean;
   }
 }
 

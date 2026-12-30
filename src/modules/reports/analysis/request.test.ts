@@ -1,12 +1,14 @@
 import { expect, it } from 'vitest';
 import { itemDisposal } from './reports/item-disposal';
 import { purchaseReceived as report } from './reports/purchase-received';
+import { salesAnalysis } from './reports/sales-analysis';
 import { stockAdjustment } from './reports/stock-adjustment';
 import { supplierAnalysis } from './reports/supplier-analysis';
 import {
   drillValues,
   endingOn,
   fittingValues,
+  idsOfRow,
   newAnalysisValues,
   toAnalysisRequest,
   usedValues,
@@ -68,14 +70,14 @@ it('sends no range without a limit', () => {
 
 it('opens one row with the same place and period, without group and limit', () => {
   const used = usedValues(report, values);
-  expect(drillValues(used, 9, 'summary')).toEqual({
+  expect(drillValues(used, idsOfRow(report, used, { DimId: 9 }), 'summary')).toEqual({
     period: values.period,
     view: 'document',
     mode: 'summary',
     branchIds: [1, 3],
     categoryIds: [9],
   });
-  expect(drillValues(used, 9, 'details')).toMatchObject({ view: 'category', mode: 'details' });
+  expect(drillValues(used, {}, 'details')).toMatchObject({ view: 'category', mode: 'details' });
 });
 
 it('asks for whole months with the place only', () => {
@@ -101,6 +103,21 @@ it('asks for the stock movement of one adjustment and nothing else', () => {
     toDate: '2026-09-30',
   });
   expect(endingOn('2026-08-22T00:00:00')).toEqual(['2026-07-24', '2026-08-22']);
+});
+
+it('opens a sales row with every id it has, and keeps the view', () => {
+  const used = usedValues(salesAnalysis, { ...values, supplierIds: [5, 6] });
+  const row = { SupplierId: 6, DepartmentId: 1, CategoryId: 7, SubCategoryId: 0 };
+  const drill = drillValues(used, idsOfRow(salesAnalysis, used, row), 'details');
+  expect(toAnalysisRequest(salesAnalysis, drill, paging)).toMatchObject({
+    supplierIds: '6',
+    departmentIds: '1',
+    categoryIds: '7',
+    subCategoryIds: '',
+    basedOnTypeId: 2,
+    groupByTypeId: 0,
+    isDetails: true,
+  });
 });
 
 it('sends 0 for every place and one supplier only for the items', () => {

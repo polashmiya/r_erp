@@ -10,19 +10,32 @@ import {
   setPeriod,
   sumOf,
   totals,
+  view,
 } from '../support/report';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
 
 const BY_SUPPLIER = 'GetSupplierAnalysisReport';
+const SALES = 'GetSalesAnalysisReport';
 const MOVED_PERIOD = ['1 Aug 2026', '31 Aug 2026'];
+const SALES_PERIOD = ['1 Sep 2026', '30 Sep 2026'];
 
 interface SupplierRow {
   SupplierID: number;
   SupplierName: string;
   SoldAmtSale: number;
   RcvAmt: number;
+}
+
+interface SalesRow {
+  TotalRecords: number;
+  DepartmentId: number;
+  CategoryId: number;
+  Category: string;
+  SupplierId: number;
+  Supplier: string;
+  NetSaleAmt: number;
 }
 
 test.skip(!hasAccount, NEEDS_ACCOUNT);
@@ -89,5 +102,60 @@ test('Supplier analysis on the real server agrees with its answers', async ({ pa
     await button(page, 'View').click();
     expect((await details).url()).toMatch(/supplierIds=\d+&/);
     await expect(page.getByRole('columnheader', { name: 'Average cost' })).toBeVisible();
+  });
+});
+
+test('Sales analysis on the real server agrees with its answers', async ({ page }) => {
+  await page.goto('/Reports/SalesAnalysisReport');
+  await setPeriod(page, SALES_PERIOD);
+
+  await test.step('categories with the items behind one of them', async () => {
+    await choose(page, 'View by', 'Category');
+    const answer = await view<SalesRow[]>(page, SALES);
+    const { Category, CategoryId, DepartmentId, NetSaleAmt } = answer[0]!;
+    await expect(totals(page)).toContainText(money(sumOf(answer, 'NetSaleAmt')));
+    const items = asks(
+      page,
+      SALES,
+      `departmentIds=${DepartmentId}&categoryIds=${CategoryId}&`,
+      'isDetails=true',
+    );
+    await rows(page).first().locator('.erp-linkbtn').click();
+    await items;
+    await expect(dialog(page)).toContainText(Category);
+    await expect(dialog(page).locator('tbody tr.ant-table-row').first()).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Close', exact: true }).last().click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(NetSaleAmt).toBeGreaterThan(0);
+  });
+
+  await test.step('suppliers grouped by category, limited, print and Excel', async () => {
+    await choose(page, 'View by', 'Supplier');
+    await choose(page, 'Group by', 'Category');
+    await choose(page, 'Limit by', 'Net sale');
+    await page.getByLabel('From', { exact: true }).fill('100000');
+    const answer = await view<SalesRow[]>(page, SALES);
+    expect(Math.min(...answer.map((row) => row.NetSaleAmt))).toBeGreaterThanOrEqual(100_000);
+    const groups = new Set(answer.map((row) => row.Category)).size;
+    await expect(rows(page).filter({ hasText: 'Subtotal' })).toHaveCount(groups);
+
+    await button(page, 'Print').click();
+    await expect.poll(() => printed(page)).toContain('Sales analysis summary');
+    expect(await printed(page)).toContain('Grouped by Category');
+    const download = page.waitForEvent('download');
+    await button(page, 'Export').click();
+    expect((await download).suggestedFilename()).toMatch(/^SalesAnalysis_\d{8}\.xlsx$/);
+  });
+
+  await test.step('item by item, for one department', async () => {
+    await choose(page, 'Show', 'Details');
+    await page.getByRole('combobox', { name: 'Department', exact: true }).click();
+    await page.locator('.ant-select-item-option:visible').first().click();
+    await page.keyboard.press('Escape');
+    const request = asks(page, SALES, 'isDetails=true');
+    await button(page, 'View').click();
+    expect((await request).url()).toMatch(/departmentIds=\d+&/);
+    await expect(page.getByRole('columnheader', { name: 'Barcode' })).toBeVisible();
+    await expect(totals(page)).toBeVisible();
   });
 });

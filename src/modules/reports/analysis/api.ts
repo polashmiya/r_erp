@@ -34,7 +34,7 @@ export async function fetchAnalysis(
   const [first] = rows;
   if (first?.ErrorMessage) throw new ApiError(String(first.ErrorMessage));
   return {
-    rows: report.toRow ? rows.map(report.toRow) : rows,
+    rows: rows.map((row) => report.toRow?.(row, values) ?? row),
     total: Math.max(Number(first?.TotalRecords ?? 0), rows.length),
   };
 }

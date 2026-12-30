@@ -25,19 +25,23 @@ export const documentNo = (field: string, documentId: string): AnalysisColumn =>
   documentId,
 });
 
-const share = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0);
-
-export const profitOf = (cost: number, sale: number) => ({
-  CostGP: share(sale - cost, cost),
-  SaleGP: share(sale - cost, sale),
+export const percent = (field: string, totalOf: (sums: Sums) => number): AnalysisColumn => ({
+  ...text(field),
+  format: 'percent',
+  totalOf,
 });
 
-export const profitShares = (cost: string, sale: string): AnalysisColumn[] =>
-  (['CostGP', 'SaleGP'] as const).map((field) => ({
-    ...text(field),
-    format: 'percent',
-    totalOf: (sums) => profitOf(sums[cost]!, sums[sale]!)[field],
-  }));
+export const shareOf = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0);
+
+export const profitOf = (cost: number, sale: number) => ({
+  CostGP: shareOf(sale - cost, cost),
+  SaleGP: shareOf(sale - cost, sale),
+});
+
+export const profitShares = (cost: string, sale: string) =>
+  (['CostGP', 'SaleGP'] as const).map((field) =>
+    percent(field, (sums) => profitOf(sums[cost]!, sums[sale]!)[field]),
+  );
 
 const DIMENSION_FILTERS: Record<Dimension, FilterKey[]> = {
   document: ['documentIds'],

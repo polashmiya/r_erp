@@ -53,7 +53,7 @@ What works today:
 | Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types), Journal Approval, Financial Statements |
 | Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                         |
 | Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default) |
-| Reports            | Purchase Received, Purchase Return, Item Disposal, Stock Adjustment (views, groups, summary, details, month by month, stock movement), Supplier Analysis              |
+| Reports            | Purchase Received and Return, Item Disposal, Stock Adjustment, Supplier Analysis, Sales Analysis (views, groups, details behind a name)                               |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -262,7 +262,7 @@ normal screen, L a screen with many rules.
 | 19  | Item Disposal       | `/Reports/ItemDisposalReport`     | M    | Done   |
 | 20  | Stock Adjustment    | `/Reports/StockAdjustmentReport`  | M    | Done   |
 | 21  | Supplier Analysis   | `/Reports/SupplierAnalysisReport` | M    | Done   |
-| 22  | Sales Analysis      | `/Reports/SalesAnalysisReport`    | M    | To do  |
+| 22  | Sales Analysis      | `/Reports/SalesAnalysisReport`    | M    | Done   |
 | 23  | Profit/Loss         | `/Reports/NetProfitLossReport`    | M    | To do  |
 | 24  | Discount            | `/Reports/DiscountReport`         | M    | To do  |
 | 25  | Customer Analysis   | `/Reports/CustomerAnalysis`       | M    | To do  |
@@ -353,7 +353,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                       |
 | P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Done; vouchers and approvals faked in tests                |
-| P13 Reports       | 12 reports                                                                                                                                             | 5 of 12 done                                               |
+| P13 Reports       | 12 reports                                                                                                                                             | 6 of 12 done                                               |
 
 ## What the shared kit already has
 
@@ -389,7 +389,7 @@ Change a look or a behaviour in the shared piece below and every screen follows.
 | Styles of all of the above                                | `src/shared/styles/documents.css`                                                 |
 
 - On a phone every list is rows without gaps (`CardList`): title and two facts at the start, the
-  `isAmount` column and the status at the end, the pager fixed at the bottom. Other numbers get
+  `isAmount` column and the status at the end (`isTitle` picks another title than the first column), the pager fixed at the bottom. Other numbers get
   their column name in front. `mobileCards={false}` shows the table instead.
 - Above the rows on a phone: the title with `⋮` and `+`, search with a sort button, status tabs and
   one filter line. The line opens a sheet with all filters and one View button. `⋮` of a row opens
