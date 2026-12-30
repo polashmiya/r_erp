@@ -11,9 +11,10 @@ export type Dimension =
   | 'category'
   | 'subCategory'
   | 'minorCategory'
-  | 'item';
+  | 'item'
+  | 'month';
 
-export type AnalysisMode = 'summary' | 'details';
+export type AnalysisMode = 'summary' | 'details' | 'months';
 
 export type AnalysisRow = Record<string, string | number | null | undefined>;
 
@@ -22,7 +23,7 @@ export type Sums = Record<string, number>;
 export interface AnalysisColumn {
   field: string;
   label: string;
-  format?: 'date' | 'money' | 'quantity' | 'percent';
+  format?: 'date' | 'month' | 'money' | 'quantity' | 'percent';
   isSum?: boolean;
   isOptional?: boolean;
   isMain?: boolean;
@@ -34,6 +35,7 @@ export interface AnalysisColumn {
 export interface AnalysisMeasure {
   id: number;
   label: string;
+  isCount?: boolean;
 }
 
 export interface AnalysisReport {
@@ -41,7 +43,7 @@ export interface AnalysisReport {
   location: string;
   fileName: string;
   url: string;
-  documents: { url: string; param: string; field: string; viewPath: string };
+  documents: { url: string; param: string; field: string; viewPath: string; idField?: string };
   users?: string;
   views: Partial<Record<Dimension, number>>;
   groups: Partial<Record<Dimension, number>>;
@@ -50,7 +52,13 @@ export interface AnalysisReport {
   documentColumns: AnalysisColumn[];
   countColumn: AnalysisColumn;
   amountColumns: AnalysisColumn[];
+  itemColumns?: AnalysisColumn[];
   detailColumns: AnalysisColumn[];
+  months?: {
+    url: string;
+    views: Partial<Record<Dimension, number>>;
+    columns: AnalysisColumn[];
+  };
 }
 
 export type AnalysisValues = Partial<Record<FilterKey, number[]>> & {

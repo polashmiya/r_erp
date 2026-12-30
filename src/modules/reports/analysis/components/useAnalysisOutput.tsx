@@ -9,7 +9,7 @@ import { downloadXlsx } from '@/shared/utils';
 import { fetchAnalysis } from '../api';
 import { totalOf } from '../columns';
 import { ALL_ROWS } from '../constants';
-import { formatValue, isNumeric } from '../format';
+import { formatValue, isDate, isNumeric } from '../format';
 import type { AnalysisLine, AnalysisReport, AnalysisRow, AnalysisValues } from '../types';
 import { useAnalysisSheet } from './useAnalysisSheet';
 
@@ -42,7 +42,7 @@ export function useAnalysisOutput(report: AnalysisReport, name?: string) {
           ...columns.map((column) => ({
             header: t(column.label),
             value: (line: AnalysisLine) =>
-              column.format === 'date' ? textOf(column, line) : valueOf(column, line),
+              isDate(column) ? textOf(column, line) : valueOf(column, line),
           })),
         ],
         { heading: [title, headingOf(details).join(' · ')], isBold: (line) => line.kind !== 'row' },

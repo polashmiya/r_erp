@@ -10,6 +10,8 @@ export const paths = {
   catalogDesignEdit: '/Production/CatalogDesignEdit',
   purchaseReceiveView: '/Procurement/PurchaseReceiveView',
   purchaseReturnView: '/Procurement/PurchaseReturnView',
+  itemDisposeView: '/Inventory/ItemDisposeView',
+  stockAdjustmentView: '/Inventory/StockAdjustmentView',
 } as const;
 
 export const guestPaths: string[] = [

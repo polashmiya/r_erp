@@ -20,6 +20,12 @@ export const itemsBySupplier: AnalysisRow[] = [
   row({ GrpName: 'Rice Mill', DimName: 'Bran', ReceiveQty: 2, NetPayable: 20, SalesAmount: 100 }),
 ];
 
+export const months: AnalysisRow[] = [
+  { MonthKey: '2026-02', GroupName: 'Rice', DisposeQty: -2 },
+  { MonthKey: '2026-02', GroupName: 'Oil', DisposeQty: -1 },
+  { MonthKey: '2026-11', GroupName: 'Rice', DisposeQty: -4 },
+];
+
 export const details: AnalysisRow[] = [
   { GRNNo: 'GRN-1', Department: 'Grocery', Category: 'Rice', ItemName: 'Miniket', NetPayable: 80 },
   { GRNNo: 'GRN-2', Department: 'Grocery', Category: 'Oil', ItemName: 'Soyabean', NetPayable: 50 },

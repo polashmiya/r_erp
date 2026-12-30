@@ -1,10 +1,12 @@
+import { paths } from '@/config/paths';
+
 export const STOCK_CHANGES = {
   itemDispose: {
     typeId: 29,
     list: '/Inventory/ItemDispose',
     create: '/Inventory/ItemDisposeCreate',
     edit: '/Inventory/ItemDisposeEdit',
-    view: '/Inventory/ItemDisposeView',
+    view: paths.itemDisposeView,
     exportFile: 'Item_Dispose',
   },
   stockAdjustment: {
@@ -12,7 +14,7 @@ export const STOCK_CHANGES = {
     list: '/Inventory/StockAdjustment',
     create: '/Inventory/StockAdjustmentCreate',
     edit: '/Inventory/StockAdjustmentEdit',
-    view: '/Inventory/StockAdjustmentView',
+    view: paths.stockAdjustmentView,
     exportFile: 'Stock_Adjustment',
   },
 } as const;

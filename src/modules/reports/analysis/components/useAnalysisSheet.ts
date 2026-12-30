@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useBranchOptions } from '@/kits/lookups';
+import { MONTH_FORMAT } from '@/kits/reports';
 import { formatDate } from '@/shared/utils';
 import { columnsOf, dimensionLabel, filledColumns, sumRows, totalOf } from '../columns';
 import { formatValue } from '../format';
@@ -25,9 +26,10 @@ export function useAnalysisSheet(report: AnalysisReport) {
     const measure = report.measures.find(({ id }) => id === values.measure);
     const { view, group, mode, min, max } = values;
 
+    const labelOf = (column: AnalysisColumn, line: AnalysisLine) =>
+      line.kind !== 'row' && column === columns[0] ? line.label : undefined;
     const valueOf = (column: AnalysisColumn, line: AnalysisLine) => {
       if (line.kind === 'row') return line.row[column.field];
-      if (column === columns[0]) return line.label;
       return line.kind === 'total' ? totalOf(column, line.sums) : undefined;
     };
 
@@ -35,16 +37,19 @@ export function useAnalysisSheet(report: AnalysisReport) {
       columns,
       lines: toLines(report, values, columns, rows, t('analysis.subtotal'), before),
       sums: sumRows(columns, rows),
-      valueOf,
+      valueOf: (column: AnalysisColumn, line: AnalysisLine) =>
+        labelOf(column, line) ?? valueOf(column, line),
       textOf: (column: AnalysisColumn, line: AnalysisLine) => {
         const value = valueOf(column, line);
-        return value === undefined ? '' : formatValue(column, value);
+        return labelOf(column, line) ?? (value === undefined ? '' : formatValue(column, value));
       },
       title: t(`analysis.title.${mode}`, { report: t(`analysis.${report.key}.title`) }),
       details: [
-        values.period.map((date) => formatDate(date)).join(' – '),
+        values.period
+          .map((date) => formatDate(date, mode === 'months' ? MONTH_FORMAT : undefined))
+          .join(' – '),
         branchNames || t('report.allBranches'),
-        mode === 'summary' && t('analysis.viewedBy', { name: t(dimensionLabel(report, view)) }),
+        mode !== 'details' && t('analysis.viewedBy', { name: t(dimensionLabel(report, view)) }),
         group && t('analysis.groupedBy', { name: t(dimensionLabel(report, group)) }),
         measure &&
           t('analysis.limitedTo', {

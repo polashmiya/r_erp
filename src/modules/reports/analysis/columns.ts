@@ -1,6 +1,7 @@
-import { CLASS_FILTERS, PARENT_FIELDS } from './constants';
+import { CLASS_FILTERS, PARENT_FIELDS, PLACE_FILTERS } from './constants';
 import type {
   AnalysisColumn,
+  AnalysisMode,
   AnalysisReport,
   AnalysisRow,
   AnalysisValues,
@@ -13,6 +14,7 @@ const labelOf = (field: string) => `analysis.${field}`;
 
 export const text = (field: string, label = labelOf(field)): AnalysisColumn => ({ field, label });
 export const date = (field: string): AnalysisColumn => ({ ...text(field), format: 'date' });
+export const month = (field: string): AnalysisColumn => ({ ...text(field), format: 'month' });
 export const price = (field: string): AnalysisColumn => ({ ...text(field), format: 'money' });
 export const stock = (field: string): AnalysisColumn => ({ ...text(field), format: 'quantity' });
 export const money = (field: string): AnalysisColumn => ({ ...price(field), isSum: true });
@@ -46,9 +48,24 @@ const DIMENSION_FILTERS: Record<Dimension, FilterKey[]> = {
   subCategory: CLASS_FILTERS.slice(0, 3),
   minorCategory: [...CLASS_FILTERS],
   item: [...CLASS_FILTERS, 'itemIds'],
+  month: [],
 };
 
-export const filtersOf = (view: Dimension) => DIMENSION_FILTERS[view];
+type Shape = Pick<AnalysisValues, 'view' | 'mode' | 'group'>;
+
+export const filtersOf = ({ view, mode }: Shape): FilterKey[] => [
+  ...PLACE_FILTERS,
+  ...(mode === 'months' ? [] : DIMENSION_FILTERS[view]),
+];
+
+export const viewsOf = (report: AnalysisReport, mode: AnalysisMode) =>
+  Object.keys((mode === 'months' && report.months?.views) || report.views) as Dimension[];
+
+export const groupsOf = (report: AnalysisReport, { view, mode }: Shape): Dimension[] =>
+  mode === 'months' ? ['month', view] : report.groupsOf(view);
+
+export const measuresOf = (report: AnalysisReport, view: Dimension) =>
+  report.measures.filter(({ isCount }) => !isCount || view !== 'document');
 
 export const idFilterOf = (view: Dimension) => DIMENSION_FILTERS[view].at(-1)!;
 
@@ -73,18 +90,27 @@ export const filterLabel = (report: AnalysisReport, filter: FilterKey) => {
   return dimension ? dimensionLabel(report, dimension) : `analysis.${filter}`;
 };
 
-export function columnsOf(
-  report: AnalysisReport,
-  { view, mode }: Pick<AnalysisValues, 'view' | 'mode'>,
-): AnalysisColumn[] {
+export function columnsOf(report: AnalysisReport, { view, mode, group }: Shape): AnalysisColumn[] {
   if (mode === 'details') return report.detailColumns;
-  const name = text('DimName', dimensionLabel(report, view));
+  const label = dimensionLabel(report, view);
+  if (mode === 'months')
+    return [
+      ...(group === 'month' ? [] : [month('MonthKey')]),
+      ...(group === view ? [] : [text('GroupName', label)]),
+      ...(report.months?.columns ?? []),
+    ];
+  const name = text('DimName', label);
   if (view === 'document')
-    return [{ ...name, documentId: 'DimId' }, ...report.documentColumns, ...report.amountColumns];
-  const parents = isClass(view) ? PARENT_FIELDS.slice(0, filtersOf(view).length - 1) : [];
+    return [
+      { ...name, documentId: report.documents.idField ?? 'DimId', isDrill: true },
+      ...report.documentColumns,
+      ...report.amountColumns,
+    ];
+  const parents = isClass(view) ? PARENT_FIELDS.slice(0, DIMENSION_FILTERS[view].length - 1) : [];
   return [
     ...parents.map((field) => ({ ...text(field), isOptional: true })),
     { ...name, isDrill: true },
+    ...(view === 'item' ? (report.itemColumns ?? []) : []),
     report.countColumn,
     ...report.amountColumns,
   ];

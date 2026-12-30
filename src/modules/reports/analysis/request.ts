@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { API_DATE_FORMAT } from '@/shared/utils';
-import { filtersOf, idFilterOf } from './columns';
+import { filtersOf, groupsOf, idFilterOf, measuresOf, viewsOf } from './columns';
 import { ANY_MAX, ANY_MIN, FILTER_KEYS, PLACE_FILTERS } from './constants';
 import type {
   AnalysisMode,
@@ -19,15 +19,28 @@ export function newAnalysisValues(): AnalysisValues {
 const pick = (values: AnalysisValues, keys: FilterKey[]) =>
   Object.fromEntries(keys.filter((key) => values[key]?.length).map((key) => [key, values[key]]));
 
-export function usedValues(report: AnalysisReport, values: AnalysisValues): AnalysisValues {
+export function fittingValues(report: AnalysisReport, values: AnalysisValues) {
+  const { mode, group } = values;
+  const views = viewsOf(report, mode);
+  const view = views.includes(values.view) ? values.view : views[0]!;
+  const isKept = !!group && groupsOf(report, { view, mode }).includes(group);
+  const measure = measuresOf(report, view).find(({ id }) => id === values.measure)?.id;
+  return {
+    view,
+    group: isKept ? group : mode === 'months' ? ('month' as const) : undefined,
+    measure,
+  };
+}
+
+export function usedValues(values: AnalysisValues): AnalysisValues {
   const { period, view, mode, group, measure, min, max } = values;
   return {
     period,
     view,
     mode,
-    ...(group && report.groupsOf(view).includes(group) && { group }),
-    ...(measure && { measure, min, max }),
-    ...pick(values, [...PLACE_FILTERS, ...filtersOf(view)]),
+    ...(group && { group }),
+    ...(measure && mode !== 'months' && { measure, min, max }),
+    ...pick(values, filtersOf(values)),
   };
 }
 
@@ -49,10 +62,19 @@ export function toAnalysisRequest(
   { page, pageSize }: AnalysisPaging,
 ) {
   const paramOf = (key: FilterKey) => (key === 'documentIds' ? report.documents.param : key);
-  const idOf = (ids: AnalysisReport['views'], dimension?: Dimension) =>
-    (dimension && ids[dimension]) ?? 0;
+  const idOf = (ids?: AnalysisReport['views'], dimension?: Dimension) =>
+    (dimension && ids?.[dimension]) ?? 0;
+  const idsOf = (keys: readonly FilterKey[]) =>
+    Object.fromEntries(keys.map((key) => [paramOf(key), filters[key]?.join(',') ?? '']));
+  if (mode === 'months')
+    return {
+      ...idsOf(PLACE_FILTERS),
+      summaryTypeId: idOf(report.months?.views, view),
+      fromDate,
+      toDate,
+    };
   return {
-    ...Object.fromEntries(FILTER_KEYS.map((key) => [paramOf(key), filters[key]?.join(',') ?? ''])),
+    ...idsOf(FILTER_KEYS),
     viewByTypeId: idOf(report.views, view),
     groupByTypeId: idOf(report.groups, group),
     filterByTypeId: measure ?? 0,

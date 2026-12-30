@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { columnsOf, filledColumns, sumRows, totalOf } from './columns';
-import { details, itemsBySupplier, receives } from './fixtures';
+import { details, itemsBySupplier, months, receives } from './fixtures';
 import { toLines } from './lines';
+import { itemDisposal } from './reports/item-disposal';
 import { purchaseReceived as report } from './reports/purchase-received';
 
 const linesOf = (
@@ -26,6 +27,25 @@ it('groups the details by the whole path of the item classes', () => {
     'Grocery › Oil',
     'Grocery › Rice',
   ]);
+});
+
+it('groups the months in their own order, or by the name of the view', () => {
+  const headings = (group: 'month' | 'category') =>
+    toLines(itemDisposal, { mode: 'months', group }, [], months, 'Subtotal')
+      .filter((line) => line.kind === 'group')
+      .map((line) => line.label);
+  expect(headings('month')).toEqual(['Feb 2026', 'Nov 2026']);
+  expect(headings('category')).toEqual(['Oil', 'Rice']);
+});
+
+it('leaves out the column that the months are grouped by', () => {
+  const fieldsOf = (group?: 'month' | 'category') =>
+    columnsOf(itemDisposal, { view: 'category', mode: 'months', group })
+      .slice(0, 2)
+      .map((column) => column.field);
+  expect(fieldsOf()).toEqual(['MonthKey', 'GroupName']);
+  expect(fieldsOf('month')).toEqual(['GroupName', 'DisposeQty']);
+  expect(fieldsOf('category')).toEqual(['MonthKey', 'DisposeQty']);
 });
 
 it('keeps the order of the server without a group', () => {

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
+import { itemDisposal } from './reports/item-disposal';
 import { purchaseReceived as report } from './reports/purchase-received';
-import { drillValues, toAnalysisRequest, usedValues } from './request';
+import { drillValues, fittingValues, toAnalysisRequest, usedValues } from './request';
 import type { AnalysisValues } from './types';
 
 const values: AnalysisValues = {
@@ -17,7 +18,7 @@ const values: AnalysisValues = {
 const paging = { page: 2, pageSize: 50 };
 
 it('sends the filters of the chosen view and leaves out the others', () => {
-  const request = toAnalysisRequest(report, usedValues(report, values), paging);
+  const request = toAnalysisRequest(report, usedValues(values), paging);
   expect(request).toMatchObject({
     branchIds: '1,3',
     categoryIds: '7',
@@ -36,9 +37,19 @@ it('sends the filters of the chosen view and leaves out the others', () => {
   });
 });
 
-it('drops a group that the view does not know, and a limit without a measure', () => {
-  const used = usedValues(report, { ...values, group: 'item', measure: undefined });
-  expect(used).not.toHaveProperty('group');
+it('keeps only the group and the limit that fit the view', () => {
+  expect(fittingValues(report, values)).toEqual({
+    view: 'category',
+    group: 'supplier',
+    measure: 4,
+  });
+  expect(fittingValues(report, { ...values, group: 'item' }).group).toBeUndefined();
+  const byDispose = { ...values, view: 'document' as const, measure: 3 };
+  expect(fittingValues(itemDisposal, byDispose).measure).toBeUndefined();
+});
+
+it('sends no range without a limit', () => {
+  const used = usedValues({ ...values, group: undefined, measure: undefined });
   expect(toAnalysisRequest(report, used, paging)).toMatchObject({
     groupByTypeId: 0,
     filterByTypeId: 0,
@@ -47,7 +58,7 @@ it('drops a group that the view does not know, and a limit without a measure', (
 });
 
 it('opens one row with the same place and period, without group and limit', () => {
-  const used = usedValues(report, values);
+  const used = usedValues(values);
   expect(drillValues(used, 9, 'summary')).toEqual({
     period: values.period,
     view: 'document',
@@ -56,4 +67,17 @@ it('opens one row with the same place and period, without group and limit', () =
     categoryIds: [9],
   });
   expect(drillValues(used, 9, 'details')).toMatchObject({ view: 'category', mode: 'details' });
+});
+
+it('asks for whole months with the place only', () => {
+  const byMonth = { ...values, mode: 'months' as const, group: undefined };
+  const { view, group } = fittingValues(itemDisposal, { ...byMonth, view: 'item' });
+  expect({ view, group }).toEqual({ view: 'category', group: 'month' });
+  expect(toAnalysisRequest(itemDisposal, usedValues(byMonth), paging)).toEqual({
+    branchIds: '1,3',
+    warehouseIds: '',
+    summaryTypeId: 2,
+    fromDate: '2026-09-01',
+    toDate: '2026-09-30',
+  });
 });

@@ -5,7 +5,7 @@ import { DataTable, SERIAL_COLUMN_KEY, SERIAL_COLUMN_WIDTH } from '@/shared/ui';
 import type { AnalysisPage } from '../api';
 import { totalOf } from '../columns';
 import { ANALYSIS_PAGE_SIZES } from '../constants';
-import { formatValue, isNumeric } from '../format';
+import { formatValue, isDate, isNumeric } from '../format';
 import type {
   AnalysisColumn,
   AnalysisLine,
@@ -16,7 +16,7 @@ import type {
 } from '../types';
 import { useAnalysisSheet } from './useAnalysisSheet';
 
-const tableKey = (column: AnalysisColumn) => (column.format === 'date' ? 'date' : column.field);
+const tableKey = (column: AnalysisColumn) => (isDate(column) ? 'date' : column.field);
 
 export function AnalysisTable({
   report,
@@ -42,7 +42,18 @@ export function AnalysisTable({
   const { rows, total } = data ?? { rows: [], total: 0 };
   const { page, pageSize } = paging;
   const { columns, lines, sums, textOf } = sheetOf(values, rows, (page - 1) * pageSize);
-  const isWhole = total <= pageSize;
+  const isPaged = values.mode !== 'months';
+  const isWhole = !isPaged || total <= pageSize;
+  const allPages = isWhole
+    ? []
+    : columns.flatMap((column) => {
+        const value = rows[0]?.[`Grand${column.field}`];
+        return value == null ? [] : `${t(column.label)} ${formatValue(column, value)}`;
+      });
+  const notes = [
+    allPages.length > 0 && t('analysis.allPages', { totals: allPages.join(' · ') }),
+    values.group && !isWhole && t('analysis.pageGroups'),
+  ].filter(Boolean);
 
   const cellOf = (column: AnalysisColumn, line: AnalysisLine) => {
     const value = textOf(column, line);
@@ -82,13 +93,13 @@ export function AnalysisTable({
     })),
   ];
 
-  const shape = values.view === 'document' ? 'documents' : 'summary';
+  const summary = values.view === 'document' ? 'documents' : 'summary';
 
   return (
     <DataTable<AnalysisLine>
       fill={fill}
       mobileCards
-      settingsKey={`analysis-${report.key}-${values.mode === 'details' ? 'details' : shape}`}
+      settingsKey={`analysis-${report.key}-${values.mode === 'summary' ? summary : values.mode}`}
       lockedColumns={[SERIAL_COLUMN_KEY]}
       rowKey="key"
       rowClassName={(line) => `erp-line is-${line.kind}`}
@@ -97,8 +108,12 @@ export function AnalysisTable({
       dataSource={lines}
       loading={loading}
       header={
-        values.group && !isWhole ? (
-          <div className="erp-report__tools">{t('analysis.pageGroups')}</div>
+        notes.length > 0 ? (
+          <div className="erp-report__tools">
+            {notes.map((note) => (
+              <span key={String(note)}>{note}</span>
+            ))}
+          </div>
         ) : undefined
       }
       totals={Object.fromEntries(
@@ -109,13 +124,18 @@ export function AnalysisTable({
       )}
       totalsLabel={isWhole ? undefined : t('analysis.pageTotal')}
       empty={{ title: t('report.emptyTitle'), description: t('report.emptyText') }}
-      pagination={{
-        page,
-        pageSize,
-        pageSizeOptions: ANALYSIS_PAGE_SIZES,
-        total,
-        onChange: (nextPage, nextSize) => onPagingChange({ page: nextPage, pageSize: nextSize }),
-      }}
+      pagination={
+        isPaged
+          ? {
+              page,
+              pageSize,
+              pageSizeOptions: ANALYSIS_PAGE_SIZES,
+              total,
+              onChange: (nextPage, nextSize) =>
+                onPagingChange({ page: nextPage, pageSize: nextSize }),
+            }
+          : undefined
+      }
     />
   );
 }

@@ -21,7 +21,8 @@ export async function fetchAnalysis(
   signal?: AbortSignal,
 ) {
   const params = { ...unitParams(bu), ...toAnalysisRequest(report, values, paging) };
-  const rows = (await get<AnalysisRow[] | null>(report.url, params, { signal })) ?? [];
+  const url = values.mode === 'months' ? report.months!.url : report.url;
+  const rows = (await get<AnalysisRow[] | null>(url, params, { signal })) ?? [];
   const [first] = rows;
   if (first?.ErrorMessage) throw new ApiError(String(first.ErrorMessage));
   return { rows, total: Number(first?.TotalRecords ?? rows.length) };

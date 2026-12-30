@@ -1,8 +1,10 @@
-import { sumRows } from './columns';
+import { month, sumRows } from './columns';
 import { GROUP_FIELDS, GROUP_SEPARATOR } from './constants';
+import { formatValue } from './format';
 import type {
   AnalysisColumn,
   AnalysisLine,
+  AnalysisMode,
   AnalysisReport,
   AnalysisRow,
   AnalysisValues,
@@ -20,7 +22,13 @@ const detailFields = (report: AnalysisReport): Record<Dimension, string[]> => ({
   subCategory: CLASS_FIELDS.slice(0, 3),
   minorCategory: CLASS_FIELDS,
   item: [...CLASS_FIELDS, 'ItemName'],
+  month: ['MonthKey'],
 });
+
+function groupFields(report: AnalysisReport, group: Dimension, mode: AnalysisMode) {
+  if (mode === 'details' || group === 'month') return detailFields(report)[group];
+  return mode === 'months' ? ['GroupName'] : GROUP_FIELDS;
+}
 
 export function toLines(
   report: AnalysisReport,
@@ -37,7 +45,9 @@ export function toLines(
   };
   if (!group) return rows.map(toLine);
 
-  const fields = mode === 'details' ? detailFields(report)[group] : GROUP_FIELDS;
+  const fields = groupFields(report, group, mode);
+  const titleOf = (label: string) =>
+    (group === 'month' ? formatValue(month('MonthKey'), label) : label) || '—';
   const groups = new Map<string, AnalysisRow[]>();
   for (const row of rows) {
     const label = fields
@@ -50,7 +60,7 @@ export function toLines(
   return [...groups]
     .sort(([a], [b]) => a.localeCompare(b))
     .flatMap(([label, part]) => [
-      { kind: 'group' as const, key: `group-${label}`, label: label || '—' },
+      { kind: 'group' as const, key: `group-${label}`, label: titleOf(label) },
       ...part.map(toLine),
       {
         kind: 'total' as const,

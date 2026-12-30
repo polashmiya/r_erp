@@ -37,7 +37,7 @@ export function AnalysisView({ report }: { report: AnalysisReport }) {
           retry: () => void refetch(),
           view: (next) => {
             setPaging({ ...paging, page: 1 });
-            setRun({ id: (run?.id ?? 0) + 1, values: usedValues(report, next) });
+            setRun({ id: (run?.id ?? 0) + 1, values: usedValues(next) });
           },
           clear: () => setRun(undefined),
         }}

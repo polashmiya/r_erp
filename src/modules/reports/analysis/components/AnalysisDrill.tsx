@@ -27,7 +27,10 @@ export function AnalysisDrill({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [run, setRun] = useState(() => ({ values: drillValues(values, id, 'summary') }));
+  const isDocument = values.view === 'document';
+  const [run, setRun] = useState(() => ({
+    values: drillValues(values, id, isDocument ? 'details' : 'summary'),
+  }));
   const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
   const { data, error, isFetching } = useAnalysis(report, run, paging);
   const { exportRows, print, sheet } = useAnalysisOutput(report, name);
@@ -60,18 +63,20 @@ export function AnalysisDrill({
         onClose={onClose}
       >
         <div className="erp-stack">
-          <Segmented<AnalysisMode>
-            aria-label={t('analysis.show')}
-            value={run.values.mode}
-            options={[
-              { value: 'summary', label: t(`analysis.${report.key}.documents`) },
-              { value: 'details', label: t('analysis.items') },
-            ]}
-            onChange={(mode) => {
-              setRun({ values: drillValues(values, id, mode) });
-              setPaging({ ...paging, page: 1 });
-            }}
-          />
+          {!isDocument && (
+            <Segmented<AnalysisMode>
+              aria-label={t('analysis.show')}
+              value={run.values.mode}
+              options={[
+                { value: 'summary', label: t(`analysis.${report.key}.documents`) },
+                { value: 'details', label: t('analysis.items') },
+              ]}
+              onChange={(mode) => {
+                setRun({ values: drillValues(values, id, mode) });
+                setPaging({ ...paging, page: 1 });
+              }}
+            />
+          )}
           {error && <Alert type="error" showIcon title={messageOf(error, t('master.failed'))} />}
           <AnalysisTable
             report={report}
