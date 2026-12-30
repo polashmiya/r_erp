@@ -1,0 +1,58 @@
+import { useTranslation } from 'react-i18next';
+import { useBranchOptions } from '@/kits/lookups';
+import { formatDate } from '@/shared/utils';
+import { columnsOf, dimensionLabel, filledColumns, sumRows, totalOf } from '../columns';
+import { formatValue } from '../format';
+import { toLines } from '../lines';
+import type {
+  AnalysisColumn,
+  AnalysisLine,
+  AnalysisReport,
+  AnalysisRow,
+  AnalysisValues,
+} from '../types';
+
+export function useAnalysisSheet(report: AnalysisReport) {
+  const { t } = useTranslation();
+  const { data: branches } = useBranchOptions();
+
+  return (values: AnalysisValues, rows: AnalysisRow[], before = 0) => {
+    const columns = filledColumns(columnsOf(report, values), rows);
+    const branchNames = branches
+      ?.filter((branch) => values.branchIds?.includes(branch.value))
+      .map((branch) => branch.label)
+      .join(', ');
+    const measure = report.measures.find(({ id }) => id === values.measure);
+    const { view, group, mode, min, max } = values;
+
+    const valueOf = (column: AnalysisColumn, line: AnalysisLine) => {
+      if (line.kind === 'row') return line.row[column.field];
+      if (column === columns[0]) return line.label;
+      return line.kind === 'total' ? totalOf(column, line.sums) : undefined;
+    };
+
+    return {
+      columns,
+      lines: toLines(report, values, columns, rows, t('analysis.subtotal'), before),
+      sums: sumRows(columns, rows),
+      valueOf,
+      textOf: (column: AnalysisColumn, line: AnalysisLine) => {
+        const value = valueOf(column, line);
+        return value === undefined ? '' : formatValue(column, value);
+      },
+      title: t(`analysis.title.${mode}`, { report: t(`analysis.${report.key}.title`) }),
+      details: [
+        values.period.map((date) => formatDate(date)).join(' – '),
+        branchNames || t('report.allBranches'),
+        mode === 'summary' && t('analysis.viewedBy', { name: t(dimensionLabel(report, view)) }),
+        group && t('analysis.groupedBy', { name: t(dimensionLabel(report, group)) }),
+        measure &&
+          t('analysis.limitedTo', {
+            name: t(measure.label),
+            from: min ?? '…',
+            to: max ?? '…',
+          }),
+      ].filter((text): text is string => !!text),
+    };
+  };
+}

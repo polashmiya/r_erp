@@ -7,6 +7,7 @@ import { inventoryRoutes } from '@/modules/inventory';
 import { procurementRoutes } from '@/modules/procurement';
 import { productionRoutes } from '@/modules/production';
 import { profileRoutes } from '@/modules/profile';
+import { reportsRoutes } from '@/modules/reports';
 import { systemSetupRoutes } from '@/modules/system-setup';
 import { setUnauthorizedHandler } from '@/shared/api';
 import { isSignedIn, useSessionStore } from '@/shared/session';
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
           ...inventoryRoutes,
           ...productionRoutes,
           ...accountsRoutes,
+          ...reportsRoutes,
           ...systemSetupRoutes,
           {
             path: paths.accessDenied,

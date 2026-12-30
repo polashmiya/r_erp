@@ -1,4 +1,5 @@
 export {
+  LOOKUP_API,
   useBranchOptions,
   useCategoryOptions,
   useDepartmentOptions,

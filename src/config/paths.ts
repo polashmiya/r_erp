@@ -8,6 +8,7 @@ export const paths = {
   profile: '/Account/Profile',
   itemProfileView: '/SystemSetup/ItemProfileView',
   catalogDesignEdit: '/Production/CatalogDesignEdit',
+  purchaseReceiveView: '/Procurement/PurchaseReceiveView',
 } as const;
 
 export const guestPaths: string[] = [

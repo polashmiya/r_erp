@@ -53,6 +53,7 @@ What works today:
 | Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types), Journal Approval, Financial Statements |
 | Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                         |
 | Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default) |
+| Reports            | Purchase Received (views, groups, summary and details)                                                                                                                |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -256,7 +257,7 @@ normal screen, L a screen with many rules.
 
 | #   | Report              | URL                               | Size | Status |
 | --- | ------------------- | --------------------------------- | ---- | ------ |
-| 17  | Purchase Received   | `/Reports/PurchaseReceivedReport` | L    | To do  |
+| 17  | Purchase Received   | `/Reports/PurchaseReceivedReport` | L    | Done   |
 | 18  | Purchase Return     | `/Reports/PurchaseReturnReport`   | M    | To do  |
 | 19  | Item Disposal       | `/Reports/ItemDisposalReport`     | M    | To do  |
 | 20  | Stock Adjustment    | `/Reports/StockAdjustmentReport`  | M    | To do  |
@@ -283,8 +284,11 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 - **Vouchers** (steps 5, 14 and 15): `src/kits/vouchers` shows and prints a journal voucher.
 - **Ledger** (step 16): `src/kits/ledger`, the entries of one account, customer or supplier.
 - **Reports** (steps 16 to 28): `src/kits/reports` has the page that runs a report after View, the
-  period field and the print sheet. Still to come: filters that depend on each other (branch → warehouse, department →
-  minor category), grouped table with subtotals and a grand total, server paging, Excel, print.
+  period field and the print sheet.
+- **Analysis reports** (steps 17 to 20): `src/modules/reports/analysis` is one screen driven by a
+  config per report (`reports/*.ts`: endpoint, view and group ids, measures, columns). It has the
+  filters that depend on each other, grouping with subtotals, server paging, the dialog behind a
+  name, Excel and print. `headingOf` of `DataTable` and `PrintTable` draws a full-width heading row.
 
 ### A step is done when
 
@@ -349,7 +353,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                       |
 | P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Done; vouchers and approvals faked in tests                |
-| P13 Reports       | 12 reports                                                                                                                                             | To do                                                      |
+| P13 Reports       | 12 reports                                                                                                                                             | 1 of 12 done                                               |
 
 ## What the shared kit already has
 

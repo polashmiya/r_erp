@@ -127,6 +127,11 @@ const adminMenu = [
       feature('Bill of Material', '/Production/BillOfMaterial'),
     ]),
   ]),
+  module(6, 'Reports', 'ri-bar-chart-line', [
+    subModule(60, 'Purchase and stock', 'ri-bar-chart-line', [
+      feature('Purchase Received', '/Reports/PurchaseReceivedReport', READ_ONLY),
+    ]),
+  ]),
 ];
 
 const cashierMenu = [

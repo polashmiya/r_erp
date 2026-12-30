@@ -12,6 +12,7 @@ import { inventoryResources } from '@/modules/inventory';
 import { procurementResources } from '@/modules/procurement';
 import { productionResources } from '@/modules/production';
 import { profileResources } from '@/modules/profile';
+import { reportsResources } from '@/modules/reports';
 import { systemSetupResources } from '@/modules/system-setup';
 import { mergeResources, type AppResources } from '@/shared/i18n';
 
@@ -59,5 +60,6 @@ export const appResources = mergeResources(
   inventoryResources,
   productionResources,
   accountsResources,
+  reportsResources,
   systemSetupResources,
 );

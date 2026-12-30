@@ -1,7 +1,9 @@
+import { paths } from '@/config/paths';
+
 export const PURCHASE_RECEIVE_LOCATION = '/Procurement/PurchaseReceive';
 export const PURCHASE_RECEIVE_CREATE = '/Procurement/PurchaseReceiveCreate';
 export const PURCHASE_RECEIVE_EDIT = '/Procurement/PurchaseReceiveEdit';
-export const PURCHASE_RECEIVE_VIEW = '/Procurement/PurchaseReceiveView';
+export const PURCHASE_RECEIVE_VIEW = paths.purchaseReceiveView;
 
 export const receiveEditPath = (id: number) => `${PURCHASE_RECEIVE_EDIT}?id=${id}`;
 export const receiveViewPath = (id: number) => `${PURCHASE_RECEIVE_VIEW}?id=${id}`;

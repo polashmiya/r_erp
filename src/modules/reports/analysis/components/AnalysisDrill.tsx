@@ -1,0 +1,89 @@
+import { Alert, Segmented } from 'antd';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { messageOf } from '@/kits/master-data';
+import { AppIcon, AppModal } from '@/shared/ui';
+import { formatDate } from '@/shared/utils';
+import { useAnalysis } from '../api';
+import { ANALYSIS_PAGE_SIZE } from '../constants';
+import { drillValues } from '../request';
+import type { AnalysisMode, AnalysisReport, AnalysisValues } from '../types';
+import { AnalysisTable } from './AnalysisTable';
+import { useAnalysisOutput } from './useAnalysisOutput';
+
+export interface DrillTarget {
+  id: number;
+  name: string;
+  values: AnalysisValues;
+}
+
+export function AnalysisDrill({
+  report,
+  target: { id, name, values },
+  onClose,
+}: {
+  report: AnalysisReport;
+  target: DrillTarget;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const [run, setRun] = useState(() => ({ values: drillValues(values, id, 'summary') }));
+  const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
+  const { data, error, isFetching } = useAnalysis(report, run, paging);
+  const { exportRows, print, sheet } = useAnalysisOutput(report, name);
+
+  return (
+    <>
+      <AppModal
+        open
+        size="xl"
+        title={name}
+        subtitle={values.period.map((date) => formatDate(date)).join(' – ')}
+        actions={[
+          { key: 'close', label: t('common.close'), variant: 'text', onClick: onClose },
+          {
+            key: 'export',
+            label: t('master.export'),
+            icon: <AppIcon name="download" />,
+            disabled: !data?.total,
+            onClick: () => exportRows(run.values),
+          },
+          {
+            key: 'print',
+            label: t('document.print'),
+            icon: <AppIcon name="print" />,
+            variant: 'primary',
+            disabled: !data?.total,
+            onClick: () => print(run.values),
+          },
+        ]}
+        onClose={onClose}
+      >
+        <div className="erp-stack">
+          <Segmented<AnalysisMode>
+            aria-label={t('analysis.show')}
+            value={run.values.mode}
+            options={[
+              { value: 'summary', label: t(`analysis.${report.key}.documents`) },
+              { value: 'details', label: t('analysis.items') },
+            ]}
+            onChange={(mode) => {
+              setRun({ values: drillValues(values, id, mode) });
+              setPaging({ ...paging, page: 1 });
+            }}
+          />
+          {error && <Alert type="error" showIcon title={messageOf(error, t('master.failed'))} />}
+          <AnalysisTable
+            report={report}
+            values={run.values}
+            data={data}
+            loading={isFetching}
+            paging={paging}
+            onPagingChange={setPaging}
+          />
+        </div>
+      </AppModal>
+      {sheet}
+    </>
+  );
+}

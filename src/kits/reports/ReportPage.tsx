@@ -95,7 +95,7 @@ export function ReportPage<Values extends object>({
         >
           <FieldGrid columns={4}>
             {filters}
-            <Form.Item label=" " className="erp-report__actions">
+            <Form.Item className="erp-report__actions">
               <Space>
                 <Button
                   onClick={() => {

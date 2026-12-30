@@ -1,4 +1,17 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import {
+  button,
+  catchPrint,
+  choose,
+  dialog,
+  money,
+  printed,
+  rows,
+  setPeriod,
+  sumOf,
+  totals,
+  view,
+} from '../support/report';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -14,38 +27,6 @@ test.use({ actionTimeout: 20_000 });
 
 type Amounts = Record<string, number>;
 
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const rows = (page: Page) => page.locator('tbody tr.ant-table-row');
-const totals = (page: Page) => page.locator('.ant-table-summary');
-const dialog = (page: Page) => page.getByRole('dialog').first();
-const money = (value: number) =>
-  new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-    value,
-  );
-const sumOf = (list: Amounts[], key: string) => list.reduce((sum, row) => sum + row[key]!, 0);
-
-async function choose(page: Page, label: string, option: string) {
-  await page.getByRole('combobox', { name: label, exact: true }).click();
-  await page.locator('.ant-select-item-option:visible').filter({ hasText: option }).first().click();
-  await expect(page.locator('.ant-select-dropdown:visible:not([class*="-leave"])')).toHaveCount(0);
-}
-
-async function setPeriod(page: Page, [from, to]: string[]) {
-  await page.getByLabel('Period').first().click();
-  for (const date of [from!, to!]) {
-    await page.keyboard.press('Control+A');
-    await page.keyboard.type(date);
-    await page.keyboard.press('Enter');
-  }
-  await expect(page.locator('.ant-picker-range input').last()).toHaveValue(to!);
-}
-
-async function view<Answer>(page: Page, url: string): Promise<Answer> {
-  const answer = page.waitForResponse((response) => response.url().includes(`/Reports/${url}?`));
-  await button(page, 'View').click();
-  return (await (await answer).json()) as Answer;
-}
-
 async function open(page: Page, type: string, period?: string[]) {
   await page.goto(URL_OF(type));
   await expect(page.getByText('Choose the filters and press View')).toBeVisible();
@@ -53,17 +34,9 @@ async function open(page: Page, type: string, period?: string[]) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    window.print = () => {
-      const sheet = document.querySelector('.erp-print');
-      sessionStorage.setItem('printed', `${sheet?.className} ${sheet?.textContent}`);
-      window.dispatchEvent(new Event('afterprint'));
-    };
-  });
+  await catchPrint(page);
   await signIn(page);
 });
-
-const printed = (page: Page) => page.evaluate(() => sessionStorage.getItem('printed'));
 
 test('Ledger and trial balance on the real server agree with its answers', async ({ page }) => {
   await test.step('the ledger of every account, and the vouchers behind an amount', async () => {

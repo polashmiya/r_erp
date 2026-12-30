@@ -1,0 +1,74 @@
+import { Form } from 'antd';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ReportPage } from '@/kits/reports';
+import { useAnalysis } from '../api';
+import { ANALYSIS_PAGE_SIZE } from '../constants';
+import { newAnalysisValues, usedValues } from '../request';
+import type { AnalysisReport, AnalysisValues } from '../types';
+import { AnalysisDrill, type DrillTarget } from './AnalysisDrill';
+import { AnalysisFields } from './AnalysisFields';
+import { AnalysisTable } from './AnalysisTable';
+import { useAnalysisOutput } from './useAnalysisOutput';
+
+export function AnalysisView({ report }: { report: AnalysisReport }) {
+  const { t } = useTranslation();
+  const [form] = Form.useForm<AnalysisValues>();
+  const [initialValues] = useState(newAnalysisValues);
+  const [run, setRun] = useState<{ id: number; values: AnalysisValues }>();
+  const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
+  const [target, setTarget] = useState<DrillTarget>();
+  const { data, error, isFetching, refetch } = useAnalysis(report, run, paging);
+  const { exportRows, print, sheet } = useAnalysisOutput(report);
+  const values = run?.values;
+
+  return (
+    <>
+      <ReportPage<AnalysisValues>
+        title={t(`analysis.${report.key}.title`)}
+        subtitle={t(`analysis.${report.key}.subtitle`)}
+        form={form}
+        initialValues={initialValues}
+        filters={<AnalysisFields report={report} />}
+        report={{
+          values,
+          error,
+          isFetching,
+          retry: () => void refetch(),
+          view: (next) => {
+            setPaging({ ...paging, page: 1 });
+            setRun({ id: (run?.id ?? 0) + 1, values: usedValues(report, next) });
+          },
+          clear: () => setRun(undefined),
+        }}
+        isEmpty={!data?.rows.length}
+        onPrint={() => print(values!)}
+        onExport={() => exportRows(values!)}
+      >
+        {values && (
+          <AnalysisTable
+            fill
+            report={report}
+            values={values}
+            data={data}
+            loading={isFetching}
+            paging={paging}
+            onPagingChange={setPaging}
+            onDrill={(row) =>
+              setTarget({ id: Number(row.DimId), name: String(row.DimName).trim(), values })
+            }
+          />
+        )}
+      </ReportPage>
+      {target && (
+        <AnalysisDrill
+          key={target.id}
+          report={report}
+          target={target}
+          onClose={() => setTarget(undefined)}
+        />
+      )}
+      {sheet}
+    </>
+  );
+}

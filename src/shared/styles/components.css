@@ -260,6 +260,9 @@ html[data-content-width='boxed'] .erp-page {
 
 .erp-linkbtn-plain {
   padding-inline: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: start;
 }
 
 .erp-iconbtn {
@@ -745,8 +748,14 @@ button.erp-tree {
   padding-bottom: 0;
 }
 
+.erp-report__filters ~ .erp-table.is-fill {
+  flex: 0 0 auto;
+  max-height: 70vh;
+}
+
 .erp-report__actions {
   grid-column: -2 / -1;
+  align-self: end;
   text-align: end;
 }
 
@@ -754,10 +763,6 @@ button.erp-tree {
   .erp-report__period,
   .erp-report__actions {
     grid-column: 1 / -1;
-  }
-
-  .erp-report__actions .ant-form-item-label {
-    display: none;
   }
 }
 
@@ -777,6 +782,17 @@ button.erp-tree {
 .erp-line.is-total > .ant-table-cell {
   font-weight: 600;
   color: var(--erp-text-strong);
+}
+
+.erp-line.is-group > .ant-table-cell[colspan] {
+  background: var(--erp-tint) !important;
+}
+
+.erp-cards__heading {
+  padding: var(--erp-space-sm) var(--erp-space-md);
+  font-weight: 600;
+  color: var(--erp-text-strong);
+  background: var(--erp-tint);
 }
 
 .erp-line.is-total > .ant-table-cell {
@@ -2779,6 +2795,7 @@ body .ant-tooltip .ant-tooltip-container {
   .erp-print .is-num {
     text-align: end;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .erp-print__end {

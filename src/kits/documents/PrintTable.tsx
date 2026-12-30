@@ -15,18 +15,22 @@ export function PrintTable<Line>({
   columns,
   lines,
   hasSerial = true,
+  serialOf = (_line, index) => index + 1,
   lineClass,
+  headingOf,
   totalLabel,
 }: {
   columns: PrintColumn<Line>[];
   lines: Line[];
   hasSerial?: boolean;
+  serialOf?: (line: Line, index: number) => ReactNode;
   lineClass?: (line: Line) => string | undefined;
+  headingOf?: (line: Line) => string | undefined;
   totalLabel?: string;
 }) {
   const { t } = useTranslation();
   const all: PrintColumn<Line>[] = hasSerial
-    ? [{ key: 'serial', title: t('table.sl'), render: (_line, index) => index + 1 }, ...columns]
+    ? [{ key: 'serial', title: t('table.sl'), render: serialOf }, ...columns]
     : columns;
   const firstTotal = all.findIndex((column) => column.total !== undefined);
 
@@ -44,11 +48,15 @@ export function PrintTable<Line>({
       <tbody>
         {lines.map((line, index) => (
           <tr key={index} className={lineClass?.(line)}>
-            {all.map((column) => (
-              <td key={column.key} className={numberClass(column)}>
-                {column.render(line, index)}
-              </td>
-            ))}
+            {headingOf?.(line) !== undefined ? (
+              <td colSpan={all.length}>{headingOf(line)}</td>
+            ) : (
+              all.map((column) => (
+                <td key={column.key} className={numberClass(column)}>
+                  {column.render(line, index)}
+                </td>
+              ))
+            )}
           </tr>
         ))}
       </tbody>

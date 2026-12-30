@@ -61,6 +61,7 @@ export interface DataTableProps<T> extends Omit<
   mobileCards?: boolean;
   totals?: Record<string, ReactNode>;
   totalsLabel?: string;
+  headingOf?: (row: T) => ReactNode;
 }
 
 const columnKey = <T,>(column: ColumnType<T>, index: number) =>
@@ -83,6 +84,20 @@ const copyable = <T,>(column: ColumnType<T>): ColumnType<T> =>
         ),
       };
 
+const headed =
+  <T,>(headingOf: NonNullable<DataTableProps<T>['headingOf']>, span: number) =>
+  (column: ColumnType<T>, index: number): ColumnType<T> => ({
+    ...column,
+    onCell: (row, rowIndex) =>
+      headingOf(row) === undefined
+        ? (column.onCell?.(row, rowIndex) ?? {})
+        : { colSpan: index ? 0 : span },
+    render:
+      column.render &&
+      ((value, row, rowIndex) =>
+        headingOf(row) ?? (column.render!(value, row, rowIndex) as ReactNode)),
+  });
+
 export function DataTable<T extends object>({
   header,
   selection,
@@ -99,6 +114,7 @@ export function DataTable<T extends object>({
   mobileCards = false,
   totals,
   totalsLabel,
+  headingOf,
   columns = [],
   locale,
   ...tableProps
@@ -217,6 +233,8 @@ export function DataTable<T extends object>({
           },
         ];
 
+  const copyColumns = tableColumns.map(copyable);
+
   const firstLoad = loading && !tableProps.dataSource?.length;
   const refreshing = loading && !firstLoad;
   const emptyText = firstLoad ? (
@@ -284,6 +302,7 @@ export function DataTable<T extends object>({
           rows={tableProps.dataSource ?? []}
           rowKey={keyOf}
           onRow={tableProps.onRow}
+          headingOf={headingOf}
           selection={selection}
           empty={typeof emptyText === 'function' ? emptyText() : emptyText}
         />
@@ -291,7 +310,9 @@ export function DataTable<T extends object>({
         <div className="erp-table__scroll">
           <Table<T>
             size="middle"
-            columns={tableColumns.map(copyable)}
+            columns={
+              headingOf ? copyColumns.map(headed(headingOf, copyColumns.length)) : copyColumns
+            }
             pagination={false}
             scroll={{ x: 'max-content' }}
             rowSelection={

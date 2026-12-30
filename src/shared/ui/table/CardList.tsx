@@ -11,6 +11,7 @@ export interface CardListProps<T> {
   rows: readonly T[];
   rowKey: (row: T, index: number) => Key;
   onRow?: (row: T, index: number) => HTMLAttributes<HTMLElement>;
+  headingOf?: (row: T) => ReactNode;
   selection?: { selectedKeys: Key[]; onChange: (keys: Key[]) => void };
   empty: ReactNode;
 }
@@ -21,6 +22,7 @@ export function CardList<T>({
   rows,
   rowKey,
   onRow,
+  headingOf,
   selection,
   empty,
 }: CardListProps<T>) {
@@ -45,6 +47,13 @@ export function CardList<T>({
         <ul className="erp-cards__list">
           {rows.map((row, index) => {
             const key = rowKey(row, index);
+            const heading = headingOf?.(row);
+            if (heading !== undefined)
+              return (
+                <li key={key} className="erp-cards__heading">
+                  {heading}
+                </li>
+              );
             const props = onRow?.(row, index) ?? {};
             const checked = selected.includes(key);
             return (

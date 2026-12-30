@@ -5,7 +5,7 @@ import { useBu } from '@/shared/session';
 import type { LookupItem } from './OptionSelect';
 import { toItems } from './options';
 
-const LOOKUP_API = {
+export const LOOKUP_API = {
   branches: '/Reports/GetBranchListByUserPermission',
   warehouses: '/Reports/GetWarehouseListByUserPermission',
   departments: '/Reports/GetItemDepartmentList',
