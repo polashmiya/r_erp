@@ -1,8 +1,10 @@
+import { paths } from '@/config/paths';
+
 export const PURCHASE_RETURN_LOCATION = '/Procurement/PurchaseReturn';
 export const PURCHASE_RETURN_CREATE = '/Procurement/PurchaseReturnCreate';
 export const PURCHASE_RETURN_CREATE_WITHOUT_GRN = '/Procurement/PurchaseReturnCreateWithoutRef';
 export const PURCHASE_RETURN_EDIT = '/Procurement/PurchaseReturnEdit';
-export const PURCHASE_RETURN_VIEW = '/Procurement/PurchaseReturnView';
+export const PURCHASE_RETURN_VIEW = paths.purchaseReturnView;
 
 export const PURCHASE_RETURN_APPROVAL = '/Procurement/PurchaseReturnApproval';
 export const PURCHASE_RETURN_APPROVAL_VIEW = '/Procurement/PurchaseReturnApprovalView';

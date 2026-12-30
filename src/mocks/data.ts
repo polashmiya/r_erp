@@ -130,6 +130,7 @@ const adminMenu = [
   module(6, 'Reports', 'ri-bar-chart-line', [
     subModule(60, 'Purchase and stock', 'ri-bar-chart-line', [
       feature('Purchase Received', '/Reports/PurchaseReceivedReport', READ_ONLY),
+      feature('Purchase Return', '/Reports/PurchaseReturnReport', READ_ONLY),
     ]),
   ]),
 ];

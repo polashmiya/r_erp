@@ -1,6 +1,7 @@
 import type { FilterKey } from './types';
 
 export const PURCHASE_RECEIVED_LOCATION = '/Reports/PurchaseReceivedReport';
+export const PURCHASE_RETURNED_LOCATION = '/Reports/PurchaseReturnReport';
 
 export const ANALYSIS_API = {
   suppliers: '/Reports/GetSupplierList',
@@ -8,6 +9,8 @@ export const ANALYSIS_API = {
   purchaseUsers: '/Reports/GetPurchaseUserList',
   receives: '/Reports/GetGRNList',
   received: '/Reports/GetPurchaseReceiveAnalysisReport',
+  returns: '/Reports/GetReturnNoList',
+  returned: '/Reports/GetPurchaseReturnAnalysisReport',
 };
 
 export const PLACE_FILTERS = ['branchIds', 'warehouseIds'] as const;
