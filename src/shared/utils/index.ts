@@ -35,3 +35,4 @@ export type { CsvColumn } from './download';
 export { reportError, setErrorReporter, watchWindowErrors } from './error-reporting';
 export type { ErrorReport } from './error-reporting';
 export { lazyPage } from './lazy-page';
+export { parseCsv, readSheetRows } from './read-sheet';

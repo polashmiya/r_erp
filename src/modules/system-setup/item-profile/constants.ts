@@ -1,9 +1,11 @@
+import { paths } from '@/config/paths';
+
 const base = '/SystemSetup/ItemProfile';
 
 export const ITEM_PROFILE_LOCATION = base;
 export const ITEM_CREATE = '/SystemSetup/ItemProfileCreate';
 export const ITEM_EDIT = '/SystemSetup/ItemProfileEdit';
-export const ITEM_VIEW = '/SystemSetup/ItemProfileView';
+export const ITEM_VIEW = paths.itemProfileView;
 
 export const itemEditPath = (id: number) => `${ITEM_EDIT}?id=${id}`;
 export const itemViewPath = (id: number) => `${ITEM_VIEW}?id=${id}`;

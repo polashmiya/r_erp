@@ -8,6 +8,7 @@ import { authResources } from '@/modules/auth';
 import { dashboardResources } from '@/modules/dashboard';
 import { inventoryResources } from '@/modules/inventory';
 import { procurementResources } from '@/modules/procurement';
+import { productionResources } from '@/modules/production';
 import { profileResources } from '@/modules/profile';
 import { systemSetupResources } from '@/modules/system-setup';
 import { mergeResources, type AppResources } from '@/shared/i18n';
@@ -52,6 +53,7 @@ export const appResources = mergeResources(
   voucherResources,
   procurementResources,
   inventoryResources,
+  productionResources,
   accountsResources,
   systemSetupResources,
 );

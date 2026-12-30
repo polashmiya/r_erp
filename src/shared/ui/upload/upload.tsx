@@ -113,11 +113,13 @@ export function FileItem({
 export function ImageDrop({
   value,
   onChange,
+  accept = 'image/*',
   hint,
   disabled,
 }: {
   value?: UploadFile[];
   onChange?: (files: UploadFile[]) => void;
+  accept?: string;
   hint?: string;
   disabled?: boolean;
 }) {
@@ -139,7 +141,7 @@ export function ImageDrop({
   return (
     <div className="erp-imagedrop">
       <Upload.Dragger
-        accept="image/*"
+        accept={accept}
         multiple={false}
         disabled={disabled}
         showUploadList={false}

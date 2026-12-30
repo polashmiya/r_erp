@@ -11,6 +11,7 @@ export type { StatCardProps, StatTint } from './StatCard';
 export { SoftTag, StatusTag } from './StatusTag';
 export type { StatusTagProps, StatusTone } from './StatusTag';
 export { DotValue, InitialsTile, TitleCell } from './InitialsTile';
+export { ItemImage } from './ItemImage';
 export { RecordHeader } from './RecordHeader';
 export type { RecordHeaderProps, RecordMeta } from './RecordHeader';
 export { MiniStatGrid, StatGrid } from './StatGrid';

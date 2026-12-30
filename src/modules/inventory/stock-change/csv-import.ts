@@ -1,33 +1,20 @@
 import { roundAmount as round } from '@/kits/documents';
+import { parseCsv } from '@/shared/utils';
 import { lineProblem, qtyProblem, type LineProblem } from './calculation';
 import type { StockChangeKind } from './constants';
 import { toStockLine } from './request';
 import type { ItemDisposeItemDto, StockLine } from './types';
-
-const CELL = /("(?:[^"]|"")*"|[^,;\t]*)(?:[,;\t]|$)/g;
 
 export interface SkippedRow {
   name: string;
   problem: LineProblem;
 }
 
-const cellsOf = (row: string) =>
-  [...row.matchAll(CELL)].map(([, cell = '']) =>
-    cell
-      .replace(/^"([\s\S]*)"$/, '$1')
-      .replaceAll('""', '"')
-      .trim(),
-  );
-
 export function readCsv(kind: StockChangeKind, text: string) {
   const quantities = new Map<string, number>();
   const skipped: SkippedRow[] = [];
-  const rows = text
-    .replace(/^\uFEFF/, '')
-    .split(/\r?\n/)
-    .map(cellsOf);
 
-  rows.forEach(([code = '', qty = ''], index) => {
+  parseCsv(text).forEach(([code = '', qty = ''], index) => {
     const isHeading = index === 0 && Number.isNaN(Number.parseFloat(qty));
     if (!code || isHeading) return;
     const Qty = qty === '' ? null : Number(qty);

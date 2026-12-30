@@ -50,7 +50,9 @@ export interface MasterListViewProps<Row, Filters extends ListFilters = ListFilt
   exportColumns: CsvColumn<Row>[];
   exportFile: string;
   empty: { title: string; description: string };
+  pageActions?: ActionItem[];
   moreActions?: (row: Row) => RowAction[];
+  deleteText?: (row: Row) => string;
   rowHref?: (row: Row) => string;
   onCreate: () => void;
   onEdit: (row: Row) => void;
@@ -74,7 +76,9 @@ export function MasterListView<Row extends object, Filters extends ListFilters>(
   exportColumns,
   exportFile,
   empty,
+  pageActions = [],
   moreActions,
+  deleteText,
   rowHref,
   onCreate,
   onEdit,
@@ -136,7 +140,7 @@ export function MasterListView<Row extends object, Filters extends ListFilters>(
       hidden: !canDelete,
       confirm: {
         title: t('master.deleteTitle', { name: record.name(row) }),
-        description: t('master.deleteText'),
+        description: deleteText?.(row) ?? t('master.deleteText'),
         okText: t('master.delete'),
         danger: true,
       },
@@ -199,6 +203,7 @@ export function MasterListView<Row extends object, Filters extends ListFilters>(
           disabled: total === 0,
           onClick: exportRows,
         },
+        ...pageActions,
         newAction,
       ]}
       state={list}

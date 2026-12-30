@@ -8,13 +8,13 @@ import {
   AppIcon,
   DetailSection,
   DetailsPageLayout,
+  ItemImage,
   SoftTag,
   StatusTag,
   type RecordHeaderProps,
 } from '@/shared/ui';
 import { formatMoney, formatNumber, formatPercent, formatQuantity, initials } from '@/shared/utils';
 import { itemAttachments, useItem } from '../api';
-import { ItemImage } from '../components/ItemImage';
 import { ManagedNotice } from '../components/ManagedNotice';
 import { WarehouseStock } from '../components/WarehouseStock';
 import { ITEM_PROFILE_LOCATION, itemCopyPath, itemEditPath } from '../constants';

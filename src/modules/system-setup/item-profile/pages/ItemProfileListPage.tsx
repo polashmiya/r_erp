@@ -18,13 +18,13 @@ import {
   AppIcon,
   AppModal,
   InitialsTile,
+  ItemImage,
   SoftTag,
   TitleCell,
   type ListFilterDef,
 } from '@/shared/ui';
 import { formatMoney, formatPercent, formatQuantity, type CsvColumn } from '@/shared/utils';
 import { itemApi, useItemTypeOptions, useSupplierOptions } from '../api';
-import { ItemImage } from '../components/ItemImage';
 import { WarehouseStock } from '../components/WarehouseStock';
 import {
   ITEM_CREATE,

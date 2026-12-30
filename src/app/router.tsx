@@ -5,6 +5,7 @@ import { dashboardRoutes } from '@/modules/dashboard';
 import { accountsRoutes } from '@/modules/accounts';
 import { inventoryRoutes } from '@/modules/inventory';
 import { procurementRoutes } from '@/modules/procurement';
+import { productionRoutes } from '@/modules/production';
 import { profileRoutes } from '@/modules/profile';
 import { systemSetupRoutes } from '@/modules/system-setup';
 import { setUnauthorizedHandler } from '@/shared/api';
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
           ...profileRoutes,
           ...procurementRoutes,
           ...inventoryRoutes,
+          ...productionRoutes,
           ...accountsRoutes,
           ...systemSetupRoutes,
           {

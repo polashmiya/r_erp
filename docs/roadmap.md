@@ -52,6 +52,7 @@ What works today:
 | Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval |
 | Accounts           | Supplier Payment (due suppliers, payments with voucher and PDF, due invoices; pay a supplier or chosen GRNs, clear old dues)                        |
 | Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)       |
+| Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export)                                                     |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -239,7 +240,7 @@ normal screen, L a screen with many rules.
 
 | #   | Screen           | URL                          | What it does                                                                                                    | Size | Status |
 | --- | ---------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ---- | ------ |
-| 10  | Catalog Design   | `/Production/CatalogDesign`  | Designs with metals, image, automatic code, Excel import and export; locks design-managed items in Item Profile | L    | To do  |
+| 10  | Catalog Design   | `/Production/CatalogDesign`  | Designs with metals, image, automatic code, Excel import and export; locks design-managed items in Item Profile | L    | Done   |
 | 11  | Bill of Material | `/Production/BillOfMaterial` | Materials, outputs and overheads with a live cost preview from the server; default BOM                          | L    | To do  |
 
 ### P12 Accounts
@@ -345,7 +346,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P8 Password reset | An admin resets a user's password                                                                                                                      | Done on real data                                          |
 | P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | Done; final steps (receive, approve, pay) faked in tests   |
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
-| P11 Production    | Catalog Design, Bill of Material                                                                                                                       | To do                                                      |
+| P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Catalog Design done; Bill of Material next                 |
 | P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | To do                                                      |
 | P13 Reports       | 12 reports                                                                                                                                             | To do                                                      |
 

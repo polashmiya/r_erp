@@ -116,6 +116,11 @@ const adminMenu = [
       feature('Stock Adjustment Approval', '/Inventory/StockAdjustmentApproval'),
     ]),
   ]),
+  module(5, 'Production', 'ri-tools-line', [
+    subModule(50, 'Design', 'ri-tools-line', [
+      feature('Catalog Design', '/Production/CatalogDesign'),
+    ]),
+  ]),
 ];
 
 const cashierMenu = [

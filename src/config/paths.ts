@@ -6,6 +6,8 @@ export const paths = {
   resetPassword: '/Account/ResetPassword',
   accessDenied: '/Account/AccessDenied',
   profile: '/Account/Profile',
+  itemProfileView: '/SystemSetup/ItemProfileView',
+  catalogDesignEdit: '/Production/CatalogDesignEdit',
 } as const;
 
 export const guestPaths: string[] = [
