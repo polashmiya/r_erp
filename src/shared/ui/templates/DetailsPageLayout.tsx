@@ -71,9 +71,9 @@ export function DetailsPageLayout({
             ) : (
               <Cards sections={tabs.flatMap((tab) => tab.sections)} />
             )}
-            {children}
           </div>
         </div>
+        {children}
       </PageContainer>
     </PageState>
   );

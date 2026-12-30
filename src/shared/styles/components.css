@@ -707,6 +707,11 @@ html[data-content-width='boxed'] .erp-page {
   color: var(--erp-text-muted);
 }
 
+.erp-cell-wrap {
+  max-width: 40ch;
+  white-space: normal;
+}
+
 .erp-tree {
   --erp-tree-step: 20px;
 
@@ -2855,6 +2860,10 @@ body .ant-tooltip .ant-tooltip-container {
 
   .erp-print tr {
     break-inside: avoid;
+  }
+
+  .erp-print tfoot {
+    display: table-row-group;
   }
 
   .erp-print th,
