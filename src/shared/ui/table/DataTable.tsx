@@ -187,6 +187,7 @@ export function DataTable<T extends object>({
     </span>
   );
   const pinnedLast = (columns as ColumnType<T>[]).at(-1)?.fixed === 'right';
+  const hasActions = pinnedLast && !visibleColumns.at(-1)?.isAmount;
   const tableColumns: ColumnType<T>[] = !picker
     ? visibleColumns
     : pinnedLast
@@ -278,14 +279,12 @@ export function DataTable<T extends object>({
 
       {cards ? (
         <CardList<T>
-          columns={pinnedLast ? visibleColumns.slice(0, -1) : visibleColumns}
-          actions={pinnedLast ? visibleColumns.at(-1) : undefined}
+          columns={hasActions ? visibleColumns.slice(0, -1) : visibleColumns}
+          actions={hasActions ? visibleColumns.at(-1) : undefined}
           rows={tableProps.dataSource ?? []}
           rowKey={keyOf}
           onRow={tableProps.onRow}
           selection={selection}
-          sort={sort}
-          onSortChange={onSortChange}
           empty={typeof emptyText === 'function' ? emptyText() : emptyText}
         />
       ) : (
@@ -351,7 +350,12 @@ export function DataTable<T extends object>({
               onChange={(size) => pagination.onChange(1, size)}
               options={(pagination.pageSizeOptions ?? PAGE_SIZE_OPTIONS).map((n) => ({
                 value: n,
-                label: n === PAGE_SIZE_ALL ? t('table.all') : String(n),
+                label:
+                  n === PAGE_SIZE_ALL
+                    ? t('table.all')
+                    : cards
+                      ? t('table.perPage', { size: n })
+                      : String(n),
               }))}
             />
             <Pagination

@@ -1,19 +1,19 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { RecordHeader, type RecordHeaderProps } from '@/shared/ui/data-display/RecordHeader';
+import { MoneyBar, type MoneyBarProps } from '@/shared/ui/data-display/MoneyBar';
 import { PageState } from '@/shared/ui/feedback/PageState';
 import { PageContainer } from '@/shared/ui/page/PageContainer';
+import { SplitLayout } from '@/shared/ui/page/CardGrid';
+import { FormCards, type FormSection } from './FormCards';
 import { SectionTabs } from './SectionTabs';
-
-export interface DetailsSection {
-  key: string;
-  content: ReactNode;
-}
 
 export interface DetailsTab {
   key: string;
   label: ReactNode;
-  sections: DetailsSection[];
+  sections: FormSection[];
 }
 
 export interface DetailsPageLayoutProps {
@@ -23,20 +23,10 @@ export interface DetailsPageLayoutProps {
   missingActions?: ActionItem[];
   crumbs?: string[];
   header?: RecordHeaderProps;
+  money?: MoneyBarProps;
   tabs?: DetailsTab[];
+  aside?: FormSection[];
   children?: ReactNode;
-}
-
-function Cards({ sections }: { sections: DetailsSection[] }) {
-  return (
-    <div className="erp-form-stack">
-      {sections.map((section) => (
-        <section key={section.key} className="erp-card erp-form-block">
-          {section.content}
-        </section>
-      ))}
-    </div>
-  );
 }
 
 export function DetailsPageLayout({
@@ -46,9 +36,37 @@ export function DetailsPageLayout({
   missingActions,
   crumbs,
   header,
-  tabs = [],
+  money,
+  tabs: mainTabs = [],
+  aside = [],
   children,
 }: DetailsPageLayoutProps) {
+  const { t } = useTranslation();
+  const isNarrow = useIsPhone();
+  const tabs =
+    isNarrow && aside.length
+      ? [
+          ...mainTabs.slice(0, 1),
+          { key: 'aside', label: t('common.details'), sections: aside },
+          ...mainTabs.slice(1),
+        ]
+      : mainTabs;
+  const main = (
+    <div className="erp-details__main">
+      {tabs.length > 1 ? (
+        <SectionTabs
+          tabs={tabs.map((tab) => ({
+            key: tab.key,
+            label: tab.label,
+            content: <FormCards sections={tab.sections} />,
+          }))}
+        />
+      ) : (
+        <FormCards sections={tabs.flatMap((tab) => tab.sections)} />
+      )}
+    </div>
+  );
+
   return (
     <PageState
       loading={loading}
@@ -59,19 +77,12 @@ export function DetailsPageLayout({
       <PageContainer title={false} crumbs={crumbs}>
         <div className="erp-details">
           {header && <RecordHeader {...header} />}
-          <div className="erp-details__main">
-            {tabs.length > 1 ? (
-              <SectionTabs
-                tabs={tabs.map((tab) => ({
-                  key: tab.key,
-                  label: tab.label,
-                  content: <Cards sections={tab.sections} />,
-                }))}
-              />
-            ) : (
-              <Cards sections={tabs.flatMap((tab) => tab.sections)} />
-            )}
-          </div>
+          {money && <MoneyBar {...money} />}
+          {aside.length && !isNarrow ? (
+            <SplitLayout main={main} aside={<FormCards sections={aside} />} />
+          ) : (
+            main
+          )}
         </div>
         {children}
       </PageContainer>

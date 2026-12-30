@@ -1,7 +1,9 @@
 export { DetailsPageLayout } from './DetailsPageLayout';
-export type { DetailsPageLayoutProps, DetailsSection, DetailsTab } from './DetailsPageLayout';
+export type { DetailsPageLayoutProps, DetailsTab } from './DetailsPageLayout';
 export { FormPageLayout } from './FormPageLayout';
-export type { FormPageLayoutProps, FormSection, FormSubmitAction } from './FormPageLayout';
+export type { FormPageLayoutProps, FormSubmitAction } from './FormPageLayout';
+export type { FormSection } from './FormCards';
+export type { FormStep } from './FormSteps';
 export { ListPageLayout } from './ListPageLayout';
 export type { ListFilterDef, ListPageLayoutProps, ListViewDef } from './ListPageLayout';
 export { WizardLayout } from './WizardLayout';

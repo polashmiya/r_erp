@@ -1,12 +1,14 @@
+import type { ReactNode } from 'react';
+
 export interface TotalRow {
   label: string;
-  value: string;
+  value: ReactNode;
   strong?: boolean;
 }
 
-export function DocumentTotals({ rows }: { rows: TotalRow[] }) {
+export function TotalList({ rows, className }: { rows: TotalRow[]; className?: string }) {
   return (
-    <dl className="erp-totals">
+    <dl className={className ?? 'erp-totals'}>
       {rows.map(({ label, value, strong }) => (
         <div key={label} className={strong ? 'is-strong' : undefined}>
           <dt>{label}</dt>

@@ -1,31 +1,25 @@
 import { useTranslation } from 'react-i18next';
 import { useItemSearch } from './api';
 import { SearchBox, type SearchBoxProps } from './SearchBox';
-import type { ItemClasses, SearchedItem } from './types';
+import type { ItemSource, SearchedItem } from './types';
 
-const NO_CLASSES: ItemClasses = {};
-
-export interface ItemSearchProps<Item extends SearchedItem> extends Omit<
+export interface ItemSearchProps<Item extends SearchedItem> extends Pick<
   SearchBoxProps<Item>,
-  'placeholder' | 'disabled' | 'optionsFor' | 'idOf' | 'nameOf'
+  'ref' | 'label' | 'tagOf' | 'takesQty' | 'onPick'
 > {
-  url: string;
-  params?: object;
+  source: ItemSource<Item>;
   warehouseId?: number;
   waitingText?: string;
-  classes?: ItemClasses;
 }
 
 export function ItemSearch<Item extends SearchedItem>({
-  url,
-  params,
+  source: { url, params, detailOf, blockedText },
   warehouseId,
   waitingText,
-  classes = NO_CLASSES,
   ...props
 }: ItemSearchProps<Item>) {
   const { t } = useTranslation();
-  const optionsFor = useItemSearch<Item>({ url, params, warehouseId, classes });
+  const optionsFor = useItemSearch<Item>({ url, params, warehouseId });
 
   return (
     <SearchBox<Item>
@@ -33,6 +27,9 @@ export function ItemSearch<Item extends SearchedItem>({
       optionsFor={optionsFor}
       idOf={(item) => item.ItemId}
       nameOf={(item) => item.ItemName}
+      detailOf={detailOf}
+      isBlocked={blockedText && ((item) => !!blockedText(item))}
+      codesOf={(item) => [item.BarCode, item.Barcode, item.ItemCode]}
       disabled={!warehouseId}
       placeholder={
         warehouseId ? t('document.itemPlaceholder') : (waitingText ?? t('document.warehouseFirst'))

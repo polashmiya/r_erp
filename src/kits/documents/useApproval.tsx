@@ -2,8 +2,7 @@ import { App } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { messageOf } from '@/kits/master-data';
 import { useDisclosure } from '@/shared/hooks';
-import { AppIcon, type RowAction } from '@/shared/ui';
-import { DocumentTotals, type TotalRow } from './DocumentTotals';
+import { AppIcon, type RowAction, TotalList, type TotalRow } from '@/shared/ui';
 import { ReasonModal } from './ReasonModal';
 import { useAttempt } from './useAttempt';
 
@@ -26,7 +25,7 @@ export interface ApprovalTarget<Id = number> {
 
 const impactOf = ({ impact, approveText }: ApprovalTarget<unknown>) => (
   <div className="erp-stack">
-    <DocumentTotals rows={impact} />
+    <TotalList rows={impact} />
     <span>{approveText}</span>
   </div>
 );

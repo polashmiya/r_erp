@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
+import { ActionButton } from '@/shared/ui/actions/ActionButton';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import { BackButton } from '@/shared/ui/actions/BackButton';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { StatusTag, type StatusTone } from '@/shared/ui/data-display/StatusTag';
+import { ActionSheet } from '@/shared/ui/overlays/ActionSheet';
 import { useLanguageStore } from '@/shared/i18n/i18n';
 import { localize } from '@/shared/i18n/language';
 import { useShell, useShellCrumbs } from '@/shared/ui/shell/ShellContext';
@@ -21,13 +24,37 @@ export interface PageHeaderProps {
   extra?: ReactNode;
   backTo?: string;
   sticky?: boolean;
+  compact?: boolean;
 }
 
-export interface PageContainerProps extends Omit<PageHeaderProps, 'title'> {
+export interface PageContainerProps extends Omit<PageHeaderProps, 'title' | 'compact'> {
   title?: ReactNode | false;
   crumbs?: string[];
   fill?: boolean;
   children?: ReactNode;
+}
+
+function CompactActions({ title, actions }: { title: ReactNode; actions: ActionItem[] }) {
+  const visible = actions.filter((action) => !action.hidden);
+  const main = visible.find((action) => action.variant === 'primary' && action.icon);
+  const others = visible.filter((action) => action !== main);
+
+  return (
+    <div className="erp-action-group">
+      {others.length > 0 && <ActionSheet title={title} actions={others} />}
+      {main?.menu ? (
+        <ActionSheet
+          type="primary"
+          title={main.label}
+          label={String(main.label)}
+          icon={main.icon}
+          actions={main.menu}
+        />
+      ) : (
+        main && <ActionButton action={{ ...main, iconOnly: true }} />
+      )}
+    </div>
+  );
 }
 
 export function PageHeader({
@@ -39,11 +66,12 @@ export function PageHeader({
   extra,
   backTo,
   sticky = false,
+  compact = false,
 }: PageHeaderProps) {
   const hasActions = !!extra || !!actions?.some((a) => !a.hidden);
 
   return (
-    <div className={`erp-page__head${sticky ? ' is-sticky' : ''}`}>
+    <div className={`erp-page__head${sticky ? ' is-sticky' : ''}${compact ? ' is-compact' : ''}`}>
       <div className="erp-page__titles">
         <div className="erp-page__titlerow">
           {backTo && <BackButton to={backTo} />}
@@ -55,12 +83,17 @@ export function PageHeader({
           )}
           {tags}
         </div>
-        {subTitle && <p className="erp-page__sub">{subTitle}</p>}
+        {subTitle && !compact && <p className="erp-page__sub">{subTitle}</p>}
       </div>
       {hasActions && (
         <div className="erp-page__actions">
           {extra}
-          {actions && <ActionGroup actions={actions} />}
+          {actions &&
+            (compact ? (
+              <CompactActions title={title} actions={actions} />
+            ) : (
+              <ActionGroup actions={actions} />
+            ))}
         </div>
       )}
     </div>
@@ -75,6 +108,7 @@ export function PageContainer({
   ...header
 }: PageContainerProps) {
   const { trail } = useShell();
+  const compact = useIsPhone() && fill;
   const language = useLanguageStore((s) => s.language);
   const leaf = trail.at(-1);
   useShellCrumbs(crumbs);
@@ -85,7 +119,7 @@ export function PageContainer({
 
   return (
     <div className={`erp-page${fill ? ' is-fill' : ''}`}>
-      {hasHeader && <PageHeader title={heading} {...header} />}
+      {hasHeader && <PageHeader title={heading} compact={compact} {...header} />}
       {children}
     </div>
   );

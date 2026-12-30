@@ -56,7 +56,7 @@ export function DraftTable({
       align: 'end',
       fixed: 'right',
       width: rowActionsWidth(drafts.rows?.[0] && actions(drafts.rows[0])),
-      render: (_, d) => <RowActions actions={actions(d)} />,
+      render: (_, d) => <RowActions actions={actions(d)} title={d.title || t('common.untitled')} />,
     },
   ];
 

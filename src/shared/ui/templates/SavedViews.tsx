@@ -86,8 +86,12 @@ export function SavedViews({
   return (
     <>
       <Dropdown menu={{ items, selectedKeys: active ? [active.name] : [] }} trigger={['click']}>
-        <Button icon={<AppIcon name="star" />} aria-label={t('views.title')}>
-          {active?.name ?? t('views.title')}
+        <Button
+          icon={<AppIcon name="star" />}
+          aria-label={t('views.title')}
+          title={t('views.title')}
+        >
+          {active?.name}
         </Button>
       </Dropdown>
       <AppModal

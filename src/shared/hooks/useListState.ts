@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type Key } from 'react';
 import { useNavigation, useSearchParams } from 'react-router';
-import { useDebouncedValue } from './useDebouncedValue';
+import { useStagedFilters, type FilterValues, type ListFilters } from './useStagedFilters';
 
 export type SortOrder = 'asc' | 'desc';
 
@@ -8,8 +8,6 @@ export interface ListSort<F extends string = string> {
   field: F;
   order: SortOrder;
 }
-
-export type ListFilters = Record<string, string | null>;
 
 export interface ListStateOptions<Filters, View extends string, SortField extends string> {
   filters: Filters;
@@ -35,22 +33,29 @@ export function useListState<
   const [params, setParams] = useSearchParams();
   const leaving = useNavigation().state !== 'idle';
   const [initial] = useState(() => ({ ...options, pageSize: options.pageSize ?? 25 }));
-  const [search, setSearchValue] = useState(() => params.get('q') ?? '');
-  const filtersFrom = (source: URLSearchParams) =>
-    Object.fromEntries(
+  const valuesFrom = (source: URLSearchParams): FilterValues<Filters> => ({
+    search: source.get('q') ?? '',
+    filters: Object.fromEntries(
       Object.keys(initial.filters).map((key) => [key, source.get(key) ?? initial.filters[key]]),
-    ) as Filters;
-  const [filters, setFilters] = useState<Filters>(() => filtersFrom(params));
+    ) as Filters,
+  });
+  const [page, setPage] = useState(() => Number(params.get('page')) || 1);
+  const toFirstPage = useCallback(() => setPage(1), []);
+  const {
+    state: filterState,
+    applied,
+    commit,
+  } = useStagedFilters<Filters>(initial.filters, () => valuesFrom(params), toFirstPage);
   const [view, setViewValue] = useState<View | undefined>(
     () => (params.get('view') as View | null) ?? initial.view,
   );
   const [sort, setSortValue] = useState<ListSort<SortField> | undefined>(
     () => sortFromParam<SortField>(params.get('sort')) ?? initial.sort,
   );
-  const [page, setPage] = useState(() => Number(params.get('page')) || 1);
   const [pageSize, setPageSize] = useState(() => Number(params.get('size')) || initial.pageSize);
   const [selected, setSelected] = useState<Key[]>([]);
-  const debouncedSearch = useDebouncedValue(search.trim());
+  const { filters } = applied;
+  const search = applied.search.trim();
 
   useEffect(() => {
     if (leaving) return;
@@ -58,24 +63,14 @@ export function useListState<
     const put = (key: string, value: string | number | null | undefined, fallback?: unknown) => {
       if (value != null && value !== '' && value !== fallback) next.set(key, String(value));
     };
-    put('q', debouncedSearch);
+    put('q', search);
     for (const [key, value] of Object.entries(filters)) put(key, value, initial.filters[key]);
     put('view', view, initial.view);
     put('sort', sortToParam(sort), sortToParam(initial.sort));
     put('page', page, 1);
     put('size', pageSize, initial.pageSize);
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
-  }, [debouncedSearch, filters, view, sort, page, pageSize, initial, params, setParams, leaving]);
-
-  const setSearch = useCallback((value: string) => {
-    setSearchValue(value);
-    setPage(1);
-  }, []);
-
-  const setFilter = useCallback(<K extends keyof Filters>(key: K, value: Filters[K]) => {
-    setFilters((current) => ({ ...current, [key]: value }));
-    setPage(1);
-  }, []);
+  }, [search, filters, view, sort, page, pageSize, initial, params, setParams, leaving]);
 
   const setView = useCallback((value: View) => {
     setViewValue(value);
@@ -97,34 +92,19 @@ export function useListState<
 
   const load = (query: string) => {
     const source = new URLSearchParams(query);
-    setSearchValue(source.get('q') ?? '');
-    setFilters(filtersFrom(source));
+    commit(valuesFrom(source));
     setViewValue((source.get('view') as View | null) ?? initial.view);
     setSortValue(sortFromParam<SortField>(source.get('sort')) ?? initial.sort);
-    setPage(1);
     setPageSize(Number(source.get('size')) || initial.pageSize);
   };
 
-  const reset = useCallback(() => {
-    setSearchValue('');
-    setFilters(initial.filters);
-    setPage(1);
-  }, [initial.filters]);
-
-  const hasActiveFilters =
-    search.trim() !== '' ||
-    Object.entries(filters).some(([key, value]) => value !== initial.filters[key]);
-
   const query = useMemo(
-    () => ({ search: debouncedSearch, ...filters, view, sort, page, pageSize }),
-    [debouncedSearch, filters, view, sort, page, pageSize],
+    () => ({ search, ...filters, view, sort, page, pageSize }),
+    [search, filters, view, sort, page, pageSize],
   );
 
   return {
-    search,
-    setSearch,
-    filters,
-    setFilter,
+    ...filterState,
     view,
     setView,
     sort,
@@ -134,9 +114,7 @@ export function useListState<
     changePage,
     selected,
     setSelected,
-    reset,
     load,
-    hasActiveFilters,
     query,
   };
 }

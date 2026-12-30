@@ -1,16 +1,18 @@
-import { Alert, Input, type TableColumnsType } from 'antd';
+import { Alert, type TableColumnsType } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PrintTable, useAttempt, type PrintColumn } from '@/kits/documents';
-import { OptionSelect, useBranchOptions } from '@/kits/lookups';
+import { toFilterOptions, useBranchOptions } from '@/kits/lookups';
 import { MASTER_PAGE_SIZE, MASTER_PAGE_SIZES, messageOf } from '@/kits/master-data';
-import { PeriodPicker, ReportPrint } from '@/kits/reports';
+import { ReportPrint, type Period } from '@/kits/reports';
 import { VoucherModal } from '@/kits/vouchers';
+import { useStagedFilters } from '@/shared/hooks';
 import {
   AppIcon,
   AppModal,
   DataTable,
   DescriptionList,
+  FilterBar,
   PAGE_SIZE_ALL,
   TitleCell,
 } from '@/shared/ui';
@@ -20,6 +22,8 @@ import { LEDGER_EXPORT_FILE } from './constants';
 import { searchEntries } from './entries';
 import type { LedgerEntry, LedgerTarget } from './types';
 
+type LedgerFilters = Record<'fromDate' | 'toDate' | 'branchId', string | null>;
+
 const plain = (value: number) => formatMoney(value, { symbol: false });
 const sideOf = (value: number) => (value ? plain(value) : '—');
 
@@ -27,10 +31,19 @@ function LedgerDialog({ target, onClose }: { target: LedgerTarget; onClose: () =
   const { t } = useTranslation();
   const attempt = useAttempt();
   const branches = useBranchOptions();
-  const [period, setPeriod] = useState(target.period);
-  const [branchId, setBranchId] = useState(target.branchId || undefined);
-  const [search, setSearch] = useState('');
+  const [initial] = useState<LedgerFilters>(() => ({
+    fromDate: target.period[0],
+    toDate: target.period[1],
+    branchId: target.branchId ? String(target.branchId) : null,
+  }));
   const [{ page, pageSize }, setPaging] = useState({ page: 1, pageSize: MASTER_PAGE_SIZE });
+  const { state, applied } = useStagedFilters(initial, undefined, () =>
+    setPaging((current) => ({ ...current, page: 1 })),
+  );
+  const { fromDate, toDate } = applied.filters;
+  const period: Period = [fromDate ?? target.period[0], toDate ?? target.period[1]];
+  const branchId = Number(applied.filters.branchId) || undefined;
+  const search = applied.search;
   const [voucherId, setVoucherId] = useState<number>();
   const [printing, setPrinting] = useState(false);
   const { data, error, isFetching } = usePartyLedger(target, period, branchId);
@@ -46,8 +59,6 @@ function LedgerDialog({ target, onClose }: { target: LedgerTarget; onClose: () =
     branches.data?.find((branch) => branch.value === branchId)?.label ?? t('report.allBranches'),
   ];
   const textOf = (entry: LedgerEntry) => (entry.isOpening ? t('ledger.opening') : entry.narration);
-
-  const restart = () => setPaging((current) => ({ ...current, page: 1 }));
 
   const columns: TableColumnsType<LedgerEntry> = [
     { key: 'date', title: t('document.date'), render: (_value, row) => formatDate(row.date) },
@@ -180,37 +191,19 @@ function LedgerDialog({ target, onClose }: { target: LedgerTarget; onClose: () =
         onClose={onClose}
       >
         <div className="erp-stack">
-          <div className="erp-table__filters erp-lines__filters">
-            <PeriodPicker
-              aria-label={t('report.period')}
-              value={period}
-              onChange={(next) => {
-                setPeriod(next);
-                restart();
-              }}
-            />
-            <OptionSelect
-              aria-label={t('document.branch')}
-              placeholder={t('report.allBranches')}
-              source={branches}
-              value={branchId}
-              onChange={(next?: number) => {
-                setBranchId(next);
-                restart();
-              }}
-            />
-            <Input
-              aria-label={t('ledger.search')}
-              placeholder={t('ledger.search')}
-              prefix={<AppIcon name="search" />}
-              allowClear
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                restart();
-              }}
-            />
-          </div>
+          <FilterBar
+            state={state}
+            filters={[
+              { key: 'fromDate', toKey: 'toDate', type: 'dateRange', label: t('report.period') },
+              {
+                key: 'branchId',
+                label: t('document.branch'),
+                options: toFilterOptions(branches.data),
+              },
+            ]}
+            search={{ label: t('ledger.search'), placeholder: t('ledger.search') }}
+            loading={isFetching}
+          />
           {error && <Alert type="error" showIcon title={messageOf(error, t('master.failed'))} />}
           <DescriptionList
             items={[

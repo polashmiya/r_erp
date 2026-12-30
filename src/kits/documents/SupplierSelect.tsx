@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks';
 import { TitleCell } from '@/shared/ui';
-import { useSuppliers } from './api';
+import { usePickedSupplier, useSuppliers } from './api';
 import type { SupplierDto } from './types';
 
 export interface SupplierSelectProps extends Omit<SelectProps<number>, 'options' | 'onSearch'> {
@@ -14,7 +14,7 @@ export interface SupplierSelectProps extends Omit<SelectProps<number>, 'options'
 export function SupplierSelect({ savedName, onPick, onChange, ...props }: SupplierSelectProps) {
   const { t } = useTranslation();
   const [term, setTerm] = useState('');
-  const [picked, setPicked] = useState<SupplierDto>();
+  const { supplier: picked, remember } = usePickedSupplier(props.value);
   const suppliers = useSuppliers(useDebouncedValue(term.trim()));
 
   const options = suppliers.data?.map((supplier) => ({
@@ -34,9 +34,7 @@ export function SupplierSelect({ savedName, onPick, onChange, ...props }: Suppli
       onSearch={setTerm}
       options={options}
       loading={suppliers.isFetching}
-      labelRender={({ value, label }) =>
-        label ?? (picked?.SupplierId === value ? picked?.SupplierName : (savedName ?? value))
-      }
+      labelRender={({ value, label }) => label ?? picked?.SupplierName ?? savedName ?? value}
       optionRender={({ data }) => <TitleCell title={data.label} subtitle={data.detail} />}
       notFoundContent={
         suppliers.isFetching ? (
@@ -47,7 +45,7 @@ export function SupplierSelect({ savedName, onPick, onChange, ...props }: Suppli
       }
       onChange={(value, option) => {
         const supplier = Array.isArray(option) ? undefined : option?.supplier;
-        setPicked(supplier);
+        if (supplier) remember(supplier);
         onChange?.(value);
         onPick?.(supplier);
       }}

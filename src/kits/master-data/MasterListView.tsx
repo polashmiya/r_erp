@@ -54,6 +54,8 @@ export interface MasterListViewProps<Row, Filters extends ListFilters = ListFilt
   moreActions?: (row: Row) => RowAction[];
   deleteText?: (row: Row) => string;
   rowHref?: (row: Row) => string;
+  preview?: boolean;
+  previewContent?: (row: Row) => ReactNode;
   onCreate: () => void;
   onEdit: (row: Row) => void;
 }
@@ -80,6 +82,8 @@ export function MasterListView<Row extends object, Filters extends ListFilters>(
   moreActions,
   deleteText,
   rowHref,
+  preview,
+  previewContent,
   onCreate,
   onEdit,
 }: MasterListViewProps<Row, Filters>) {
@@ -226,6 +230,8 @@ export function MasterListView<Row extends object, Filters extends ListFilters>(
       rowActions={hasRowActions ? rowActions : undefined}
       onRowClick={!rowHref && access.edit ? onEdit : undefined}
       rowHref={rowHref}
+      preview={preview}
+      previewContent={previewContent}
       rows={rows}
       rowKey={record.id}
       total={total}

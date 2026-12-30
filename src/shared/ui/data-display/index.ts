@@ -18,3 +18,7 @@ export { MiniStatGrid, StatGrid } from './StatGrid';
 export type { MiniStatItem, StatGridItem } from './StatGrid';
 export { TreeLabel } from './TreeLabel';
 export type { CardPadding } from './SectionCard';
+export { MoneyBar } from './MoneyBar';
+export type { MoneyBarProps, MoneyProgress } from './MoneyBar';
+export { TotalList } from './TotalList';
+export type { TotalRow } from './TotalList';

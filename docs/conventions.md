@@ -7,6 +7,9 @@ Short rules for people and AI assistants working in this repository.
 - Build only what was asked. No extra options, layers or generic helpers until a second real use exists.
 - Reuse the kit in `src/shared/ui` before writing a component. A change that should apply to every
   screen goes into the shared piece, not into one feature.
+- Lists, item forms and view pages use the shared layouts. A screen describes its filters, columns,
+  steps and totals; it does not draw them. The table in `docs/roadmap.md` ("One design for every
+  list, form and view") says where each part lives.
 - No code comments. If one is truly needed, one short line.
 
 ## No hardcoding

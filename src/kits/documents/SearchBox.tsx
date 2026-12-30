@@ -6,6 +6,7 @@ import { messageOf } from '@/kits/master-data';
 import type { ApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks';
 import { AppIcon, SoftTag } from '@/shared/ui';
+import { exactFirst, parseEntry } from './entry-text';
 
 export interface SearchOptions<Row> {
   queryKey: QueryKey;
@@ -26,7 +27,9 @@ export interface SearchBoxProps<Row> {
   detailOf: (row: Row) => string;
   tagOf?: (row: Row) => string | false | undefined;
   isBlocked?: (row: Row) => boolean;
-  onPick: (row: Row) => void;
+  codesOf?: (row: Row) => (string | null | undefined)[];
+  takesQty?: boolean;
+  onPick: (row: Row, qty?: number) => void;
   onClear?: () => void;
 }
 
@@ -39,6 +42,8 @@ export function SearchBox<Row>({
   detailOf,
   tagOf,
   isBlocked,
+  codesOf,
+  takesQty,
   onPick,
   onClear,
   ...props
@@ -48,22 +53,23 @@ export function SearchBox<Row>({
   const client = useQueryClient();
   const [term, setTerm] = useState('');
   const [open, setOpen] = useState(false);
-  const typed = term.trim();
+  const { term: typed, qty } = takesQty ? parseEntry(term) : { term: term.trim() };
   const search = useDebouncedValue(typed);
   const { enabled = true, ...options } = optionsFor(search);
   const found = useQuery<Row[], ApiError>({ ...options, enabled: open && enabled });
   const isCurrent = search === typed && !found.isFetching;
+  const rows = found.data && exactFirst(found.data, typed, codesOf);
 
   const pick = (row: Row) => {
     setTerm('');
     setOpen(false);
-    onPick(row);
+    onPick(row, qty);
   };
 
   const pickFirst = async () => {
     try {
       const { queryKey, queryFn } = optionsFor(typed);
-      const [first] = await client.fetchQuery({ queryKey, queryFn });
+      const [first] = exactFirst(await client.fetchQuery({ queryKey, queryFn }), typed, codesOf);
       if (first) pick(first);
       else void message.warning(t('document.itemNotFound', { term: typed }));
     } catch (error) {
@@ -96,7 +102,7 @@ export function SearchBox<Row>({
       onInputKeyDown={onEnter}
       prefix={<AppIcon name="search" />}
       suffix={null}
-      options={found.data?.map((row) => ({
+      options={rows?.map((row) => ({
         value: idOf(row),
         label: nameOf(row),
         disabled: isBlocked?.(row),

@@ -14,6 +14,23 @@ export interface SupplierDto {
 export interface SearchedItem {
   ItemId: number;
   ItemName: string;
+  ItemCode?: string | null;
+  BarCode?: string | null;
+  Barcode?: string | null;
+}
+
+export interface ItemSource<Item> {
+  url: string;
+  params?: object;
+  supplierId?: number;
+  detailOf: (item: Item) => string;
+  blockedText?: (item: Item) => string | undefined;
+  noQty?: boolean;
+}
+
+export interface ItemPick<Item> {
+  item: Item;
+  qty?: number;
 }
 
 export interface PurchasableItem extends SearchedItem {
@@ -24,10 +41,10 @@ export interface PurchasableItem extends SearchedItem {
 }
 
 export interface ItemClasses {
-  departmentIds?: number;
-  categoryIds?: number;
-  subCategoryIds?: number;
-  minorCategoryIds?: number;
+  departmentIds?: string | null;
+  categoryIds?: string | null;
+  subCategoryIds?: string | null;
+  minorCategoryIds?: string | null;
 }
 
 export interface SavedLocation {

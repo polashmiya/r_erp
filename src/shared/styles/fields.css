@@ -144,6 +144,16 @@
   padding-inline-end: calc(var(--erp-field-icon-size) + var(--erp-space-xs));
 }
 
+@media (max-width: 767.98px) {
+  .ant-picker:not(.ant-picker-range):has(.ant-picker-clear) .ant-picker-suffix {
+    display: none;
+  }
+
+  .ant-picker:not(.ant-picker-range) .ant-picker-clear {
+    inset-inline-end: 0;
+  }
+}
+
 @media (pointer: coarse) {
   input:not([type='checkbox'], [type='radio']),
   textarea {

@@ -6,6 +6,8 @@
 @import './shell.css';
 @import './fields.css';
 @import './components.css';
+@import './filters.css';
+@import './documents.css';
 @import './auth.css';
 
 html,

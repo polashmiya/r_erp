@@ -1,20 +1,26 @@
 import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { App, Form, type FormInstance } from 'antd';
 import { useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { ActionItem, ActionVariant } from '@/shared/ui/actions/types';
 import { isInDialog, useHotkey } from '@/shared/hooks/useHotkey';
 import { useGoBack } from '@/shared/hooks/useGoBack';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
 import { useUnsavedGuard } from '@/shared/hooks/useUnsavedGuard';
 import { PageContainer, type PageStatus } from '@/shared/ui/page/PageContainer';
 import { SplitLayout } from '@/shared/ui/page/CardGrid';
+import type { TotalRow } from '@/shared/ui/data-display/TotalList';
 import type { FormDraft } from './drafts';
-
-export interface FormSection {
-  key: string;
-  fields?: string[];
-  content: ReactNode;
-}
+import { FormCards, type FormSection } from './FormCards';
+import {
+  FoldBar,
+  FormBar,
+  StepBar,
+  StepReview,
+  type FormProblem,
+  type FormStep,
+} from './FormSteps';
 
 export interface FormSubmitAction {
   key: string;
@@ -36,6 +42,8 @@ export interface FormPageLayoutProps<T> {
   backTo?: string;
   crumbs?: string[];
   sections?: FormSection[];
+  steps?: FormStep[];
+  totals?: TotalRow[];
   aside?: FormSection[];
   children?: ReactNode;
   submitActions: FormSubmitAction[];
@@ -44,18 +52,6 @@ export interface FormPageLayoutProps<T> {
   guard?: boolean;
   onSubmit: (values: T, actionKey: string) => Promise<unknown>;
   draft?: FormDraft<T>;
-}
-
-function Cards({ sections }: { sections: FormSection[] }) {
-  return (
-    <div className="erp-form-stack">
-      {sections.map((section) => (
-        <section key={section.key} className="erp-card erp-form-block">
-          {section.content}
-        </section>
-      ))}
-    </div>
-  );
 }
 
 export function FormPageLayout<T extends object>({
@@ -67,7 +63,9 @@ export function FormPageLayout<T extends object>({
   backTo,
   crumbs,
   sections,
-  aside,
+  steps,
+  totals = [],
+  aside = [],
   children,
   submitActions,
   cancelTo,
@@ -79,8 +77,14 @@ export function FormPageLayout<T extends object>({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [dirty, setDirty] = useState(false);
-  const [errorCount, setErrorCount] = useState(0);
+  const [problems, setProblems] = useState<FormProblem[]>([]);
+  const [checksLive, setChecksLive] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [folded, setFolded] = useState(false);
   const dirtyRef = useRef(false);
+  const panels = useRef<(HTMLDivElement | null)[]>([]);
+  const phone = useIsPhone();
+  const errorCount = problems.length;
 
   const goBack = useGoBack(cancelTo ?? '/');
 
@@ -91,16 +95,52 @@ export function FormPageLayout<T extends object>({
     setDirty(value);
   };
 
-  const countErrors = () =>
-    setErrorCount(form.getFieldsError().filter((field) => field.errors.length).length);
+  const readProblems = () =>
+    form
+      .getFieldsError()
+      .filter((field) => field.errors.length)
+      .map((field) => ({ field: field.name.join('.'), text: field.errors[0]! }));
+
+  const reveal = (field: string) => {
+    const place = Math.max(steps?.findIndex((step) => step.fields?.includes(field)) ?? 0, 0);
+    flushSync(() => {
+      setStepIndex(place);
+      if (!place) setFolded(false);
+    });
+    if (form.getFieldInstance(field))
+      return form.scrollToField(field, { block: 'center', behavior: 'smooth', focus: true });
+    const panel = panels.current[place];
+    panel?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    panel
+      ?.querySelector<HTMLInputElement>('.ant-input-number-status-error input')
+      ?.focus({ preventScroll: true });
+  };
+
+  const clearProblems = () => {
+    setProblems([]);
+    setChecksLive(false);
+  };
 
   const revealErrors = () => {
-    countErrors();
-    const first = form.getFieldsError().find((field) => field.errors.length);
-    if (first) form.scrollToField(first.name, { block: 'center', behavior: 'smooth', focus: true });
+    const found = readProblems();
+    setProblems(found);
+    if (found[0]) reveal(found[0].field);
+  };
+
+  const goToStep = async (index: number) => {
+    const fields = steps?.slice(stepIndex, index).flatMap((step) => step.fields ?? []) ?? [];
+    setChecksLive(true);
+    try {
+      if (fields.length) await form.validateFields(fields);
+      clearProblems();
+      setStepIndex(index);
+    } catch {
+      revealErrors();
+    }
   };
 
   const submit = async (action: FormSubmitAction) => {
+    setChecksLive(true);
     try {
       if (action.validate === undefined || action.validate === 'all') await form.validateFields();
       else await form.validateFields(action.validate);
@@ -113,7 +153,8 @@ export function FormPageLayout<T extends object>({
     dirtyRef.current = false;
     try {
       await onSubmit(values, action.key);
-      setErrorCount(0);
+      clearProblems();
+      setStepIndex(0);
       setDirty(false);
     } catch {
       dirtyRef.current = dirty;
@@ -187,23 +228,19 @@ export function FormPageLayout<T extends object>({
         ]
       : []),
   ];
+  const mainAction = standalone.find((action) => action.variant === 'primary');
   const menu: ActionItem[] =
     saveAction && extra.length
       ? [{ ...toItem(saveAction), description: t('common.saveHint') }, ...extra]
       : [];
 
-  const actions: ActionItem[] = saveAction
+  const saveItem: ActionItem[] = saveAction
     ? [
-        ...standalone.map((action) => ({
-          ...toItem(action),
-          variant: action.variant,
-          disabled: saving,
-        })),
         {
           key: saveAction.key,
           label: saveAction.label,
           icon: saveAction.icon,
-          variant: 'primary',
+          variant: mainAction ? undefined : 'primary',
           loading: saving,
           split: true,
           menu,
@@ -213,6 +250,27 @@ export function FormPageLayout<T extends object>({
     : cancelTo
       ? [{ ...cancel, variant: 'text' }]
       : [];
+  const otherItems = standalone.map((action) => ({
+    ...toItem(action),
+    variant: action.variant,
+    disabled: saving,
+  }));
+  const actions = mainAction ? [...saveItem, ...otherItems] : [...otherItems, ...saveItem];
+  const isLastStep = !steps || stepIndex === steps.length - 1;
+  const nextStep: ActionItem = {
+    key: 'next',
+    label: t('common.next'),
+    variant: 'primary',
+    onClick: () => goToStep(stepIndex + 1),
+  };
+
+  const fold: ActionItem = {
+    key: 'fold',
+    label: t('common.hideDetails'),
+    hidden: phone || folded || !steps?.[0]?.summary,
+    onClick: () => setFolded(true),
+  };
+  const headerActions = !steps ? actions : phone && mainAction ? saveItem : [fold];
 
   const statusText = [
     dirty ? t('common.unsaved') : null,
@@ -221,42 +279,89 @@ export function FormPageLayout<T extends object>({
     .filter(Boolean)
     .join(' · ');
 
+  const stepPanels = steps?.map((step, index) => {
+    const isLast = index === steps.length - 1;
+    const isHidden = phone ? index !== stepIndex : !index && folded;
+    return (
+      <div
+        key={step.key}
+        ref={(element) => {
+          panels.current[index] = element;
+        }}
+        hidden={isHidden}
+        className="erp-form-stack"
+      >
+        {phone && isLast && (
+          <StepReview steps={steps.slice(0, -1)} totals={totals} onStep={setStepIndex} />
+        )}
+        <FormCards sections={phone && isLast ? [...step.sections, ...aside] : step.sections} />
+      </div>
+    );
+  });
+
   return (
     <PageContainer
-      sticky
+      sticky={!(steps && phone)}
       title={title}
-      subTitle={subTitle}
+      subTitle={
+        steps && phone
+          ? [t('common.stepOf', { current: stepIndex + 1, total: steps.length }), statusText]
+              .filter(Boolean)
+              .join(' · ')
+          : subTitle
+      }
       status={
         status ?? (draft?.continuing ? { tone: 'warning', label: t('common.draft') } : undefined)
       }
       backTo={backTo}
       crumbs={crumbs}
       extra={
-        statusText && (
+        statusText &&
+        !(steps && phone) && (
           <span className="erp-status-dot erp-status-dot--warning erp-text-sm">{statusText}</span>
         )
       }
-      actions={actions}
+      actions={headerActions}
     >
+      {steps && phone && (
+        <StepBar steps={steps} current={stepIndex} onStep={(index) => void goToStep(index)} />
+      )}
       <Form<T>
         form={form}
         layout="vertical"
         className="erp-form"
         initialValues={initialValues}
+        validateTrigger={steps && !checksLive ? false : 'onChange'}
         onValuesChange={() => markDirty(true)}
-        onFieldsChange={() => errorCount > 0 && countErrors()}
+        onFieldsChange={() => checksLive && setProblems(readProblems())}
       >
         <SplitLayout
-          aside={aside?.length ? <Cards sections={aside} /> : undefined}
+          aside={aside.length && !(steps && phone) ? <FormCards sections={aside} /> : undefined}
           main={
-            sections ? (
-              <Cards sections={sections} />
+            stepPanels ? (
+              <div className="erp-form-stack">
+                {!phone && folded && (
+                  <FoldBar summary={steps?.[0]?.summary} onOpen={() => setFolded(false)} />
+                )}
+                {stepPanels}
+              </div>
+            ) : sections ? (
+              <FormCards sections={sections} />
             ) : (
               <section className="erp-card erp-form-block">{children}</section>
             )
           }
         />
       </Form>
+      {steps && (
+        <FormBar
+          totals={totals}
+          short={phone}
+          problems={problems}
+          onProblem={reveal}
+          actions={!phone ? actions : !isLastStep ? [nextStep] : mainAction ? otherItems : actions}
+        />
+      )}
     </PageContainer>
   );
 }

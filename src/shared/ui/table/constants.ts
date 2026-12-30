@@ -14,4 +14,5 @@ export const COLUMN_MIN_WIDTH = 40;
 export const COLUMN_MAX_WIDTH = 2000;
 
 export const STATUS_COLUMN_KEYS = ['status', 'isActive'];
+export const DATE_COLUMN_KEY = 'date';
 export const CARD_META_COLUMNS = 2;

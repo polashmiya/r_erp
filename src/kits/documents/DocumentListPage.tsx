@@ -13,8 +13,7 @@ import {
   type RowAction,
 } from '@/shared/ui';
 import { downloadXlsx, type CsvColumn } from '@/shared/utils';
-import type { DocumentListApi } from './api';
-import { SupplierSelect } from './SupplierSelect';
+import { useSupplierFilter, type DocumentListApi } from './api';
 
 const SHOW_ALL_COLUMNS: string[] = [];
 
@@ -44,6 +43,8 @@ export interface DocumentListPageProps<
   rowKey: Extract<keyof Row, string>;
   hrefOf?: (row: Row) => string | null;
   onRowClick?: (row: Row) => void;
+  preview?: boolean;
+  previewContent?: (row: Row) => ReactNode;
   rowActions: (row: Row) => RowAction[];
   bulkActions?: (rows: Row[]) => ActionItem[];
   newAction?: ActionItem;
@@ -64,6 +65,8 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
   rowKey,
   hrefOf,
   onRowClick,
+  preview,
+  previewContent,
   rowActions,
   bulkActions,
   newAction,
@@ -76,13 +79,14 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
   const bu = useBu();
   const list = useListState<Filters>({ filters: defaultFilters, pageSize: MASTER_PAGE_SIZE });
   const filters: ListFilters = list.filters;
+  const branchId = (list.draft as ListFilters).branchId;
   const { page, pageSize, search } = list.query;
   const { changePage } = list;
   const query = { filters: list.filters, search, page, pageSize };
   const documents = api.useList(query);
   const fetchPage = api.useFetchPage();
   const branches = useBranchOptions();
-  const warehouses = useWarehouseOptions(Number(filters.branchId) || undefined);
+  const warehouses = useWarehouseOptions(Number(branchId) || undefined);
   const rows = documents.data?.Items;
   const firstRow: SupplierRow | undefined = rows?.[0];
   const total = documents.data?.TotalCount ?? 0;
@@ -105,16 +109,10 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
           {
             key: 'supplierId',
             label: t('document.supplier'),
-            render: (value: string | null, onChange: (value: string | null) => void) => (
-              <SupplierSelect
-                className="erp-w-full"
-                aria-label={t('document.supplier')}
-                placeholder={t('document.supplier')}
-                value={value ? Number(value) : undefined}
-                savedName={firstRow?.SupplierName ?? firstRow?.supplierName ?? undefined}
-                onChange={(next) => onChange(next ? String(next) : null)}
-              />
-            ),
+            useOptions: useSupplierFilter,
+            savedLabel: filters.supplierId
+              ? (firstRow?.SupplierName ?? firstRow?.supplierName ?? undefined)
+              : undefined,
           },
         ]
       : []),
@@ -124,10 +122,11 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
             key: 'branchId',
             label: t('document.branch'),
             options: toFilterOptions(branches.data),
+            clears: has('warehouseId') ? ['warehouseId'] : undefined,
           },
         ]
       : []),
-    ...(has('warehouseId') && filters.branchId
+    ...(has('warehouseId') && branchId
       ? [
           {
             key: 'warehouseId',
@@ -178,6 +177,8 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
       bulkActions={bulkActions && (() => bulkActions(selectedRows))}
       rowHref={hrefOf}
       onRowClick={onRowClick}
+      preview={preview}
+      previewContent={previewContent}
       rows={rows}
       rowKey={rowKey}
       total={total}

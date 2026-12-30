@@ -1,5 +1,9 @@
 export { AppDrawer } from './AppDrawer';
 export type { AppDrawerProps } from './AppDrawer';
+export { ActionSheet } from './ActionSheet';
+export type { ActionSheetProps } from './ActionSheet';
+export { BottomSheet } from './BottomSheet';
+export type { BottomSheetProps } from './BottomSheet';
 export { AppModal } from './AppModal';
 export type { AppModalProps, OverlaySize } from './AppModal';
 export { FormModal } from './FormModal';

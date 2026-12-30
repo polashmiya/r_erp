@@ -1,12 +1,13 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDepartmentOptions } from '@/kits/lookups';
 import { unitParams, unitQueryKey } from '@/kits/master-data';
 import { get, type ApiError, type Paged } from '@/shared/api';
 import type { ListFilters } from '@/shared/hooks';
 import { useBu, type BusinessUnit } from '@/shared/session';
+import type { FilterOptions } from '@/shared/ui';
 import { DOCUMENT_API, ITEM_SEARCH_TOP, ITEM_SUGGESTION_TOP, SUPPLIER_TOP } from './constants';
 import type { SearchOptions } from './SearchBox';
-import type { ItemClasses, SearchedItem, SupplierDto } from './types';
+import type { ItemClasses, ItemSource, SearchedItem, SupplierDto } from './types';
 
 export interface DocumentListQuery<Filters extends ListFilters> {
   filters: Filters;
@@ -73,16 +74,69 @@ export function useSuppliers(search: string) {
   });
 }
 
+export function usePickedSupplier(supplierId?: number | null) {
+  const bu = useBu();
+  const client = useQueryClient();
+  const keyOf = (id?: number | null) => unitQueryKey(bu, 'document', 'supplier', id);
+  const { data } = useQuery<SupplierDto>({
+    queryKey: keyOf(supplierId),
+    queryFn: skipToken,
+  });
+  const remember = (supplier: SupplierDto) =>
+    client.setQueryData(keyOf(supplier.SupplierId), supplier);
+  return { supplier: data, remember };
+}
+
+export function useSupplierFilter(search: string): FilterOptions {
+  const { data = [], isFetching, error } = useSuppliers(search);
+  return {
+    options: data.map((supplier) => ({
+      value: String(supplier.SupplierId),
+      label: supplier.SupplierName,
+      detail: supplier.SupplierCode,
+    })),
+    loading: isFetching,
+    error: error?.message,
+  };
+}
+
+export function useItemOptions<Item extends SearchedItem>(
+  { url, params, detailOf }: ItemSource<Item>,
+  warehouseId: number | undefined,
+  search: string,
+): FilterOptions {
+  const optionsFor = useItemSearch<Item>({ url, params, warehouseId });
+  const {
+    data = [],
+    isFetching,
+    error,
+  } = useQuery<Item[], ApiError>({
+    ...optionsFor(search),
+    placeholderData: keepPreviousData,
+  });
+  return {
+    options: data.map((item) => ({
+      value: String(item.ItemId),
+      label: item.ItemName,
+      detail: detailOf(item),
+    })),
+    loading: isFetching,
+    error: error?.message,
+  };
+}
+
 export function useItemSearch<Item extends SearchedItem>({
   url,
   params,
   warehouseId,
-  classes,
+  classes = {},
+  top,
 }: {
   url: string;
   params?: object;
   warehouseId?: number;
-  classes: ItemClasses;
+  classes?: ItemClasses;
+  top?: number;
 }) {
   const bu = useBu();
   const departments = useDepartmentOptions();
@@ -91,7 +145,17 @@ export function useItemSearch<Item extends SearchedItem>({
   return (search: string): SearchOptions<Item> => {
     const suggest = isWide && !search;
     return {
-      queryKey: unitQueryKey(bu, 'document', 'items', url, params, search, warehouseId, classes),
+      queryKey: unitQueryKey(
+        bu,
+        'document',
+        'items',
+        url,
+        params,
+        search,
+        warehouseId,
+        classes,
+        top,
+      ),
       queryFn: ({ signal }) =>
         get<Item[]>(
           url,
@@ -104,7 +168,7 @@ export function useItemSearch<Item extends SearchedItem>({
             ...(suggest && {
               departmentIds: departments.data?.map((item) => item.value).join(','),
             }),
-            top: search ? ITEM_SEARCH_TOP : ITEM_SUGGESTION_TOP,
+            top: top ?? (search ? ITEM_SEARCH_TOP : ITEM_SUGGESTION_TOP),
           },
           { signal },
         ),

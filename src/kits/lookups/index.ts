@@ -14,4 +14,5 @@ export {
   type OptionSource,
 } from './OptionSelect';
 export { toFilterOptions, toItems, withCurrent, withSaved } from './options';
+export { NO_ITEM_CLASSES, useItemClassFilters, type ItemClassFilters } from './useItemClassFilters';
 export { useOnlyOption } from './useOnlyOption';

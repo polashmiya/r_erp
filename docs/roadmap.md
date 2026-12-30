@@ -318,12 +318,12 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 
 ### Kits in `src/kits`
 
-| Kit           | What it gives                                                                                                                                                                                                                           |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `master-data` | `MasterListPage` and `MasterFormModal`, lists in the browser (`CrudApi`) or paged by the server (`createPagedList`), status, export                                                                                                     |
-| `lookups`     | `OptionSelect` for dropdowns that depend on each other, `withSaved` to keep a saved value that is no longer in the list, options of branches, warehouses, departments and categories                                                    |
-| `attachments` | `createAttachments` and `AttachmentsPanel`: list, upload, download and remove the files of a record                                                                                                                                     |
-| `documents`   | `DocumentListPage` (paged list with dates, supplier, branch, totals, export), `ItemPicker` with barcode and class filter, supplier and location fields, totals, status tag, history, `DocumentPrint` (A4) and `DocumentReceipt` (80 mm) |
+| Kit           | What it gives                                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `master-data` | `MasterListPage` and `MasterFormModal`, lists in the browser (`CrudApi`) or paged by the server (`createPagedList`), status, export                                                                                                                                                                          |
+| `lookups`     | `OptionSelect` for dropdowns that depend on each other, `withSaved` to keep a saved value that is no longer in the list, options of branches, warehouses, departments and categories                                                                                                                         |
+| `attachments` | `createAttachments` and `AttachmentsPanel`: list, upload, download and remove the files of a record                                                                                                                                                                                                          |
+| `documents`   | `DocumentListPage` (paged list with filters, totals, export), `DocumentDetailsPage`, item lines (`ItemEntry`, `ItemFinder`, `PasteItems`, `LineTable`, `useLines`), `LinesSection`, `DocumentSummary`, supplier and location fields, status tag, history, `DocumentPrint` (A4) and `DocumentReceipt` (80 mm) |
 
 ### Open items
 
@@ -363,6 +363,38 @@ Added for the document screens (Purchase Receive is the example): a `totals` row
 `ListPageLayout`, `isAmount` on the column a phone card shows as its amount, `standalone` on a form
 submit action (its own button beside the main one, also Ctrl+Enter), `PrintSheet` (A4, or `receipt` for 80 mm paper, always
 light), `amountInWords` (Lakh and Crore, both languages) and `formatQuantity`.
+
+### One design for every list, form and view (30 December 2026)
+
+Change a look or a behaviour in the shared piece below and every screen follows.
+
+| To change                                                  | Go to                                                                             |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Filters: chips on desktop, sheets on a phone, View button  | `src/shared/ui/filters`, `useStagedFilters` and `useListState`, `filters.css`     |
+| Phone: page header, row menu, sorting                      | `PageHeader` (`compact`), `ActionSheet`, `RowActions`, `SortSheet`                |
+| Quick view of a row, saved filters, the list page          | `RowPreview`, `SavedViews`, `ListPageLayout`                                      |
+| Form steps, hidden details, bottom bar, "Fix this first"   | `FormPageLayout` (`steps`, `totals`), `FormSteps`, `FormCards`                    |
+| View page: header, money bar, tabs, details at the side    | `DetailsPageLayout` (`money`, `aside`), `RecordHeader`, `MoneyBar`, `TotalList`   |
+| View page of a document with item lines                    | `DocumentDetailsPage` in `src/kits/documents`                                     |
+| Item lines: table, side panel, phone cards, keyboard, undo | `src/kits/documents/lines`; a screen only describes its columns in a `LineLayout` |
+| Adding items: search, browse, scan, paste from Excel       | `src/kits/documents/entry`; a screen only describes its items in an `ItemSource`  |
+| Styles of all of the above                                 | `src/shared/styles/documents.css`                                                 |
+
+- On a phone every list is rows without gaps (`CardList`): title and two facts at the start, the
+  `isAmount` column and the status at the end, the pager fixed at the bottom. Other numbers get
+  their column name in front. `mobileCards={false}` shows the table instead.
+- Above the rows on a phone: the title with `⋮` and `+`, search with a sort button, status tabs and
+  one filter line. The line opens a sheet with all filters and one View button. `⋮` of a row opens
+  its actions in a sheet with the row's own title.
+- A filter or a search text is sent only after View or Enter. Until then the changed chips are
+  dashed and the list is faded. Saved filters, Clear all and the status tabs apply at once.
+- The item search and the barcode scan answer while typing.
+- A form with `steps` shows errors after the first Save or Next, then checks while typing.
+- A stock count starts empty. "Same" takes the system stock.
+- The camera scan needs `BarcodeDetector` (Chrome on Android). Elsewhere the code is typed.
+- Browse shows at most 100 items at a time, the limit of the server.
+- Smoke tests drive lists with `e2e/support/list.ts` and read form errors with
+  `e2e/support/form.ts`.
 
 Copy in tables: every `DataTable` cell shows a copy button on hover and copies the text the user
 sees (decorative parts marked `aria-hidden`, like initials tiles, are skipped). Set

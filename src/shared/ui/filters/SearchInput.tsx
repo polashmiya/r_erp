@@ -1,21 +1,13 @@
-import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { Input, type InputRef } from 'antd';
-import type { ReactNode, Ref } from 'react';
-
-export function FilterBar({ children }: { children: ReactNode }) {
-  return (
-    <div className="erp-filterbar">
-      <div className="erp-filterbar__main">{children}</div>
-    </div>
-  );
-}
+import type { Ref } from 'react';
+import { AppIcon } from '@/shared/ui/icons/AppIcon';
 
 export interface SearchInputProps {
   value: string;
   onChange: (value: string) => void;
+  onEnter?: () => void;
   placeholder?: string;
   label: string;
-  width?: number;
   shortcut?: string;
   ref?: Ref<InputRef>;
 }
@@ -23,9 +15,9 @@ export interface SearchInputProps {
 export function SearchInput({
   value,
   onChange,
+  onEnter,
   placeholder,
   label,
-  width = 280,
   shortcut,
   ref,
 }: SearchInputProps) {
@@ -33,8 +25,9 @@ export function SearchInput({
     <Input
       ref={ref}
       allowClear
+
+      enterKeyHint="search"
       className="erp-search"
-      style={{ width }}
       prefix={<AppIcon name="search" />}
       suffix={
         shortcut && (
@@ -46,8 +39,9 @@ export function SearchInput({
       placeholder={placeholder}
       aria-label={label}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      onKeyDown={(e) => e.key === 'Escape' && onChange('')}
+      onChange={(event) => onChange(event.target.value)}
+      onPressEnter={onEnter}
+      onKeyDown={(event) => event.key === 'Escape' && onChange('')}
     />
   );
 }

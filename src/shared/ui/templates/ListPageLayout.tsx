@@ -1,34 +1,30 @@
-import { AppIcon } from '@/shared/ui/icons/AppIcon';
-import { Button, Grid, Tooltip, type InputRef, type TableColumnsType } from 'antd';
+import { Grid, Segmented, type InputRef, type TableColumnsType } from 'antd';
 import { useRef, useState, type Key, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { useRunAction } from '@/shared/ui/actions/useRunAction';
 import { useHotkey } from '@/shared/hooks/useHotkey';
-import { FilterSelect, type FilterOption } from '@/shared/ui/dropdown/FilterSelect';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
 import { formatNumber } from '@/shared/utils/format';
-import { DateFilter } from '@/shared/ui/filters/DateFilter';
-import { DateRangeFilter } from '@/shared/ui/filters/DateRangeFilter';
-import { SearchInput } from '@/shared/ui/filters/filters';
+import { FilterBar } from '@/shared/ui/filters/FilterBar';
+import type { FilterDef } from '@/shared/ui/filters/types';
+import { usePendingText } from '@/shared/ui/filters/useFilterTexts';
 import { DataTable, type DataTableEmpty } from '@/shared/ui/table/DataTable';
+import { cellOf } from '@/shared/ui/table/cell-value';
 import { RowActions } from '@/shared/ui/table/RowActions';
 import { rowActionsWidth, type RowAction } from '@/shared/ui/table/row-actions';
+import { SortSheet } from '@/shared/ui/table/SortSheet';
 import { SERIAL_COLUMN_KEY, SERIAL_COLUMN_WIDTH } from '@/shared/ui/table/constants';
-import type { ListFilters, ListSort, ListState } from '@/shared/hooks/useListState';
+import type { ListSort, ListState } from '@/shared/hooks/useListState';
+import type { ListFilters } from '@/shared/hooks/useStagedFilters';
 import { PageContainer } from '@/shared/ui/page/PageContainer';
 import { DRAFT_VIEW, type ListDrafts } from './drafts';
 import { DraftTable } from './DraftTable';
+import { RowPreview } from './RowPreview';
 import { SavedViews } from './SavedViews';
 
-export interface ListFilterDef<F> {
-  key: Extract<keyof F, string>;
-  label: string;
-  options?: FilterOption[];
-  type?: 'date' | 'dateRange';
-  toKey?: Extract<keyof F, string>;
-  render?: (value: string | null, onChange: (value: string | null) => void) => ReactNode;
-}
+export type ListFilterDef<F> = FilterDef<F>;
 
 export interface ListViewDef<V extends string> {
   key: V;
@@ -62,9 +58,10 @@ export interface ListPageLayoutProps<
   onRowClick?: (row: T) => void;
   rowHref?: (row: T) => string | null | undefined;
   onRowHover?: (row: T) => void;
+  preview?: boolean;
+  previewContent?: (row: T) => ReactNode;
   drafts?: ListDrafts;
   extra?: ReactNode;
-  body?: ReactNode;
   mobileCards?: boolean;
   pageSizeOptions?: number[];
   defaultHidden?: string[];
@@ -114,9 +111,10 @@ export function ListPageLayout<
   onRowClick,
   rowHref,
   onRowHover,
+  preview = !!rowHref,
+  previewContent,
   drafts,
   extra,
-  body,
   mobileCards = true,
   pageSizeOptions,
   defaultHidden = DEFAULT_HIDDEN,
@@ -125,12 +123,18 @@ export function ListPageLayout<
 }: ListPageLayoutProps<T, F, V, S>) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [previewKey, setPreviewKey] = useState<Key | null>(null);
   const searchRef = useRef<InputRef>(null);
   const runAction = useRunAction();
   const navigate = useNavigate();
-  const phone = Grid.useBreakpoint().md === false;
+  const phone = useIsPhone();
+  const canPreview = Grid.useBreakpoint().lg !== false && preview;
+  const pendingText = usePendingText(state, filters);
   const newAction = actions?.find((a) => a.key === 'new' && !a.hidden && !a.disabled);
+
+  const keyOf = (row: T) => (typeof rowKey === 'function' ? rowKey(row) : (row[rowKey] as Key));
+  const previewed =
+    canPreview && previewKey !== null ? rows?.find((row) => keyOf(row) === previewKey) : undefined;
 
   const openRow = (row: T, event: MouseEvent) => {
     const href = rowHref?.(row);
@@ -139,7 +143,8 @@ export function ListPageLayout<
       if (!inControl(event)) window.open(href, '_blank', 'noopener');
       return;
     }
-    void navigate(href);
+    if (canPreview) setPreviewKey(keyOf(row));
+    else void navigate(href);
   };
 
   useHotkey(SEARCH_KEY, () => searchRef.current?.focus(), { enabled: !!search });
@@ -164,147 +169,133 @@ export function ListPageLayout<
           width: rows?.length
             ? Math.max(...rows.map((row) => rowActionsWidth(rowActions(row))))
             : rowActionsWidth(),
-          render: (_value, row) => <RowActions actions={rowActions(row)} compact={phone} />,
+          render: (_value, row, index) => (
+            <RowActions
+              actions={rowActions(row)}
+              title={columns[0] && cellOf(columns[0], row, index)}
+            />
+          ),
         },
       ]
     : [];
   const filteredEmpty: DataTableEmpty = {
     title: t('common.noMatchTitle'),
     description: t('common.noMatchText'),
-    actions: [{ key: 'reset', label: t('common.reset'), onClick: state.reset }],
+    actions: [{ key: 'reset', label: t('filter.clearAll'), onClick: () => state.reset() }],
   };
 
   const allViews =
     drafts && views
       ? [...views, { key: DRAFT_VIEW as V, label: t('common.drafts'), count: drafts.rows?.length }]
       : views;
+  const changeSort = (sort?: ListSort) => state.setSort(sort as ListSort<S> | undefined);
   const showDrafts = !!drafts && state.view === DRAFT_VIEW;
-  const [defaultView, ...otherViews] = (state.view !== undefined && allViews) || [];
-
-  const viewFilter = defaultView && (
-    <FilterSelect
-      label={t('common.listView')}
-      allLabel={viewLabel(defaultView)}
-      options={otherViews.map((view) => ({ value: view.key, label: viewLabel(view) }))}
-      value={state.view === defaultView.key ? null : state.view}
-      onChange={(next) => state.setView((next ?? defaultView.key) as V)}
+  const hasFilterBar = !showDrafts && (!!search || filters.length > 0);
+  const tabsAbove = phone && hasFilterBar;
+  const viewTabs = allViews && state.view !== undefined && (
+    <Segmented<V>
+      className="erp-results__views"
+      aria-label={t('common.listView')}
+      options={allViews.map((view) => ({ value: view.key, label: viewLabel(view) }))}
+      value={state.view}
+      onChange={state.setView}
     />
   );
-  const hasPanel = !body && (!!viewFilter || filters.length > 0);
-
-  const filterRow = filtersOpen && hasPanel && (
-    <div className="erp-table__filters">
-      {viewFilter}
-      {!showDrafts &&
-        filters.map((filter) => {
-          const value = (state.filters[filter.key] as string | null | undefined) ?? null;
-          const change = (next: string | null) =>
-            state.setFilter(filter.key, next as F[typeof filter.key]);
-          if (filter.render) return <div key={filter.key}>{filter.render(value, change)}</div>;
-          if (filter.type === 'dateRange' && filter.toKey) {
-            const toKey = filter.toKey;
-            return (
-              <DateRangeFilter
-                key={filter.key}
-                label={filter.label}
-                from={value}
-                to={(state.filters[toKey] as string | null | undefined) ?? null}
-                onChange={(from, to) => {
-                  change(from);
-                  state.setFilter(toKey, to as F[typeof toKey]);
-                }}
-              />
-            );
-          }
-          const Control = filter.type === 'date' ? DateFilter : FilterSelect;
-          return (
-            <Control
-              key={filter.key}
-              label={filter.label}
-              options={filter.options ?? []}
-              value={value}
-              onChange={change}
-            />
-          );
-        })}
+  const resultBar = (!tabsAbove || pendingText) && (
+    <div className={`erp-results${pendingText ? ' is-pending' : ''}`}>
+      {!tabsAbove && viewTabs}
+      <span role="status" className="erp-results__text">
+        {pendingText ??
+          (!viewTabs &&
+            !loading &&
+            t('table.records', { count: total, shown: formatNumber(total) }))}
+      </span>
     </div>
   );
 
-  const headerTools = (
-    <>
-      {extra}
-      {search && (
-        <SearchInput
-          ref={searchRef}
-          label={search.label}
-          placeholder={search.placeholder}
-          shortcut={SEARCH_KEY}
-          value={state.search}
-          onChange={state.setSearch}
-        />
-      )}
-      {hasPanel && (
-        <Tooltip title={filtersOpen ? t('common.hideFilters') : t('common.showFilters')}>
-          <Button
-            icon={filtersOpen ? <AppIcon name="filter" /> : <AppIcon name="filter" />}
-            aria-label={filtersOpen ? t('common.hideFilters') : t('common.showFilters')}
-            aria-expanded={filtersOpen}
-            onClick={() => setFiltersOpen((open) => !open)}
-          />
-        </Tooltip>
-      )}
-      {(search || hasPanel) && !showDrafts && !body && (
-        <SavedViews settingsKey={pathname} defaultHidden={defaultHidden} onOpen={state.load} />
-      )}
-      {state.hasActiveFilters && (
-        <button type="button" className="erp-linkbtn" onClick={state.reset}>
-          {t('common.reset')}
-        </button>
-      )}
-    </>
-  );
-
   return (
-    <PageContainer fill title={title} subTitle={subtitle} actions={actions} extra={headerTools}>
+    <PageContainer fill title={title} subTitle={subtitle} actions={actions} extra={extra}>
       {summary}
-      {body ? (
-        body
-      ) : showDrafts ? (
-        <DraftTable drafts={drafts} header={filterRow} settingsKey={`${pathname}:${DRAFT_VIEW}`} />
-      ) : (
-        <DataTable<T>
-          fill
-          mobileCards={mobileCards}
-          header={filterRow}
-          settingsKey={pathname}
-          defaultHidden={defaultHidden}
-          totals={totals}
-          totalsLabel={totalsLabel}
-          rowKey={rowKey}
-          columns={[serialColumn, ...columns, ...actionColumns]}
-          dataSource={rows}
-          loading={loading}
-          sort={state.sort}
-          onSortChange={(sort) => state.setSort(sort as ListSort<S> | undefined)}
-          selection={
-            selectable ? { selectedKeys: state.selected, onChange: state.setSelected } : undefined
+      {hasFilterBar && (
+        <FilterBar
+          state={state}
+          filters={filters}
+          search={search}
+          searchRef={searchRef}
+          tabs={tabsAbove && viewTabs}
+          sort={
+            phone && <SortSheet<T> columns={columns} sort={state.sort} onSortChange={changeSort} />
           }
-          bulkActions={bulkActions}
-          empty={state.hasActiveFilters ? filteredEmpty : empty}
-          onRow={(row) => ({
-            onClick: (event) => openRow(row, event),
-            onAuxClick: (event) => event.button === MIDDLE_BUTTON && openRow(row, event),
-            onMouseEnter: onRowHover && (() => onRowHover(row)),
-            className: onRowClick || rowHref?.(row) ? 'is-clickable' : undefined,
-          })}
-          pagination={{
-            page: state.page,
-            pageSize: state.pageSize,
-            total,
-            onChange: state.changePage,
-            pageSizeOptions,
-          }}
+          extra={(close) => (
+            <SavedViews
+              settingsKey={pathname}
+              defaultHidden={defaultHidden}
+              onOpen={(query) => {
+                close();
+                state.load(query);
+              }}
+            />
+          )}
         />
+      )}
+      {showDrafts ? (
+        <DraftTable drafts={drafts} header={resultBar} settingsKey={`${pathname}:${DRAFT_VIEW}`} />
+      ) : (
+        <div className={`erp-list${pendingText ? ' is-pending' : ''}`}>
+          <DataTable<T>
+            fill
+            mobileCards={mobileCards}
+            header={resultBar}
+            settingsKey={pathname}
+            defaultHidden={defaultHidden}
+            totals={totals}
+            totalsLabel={totalsLabel}
+            rowKey={rowKey}
+            columns={[serialColumn, ...columns, ...actionColumns]}
+            dataSource={rows}
+            loading={loading}
+            sort={state.sort}
+            onSortChange={changeSort}
+            selection={
+              selectable ? { selectedKeys: state.selected, onChange: state.setSelected } : undefined
+            }
+            bulkActions={bulkActions}
+            empty={state.hasActiveFilters ? filteredEmpty : empty}
+            onRow={(row) => ({
+              onClick: (event) => openRow(row, event),
+              onDoubleClick: () => {
+                const href = canPreview && rowHref?.(row);
+                if (href) void navigate(href);
+              },
+              onAuxClick: (event) => event.button === MIDDLE_BUTTON && openRow(row, event),
+              onMouseEnter: onRowHover && (() => onRowHover(row)),
+              className: [
+                (onRowClick || rowHref?.(row)) && 'is-clickable',
+                row === previewed && 'is-current',
+              ]
+                .filter(Boolean)
+                .join(' '),
+            })}
+            pagination={{
+              page: state.page,
+              pageSize: state.pageSize,
+              total,
+              onChange: state.changePage,
+              pageSizeOptions,
+            }}
+          />
+          {previewed && (
+            <RowPreview<T>
+              row={previewed}
+              columns={columns}
+              actions={rowActions?.(previewed)}
+              onOpen={() => void navigate(rowHref?.(previewed) ?? pathname)}
+              onClose={() => setPreviewKey(null)}
+            >
+              {previewContent?.(previewed)}
+            </RowPreview>
+          )}
+        </div>
       )}
     </PageContainer>
   );
