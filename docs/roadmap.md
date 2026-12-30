@@ -50,7 +50,7 @@ What works today:
 | Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                                  |
 | POS                | POS Counter, Counter Message, Wallet                                                                                                                                  |
 | Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval                   |
-| Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types, templates), Journal Approval            |
+| Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types), Journal Approval, Financial Statements |
 | Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                         |
 | Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default) |
 
@@ -59,7 +59,6 @@ Left out on purpose, because the server or the plan has no place for it yet:
 - Saving Business Configuration: the server has only the read endpoint.
 - Category images, and the display order and e-commerce switch of a category: not on the server.
 - Customer import (`ImportCustomers` with a dry run): not built.
-- The Payment Ledger button of a supplier: planned, step 16.
 - The e-commerce part of an item (extra images, counts and its filter): not on the server.
 - A full customer or item export: the server returns at most 10,000 rows per call, so a longer list
   must be filtered first.
@@ -251,7 +250,7 @@ normal screen, L a screen with many rules.
 | 13  | Bank Account         | `/Accounts/BankAccountSetup`     | List, form, details, new bank branch                                                                       | M    | Done   |
 | 14  | Journal Entry        | `/Accounts/JournalEntry`         | Six voucher types, voucher templates, change the date or delete a posted voucher, audit log                | L    | Done   |
 | 15  | Journal Approval     | `/Accounts/JournalApproval`      | Approve pending vouchers, one or many                                                                      | M    | Done   |
-| 16  | Financial Statements | `/Accounts/FinancialStatements`  | Ledger, Trial Balance, Income Statement, Balance Sheet; also the Payment Ledger button in Supplier Profile | L    | To do  |
+| 16  | Financial Statements | `/Accounts/FinancialStatements`  | Ledger, Trial Balance, Income Statement, Balance Sheet; also the Payment Ledger button in Supplier Profile | L    | Done   |
 
 ### P13 Reports
 
@@ -282,7 +281,9 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
   approve and reject dialog since step 4 (`useApproval`), and since step 5 the dialog that asks for a
   reason (`ReasonModal`) and lists from any endpoint (`createDocumentListFrom`).
 - **Vouchers** (steps 5, 14 and 15): `src/kits/vouchers` shows and prints a journal voucher.
-- **Reports** (steps 17 to 28): filters that depend on each other (branch → warehouse, department →
+- **Ledger** (step 16): `src/kits/ledger`, the entries of one account, customer or supplier.
+- **Reports** (steps 16 to 28): `src/kits/reports` has the page that runs a report after View, the
+  period field and the print sheet. Still to come: filters that depend on each other (branch → warehouse, department →
   minor category), grouped table with subtotals and a grand total, server paging, Excel, print.
 
 ### A step is done when
@@ -347,7 +348,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | Done; final steps (receive, approve, pay) faked in tests   |
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                       |
-| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Steps 12 to 15 done; Financial Statements next             |
+| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Done; vouchers and approvals faked in tests                |
 | P13 Reports       | 12 reports                                                                                                                                             | To do                                                      |
 
 ## What the shared kit already has

@@ -38,4 +38,26 @@ describe('toSheetRows', () => {
       ['KG', 3, null],
     ]);
   });
+
+  it('puts heading lines above the table and makes chosen rows bold', () => {
+    const rows = toSheetRows(
+      [
+        { name: 'Cash', amount: 3 },
+        { name: 'Total', amount: 3 },
+      ],
+      [
+        { header: 'Name', value: (r) => r.name },
+        { header: 'Amount', value: (r) => r.amount },
+      ],
+      { heading: ['Balance sheet'], isBold: (r) => r.name === 'Total' },
+    );
+
+    expect(rows[0]).toEqual([{ value: 'Balance sheet', fontWeight: 'bold' }]);
+    expect(rows[1]).toEqual([]);
+    expect(rows[3]).toEqual(['Cash', 3]);
+    expect(rows[4]).toEqual([
+      { value: 'Total', fontWeight: 'bold' },
+      { value: 3, fontWeight: 'bold' },
+    ]);
+  });
 });

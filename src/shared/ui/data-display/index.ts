@@ -16,4 +16,5 @@ export { RecordHeader } from './RecordHeader';
 export type { RecordHeaderProps, RecordMeta } from './RecordHeader';
 export { MiniStatGrid, StatGrid } from './StatGrid';
 export type { MiniStatItem, StatGridItem } from './StatGrid';
+export { TreeLabel } from './TreeLabel';
 export type { CardPadding } from './SectionCard';

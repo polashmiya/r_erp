@@ -12,7 +12,7 @@ export interface AppModalProps {
   onClose: () => void;
   title: ReactNode;
   subtitle?: ReactNode;
-  size?: OverlaySize;
+  size?: OverlaySize | 'xl';
   actions?: ActionItem[];
   onOk?: () => unknown;
   okText?: string;

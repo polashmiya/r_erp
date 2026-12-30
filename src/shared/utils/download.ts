@@ -32,15 +32,37 @@ export function downloadCsv<T>(fileName: string, rows: T[], columns: CsvColumn<T
 
 const XLSX_EXTENSION = '.xlsx';
 
-export function toSheetRows<T>(rows: T[], columns: CsvColumn<T>[]) {
+export interface SheetOptions<T> {
+  heading?: string[];
+  isBold?: (row: T) => boolean;
+}
+
+const bold = (value: string | number | boolean) => ({ value, fontWeight: 'bold' as const });
+
+export function toSheetRows<T>(
+  rows: T[],
+  columns: CsvColumn<T>[],
+  { heading, isBold }: SheetOptions<T> = {},
+) {
   return [
-    columns.map((c) => ({ value: c.header, fontWeight: 'bold' as const })),
-    ...rows.map((row) => columns.map((c) => c.value(row) ?? null)),
+    ...(heading ? [...heading.map((line) => [bold(line)]), []] : []),
+    columns.map((c) => bold(c.header)),
+    ...rows.map((row) =>
+      columns.map((c) => {
+        const value = c.value(row) ?? null;
+        return value !== null && isBold?.(row) ? bold(value) : value;
+      }),
+    ),
   ];
 }
 
-export async function downloadXlsx<T>(fileName: string, rows: T[], columns: CsvColumn<T>[]) {
+export async function downloadXlsx<T>(
+  fileName: string,
+  rows: T[],
+  columns: CsvColumn<T>[],
+  options?: SheetOptions<T>,
+) {
   const { default: writeXlsxFile } = await import('write-excel-file/browser');
   const name = fileName.endsWith(XLSX_EXTENSION) ? fileName : `${fileName}${XLSX_EXTENSION}`;
-  await writeXlsxFile(toSheetRows(rows, columns)).toFile(name);
+  await writeXlsxFile(toSheetRows(rows, columns, options)).toFile(name);
 }

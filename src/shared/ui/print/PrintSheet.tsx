@@ -4,11 +4,13 @@ import { createPortal } from 'react-dom';
 export function PrintSheet({
   title,
   receipt = false,
+  landscape = false,
   onDone,
   children,
 }: {
   title: string;
   receipt?: boolean;
+  landscape?: boolean;
   onDone: () => void;
   children: ReactNode;
 }) {
@@ -28,8 +30,8 @@ export function PrintSheet({
     };
   }, [title]);
 
-  return createPortal(
-    <article className={receipt ? 'erp-print is-receipt' : 'erp-print'}>{children}</article>,
-    document.body,
-  );
+  const className = ['erp-print', receipt && 'is-receipt', landscape && 'is-landscape']
+    .filter(Boolean)
+    .join(' ');
+  return createPortal(<article className={className}>{children}</article>, document.body);
 }

@@ -1,6 +1,9 @@
+import dayjs from 'dayjs';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { AttachmentsPanel } from '@/kits/attachments';
+import { LEDGER, PartyLedgerModal, type LedgerTarget } from '@/kits/ledger';
 import { usePermission } from '@/shared/session';
 import {
   AppIcon,
@@ -10,7 +13,7 @@ import {
   StatusTag,
   type RecordHeaderProps,
 } from '@/shared/ui';
-import { formatMoney, formatNumber, initials } from '@/shared/utils';
+import { API_DATE_FORMAT, formatMoney, formatNumber, initials } from '@/shared/utils';
 import { supplierAttachments, useSupplier } from '../api';
 import { BankDetails } from '../components/BankDetails';
 import { DetailsCard } from '../components/DetailsCard';
@@ -32,7 +35,19 @@ export function SupplierProfileViewPage() {
   const typesOf = useSupplierTypes();
   const auditRows = useAuditRows();
   const supplier = useSupplier(id);
+  const [ledger, setLedger] = useState<LedgerTarget>();
   const yesNo = (value: boolean) => t(value ? 'common.yes' : 'common.no');
+
+  const ledgerOf = (row: SupplierDto): LedgerTarget => ({
+    typeId: LEDGER.supplier,
+    id,
+    name: row.SupplierName,
+    code: row.SupplierCode,
+    group: row.GroupName,
+    mobile: row.Mobile,
+    address: row.Address,
+    period: [dayjs().startOf('year').format(API_DATE_FORMAT), dayjs().format(API_DATE_FORMAT)],
+  });
 
   const headerOf = (row: SupplierDto): RecordHeaderProps => ({
     icon: initials(row.SupplierName),
@@ -69,6 +84,12 @@ export function SupplierProfileViewPage() {
         icon: <AppIcon name="copy" />,
         hidden: !access.create,
         onClick: () => navigate(supplierCopyPath(id)),
+      },
+      {
+        key: 'ledger',
+        label: t('supplierProfile.ledger'),
+        icon: <AppIcon name="book" />,
+        onClick: () => setLedger(ledgerOf(row)),
       },
     ],
   });
@@ -134,20 +155,23 @@ export function SupplierProfileViewPage() {
   ];
 
   return (
-    <DetailsPageLayout
-      loading={supplier.isLoading}
-      missing={!supplier.data}
-      missingTitle={supplier.error?.message || t('supplierProfile.notFound')}
-      missingActions={[
-        {
-          key: 'back',
-          label: t('common.backToList'),
-          onClick: () => navigate(SUPPLIER_PROFILE_LOCATION),
-        },
-      ]}
-      crumbs={supplier.data && [supplier.data.SupplierName]}
-      header={supplier.data && headerOf(supplier.data)}
-      tabs={supplier.data && tabsOf(supplier.data)}
-    />
+    <>
+      <DetailsPageLayout
+        loading={supplier.isLoading}
+        missing={!supplier.data}
+        missingTitle={supplier.error?.message || t('supplierProfile.notFound')}
+        missingActions={[
+          {
+            key: 'back',
+            label: t('common.backToList'),
+            onClick: () => navigate(SUPPLIER_PROFILE_LOCATION),
+          },
+        ]}
+        crumbs={supplier.data && [supplier.data.SupplierName]}
+        header={supplier.data && headerOf(supplier.data)}
+        tabs={supplier.data && tabsOf(supplier.data)}
+      />
+      <PartyLedgerModal target={ledger} onClose={() => setLedger(undefined)} />
+    </>
   );
 }

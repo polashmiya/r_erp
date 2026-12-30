@@ -28,7 +28,7 @@ export const sizes = {
   touchFontSize: 16,
   lineColumn: { item: 280, number: 110, money: 140, text: 200, wide: 300, discount: 200 },
   authFormWidth: 400,
-  modal: { sm: 420, md: 560, lg: 760 },
+  modal: { sm: 420, md: 560, lg: 760, xl: 1200 },
   drawer: { sm: 380, md: 520, lg: 720 },
 } as const;
 

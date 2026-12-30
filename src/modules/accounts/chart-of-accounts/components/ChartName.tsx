@@ -1,8 +1,7 @@
-import type { CSSProperties } from 'react';
-import { AppIcon } from '@/shared/ui';
+import { TreeLabel } from '@/shared/ui';
 import type { ChartNode } from '../types';
 
-export function ChartName({
+export const ChartName = ({
   node,
   isOpen,
   onToggle,
@@ -10,25 +9,13 @@ export function ChartName({
   node: ChartNode;
   isOpen?: boolean;
   onToggle?: () => void;
-}) {
-  const style = { '--erp-depth': node.parents.length } as CSSProperties;
-  const className = `erp-tree is-${node.type}`;
-  if (!onToggle || !node.items.length)
-    return (
-      <span className={className} style={style}>
-        {node.name}
-      </span>
-    );
-  return (
-    <button
-      type="button"
-      className={className}
-      style={style}
-      aria-expanded={isOpen}
-      onClick={onToggle}
-    >
-      <AppIcon name={isOpen ? 'down' : 'right'} />
-      {node.name}
-    </button>
-  );
-}
+}) => (
+  <TreeLabel
+    depth={node.parents.length}
+    strong={node.type === 'group' || node.type === 'class'}
+    isOpen={isOpen}
+    onToggle={node.items.length ? onToggle : undefined}
+  >
+    {node.name}
+  </TreeLabel>
+);
