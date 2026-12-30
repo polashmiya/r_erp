@@ -4,6 +4,7 @@ export const JOURNAL_LOCATION = `${base}/JournalEntry`;
 export const JOURNAL_PENDING = `${base}/JournalEntryPending`;
 export const JOURNAL_CREATE = `${base}/JournalEntryCreate`;
 export const JOURNAL_EDIT = `${base}/JournalEntryEdit`;
+export const JOURNAL_APPROVAL = `${base}/JournalApproval`;
 
 export const journalEditPath = (id: number) => `${JOURNAL_EDIT}?id=${id}`;
 
@@ -21,6 +22,7 @@ export const JOURNAL_API = {
   editAdjustment: `${base}/EditVoucherAdjustment`,
   changeDate: `${base}/ChangePostedVoucherDate`,
   deletePosted: `${base}/DeletePostedVoucher`,
+  process: `${base}/ApproveVoucherAdjustment`,
   templates: `${base}/GetVoucherTemplateDDL`,
   template: `${base}/GetVoucherTemplateById`,
   createTemplate: `${base}/CreateVoucherTemplate`,
@@ -71,3 +73,4 @@ export const TEMPLATE_NAME_MAX = 80;
 
 export const POSTED_EXPORT_FILE = 'AccountingJournal';
 export const PENDING_EXPORT_FILE = 'PendingVoucher';
+export const APPROVAL_EXPORT_FILE = 'JournalApproval';

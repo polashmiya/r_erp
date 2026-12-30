@@ -1,5 +1,5 @@
 import { App, type TableColumnsType } from 'antd';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type Key, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toFilterOptions, useBranchOptions, useWarehouseOptions } from '@/kits/lookups';
 import { MASTER_PAGE_SIZE, messageOf } from '@/kits/master-data';
@@ -45,6 +45,7 @@ export interface DocumentListPageProps<
   hrefOf?: (row: Row) => string | null;
   onRowClick?: (row: Row) => void;
   rowActions: (row: Row) => RowAction[];
+  bulkActions?: (rows: Row[]) => ActionItem[];
   newAction?: ActionItem;
   exportFile: string;
   exportColumns: CsvColumn<Partial<Row>>[];
@@ -64,6 +65,7 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
   hrefOf,
   onRowClick,
   rowActions,
+  bulkActions,
   newAction,
   exportFile,
   exportColumns,
@@ -91,6 +93,8 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
     if (documents.isSuccess && !documents.isPlaceholderData && page > lastPage)
       changePage(lastPage, pageSize);
   }, [documents.isSuccess, documents.isPlaceholderData, page, lastPage, pageSize, changePage]);
+
+  const selectedRows = rows?.filter((row) => list.selected.includes(row[rowKey] as Key)) ?? [];
 
   const has = (key: string) => key in defaultFilters;
   const filterDefs = [
@@ -162,7 +166,7 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
         ...(newAction ? [newAction] : []),
       ]}
       summary={summary}
-      state={list}
+      state={{ ...list, selected: selectedRows.map((row) => row[rowKey] as Key) }}
       search={{ label: t(`${text}.searchLabel`), placeholder: t(`${text}.searchPlaceholder`) }}
       filters={filterDefs}
       columns={columns}
@@ -170,6 +174,8 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
       totals={totals && totalsOf?.(totals)}
       totalsLabel={totalsLabel}
       rowActions={rowActions}
+      selectable={!!bulkActions}
+      bulkActions={bulkActions && (() => bulkActions(selectedRows))}
       rowHref={hrefOf}
       onRowClick={onRowClick}
       rows={rows}

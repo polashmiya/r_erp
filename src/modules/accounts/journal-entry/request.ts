@@ -5,6 +5,7 @@ import { API_DATE_FORMAT } from '@/shared/utils';
 import { INSTRUMENT_TYPES, JOURNAL_LIST_DAYS, VOUCHER } from './constants';
 import { hasSides, isBank, isCash, isReceive, newKey, partnerTypeOf } from './lines';
 import type {
+  ApproveJournalVoucherDto,
   JournalFilters,
   VoucherFormValues,
   VoucherLine,
@@ -24,6 +25,20 @@ export const newJournalFilters = (): JournalFilters => ({
   branchId: null,
   transactionTypeId: null,
 });
+
+export const APPROVAL_FILTERS: JournalFilters = {
+  fromDate: null,
+  toDate: null,
+  branchId: null,
+  transactionTypeId: null,
+};
+
+export const toApprovalRequest = (
+  ids: number[],
+  Status: boolean,
+  RejectReason: string | null,
+): ApproveJournalVoucherDto[] =>
+  ids.map((JournalVoucherHeaderId) => ({ JournalVoucherHeaderId, Status, RejectReason }));
 
 export const NO_ENTRY = {
   TemplateId: undefined,

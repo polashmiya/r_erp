@@ -26,6 +26,12 @@ export interface JournalFilters extends DocumentFilters {
   transactionTypeId: string | null;
 }
 
+export interface ApproveJournalVoucherDto {
+  JournalVoucherHeaderId: number;
+  Status: boolean;
+  RejectReason: string | null;
+}
+
 export interface JournalAccessDto {
   UserId: number;
   IsMasterUser: boolean;

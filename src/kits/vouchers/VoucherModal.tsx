@@ -33,6 +33,7 @@ export function VoucherModal({
   const { data, isLoading, error } = useVoucher(voucher);
   const [printing, setPrinting] = useState(false);
   const sheet = data && sheetOf(data);
+  const hasPartner = sheet?.rows.some((row) => row.PartnerName || row.Remarks);
 
   const columns: TableColumnsType<VoucherRowDto> = [
     {
@@ -42,11 +43,17 @@ export function VoucherModal({
         <TitleCell title={row.ChartOfAccName} subtitle={row.ChartOfAccCode} />
       ),
     },
-    {
-      key: 'partner',
-      title: t('voucher.partner'),
-      render: (_value, row) => <TitleCell title={row.PartnerName} subtitle={row.Remarks} />,
-    },
+    ...(hasPartner
+      ? [
+          {
+            key: 'partner',
+            title: t('voucher.partner'),
+            render: (_value: unknown, row: VoucherRowDto) => (
+              <TitleCell title={row.PartnerName} subtitle={row.Remarks} />
+            ),
+          },
+        ]
+      : []),
     {
       key: 'debit',
       title: t('voucher.debit'),
@@ -111,7 +118,6 @@ export function VoucherModal({
             <DataTable<VoucherRowDto>
               settingsKey="voucher-rows"
               rowKey={(row) => sheet.rows.indexOf(row)}
-              mobileCards
               columns={columns}
               dataSource={sheet.rows}
               totals={{ debit: moneyText(sheet.debit), credit: moneyText(sheet.credit) }}

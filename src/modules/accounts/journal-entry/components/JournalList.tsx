@@ -1,9 +1,8 @@
-import { Segmented, type TableColumnsType } from 'antd';
-import dayjs from 'dayjs';
+import { Segmented } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { DocumentListPage, DocumentStatusTag, useAttempt } from '@/kits/documents';
+import { DocumentListPage, useAttempt } from '@/kits/documents';
 import {
   useFetchVoucher,
   VoucherModal,
@@ -12,14 +11,7 @@ import {
   type VoucherRef,
 } from '@/kits/vouchers';
 import { usePermission } from '@/shared/session';
-import { AppIcon, TitleCell } from '@/shared/ui';
-import {
-  API_DATE_FORMAT,
-  formatDate,
-  formatDateTime,
-  formatMoney,
-  type CsvColumn,
-} from '@/shared/utils';
+import { AppIcon } from '@/shared/ui';
 import { pendingList, postedList } from '../api';
 import {
   JOURNAL_CREATE,
@@ -33,6 +25,7 @@ import {
 } from '../constants';
 import { newJournalFilters } from '../request';
 import type { JournalRowDto } from '../types';
+import { useJournalTable } from './useJournalTable';
 import { usePostedActions } from './usePostedActions';
 
 const LISTS = {
@@ -52,9 +45,6 @@ const LISTS = {
   },
 } as const;
 
-const day = (value?: string) => value && dayjs(value).format(API_DATE_FORMAT);
-const narrationOf = (row: Partial<JournalRowDto>) => row.ManualNarration || row.Narration?.trim();
-
 export function JournalList({ text }: { text: keyof typeof LISTS }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -67,64 +57,12 @@ export function JournalList({ text }: { text: keyof typeof LISTS }) {
   const posted = usePostedActions(() => setVoucher(undefined));
   const { api, rowKey, types, exportFile } = LISTS[text];
   const isPosted = text === 'journalPosted';
+  const { columns, exportColumns, filters } = useJournalTable(
+    types,
+    isPosted ? undefined : 'status',
+  );
 
   const refOf = (row: JournalRowDto): VoucherRef => ({ id: row[rowKey], isPosted });
-
-  const columns: TableColumnsType<JournalRowDto> = [
-    {
-      key: 'code',
-      title: t('journal.voucherNo'),
-      render: (_value, row) => <TitleCell title={row.Code} subtitle={row.TransactionTypeName} />,
-    },
-    {
-      key: 'date',
-      title: t('document.date'),
-      render: (_value, row) => (
-        <TitleCell
-          title={formatDate(row.TransactionDate)}
-          subtitle={t('journal.madeAt', { time: formatDateTime(row.CreatedAt) })}
-        />
-      ),
-    },
-    { key: 'branch', title: t('document.branch'), dataIndex: 'BranchName' },
-    {
-      key: 'narration',
-      title: t('voucher.narration'),
-      render: (_value, row) => <div className="erp-cell-wrap">{narrationOf(row)}</div>,
-    },
-    {
-      key: 'amount',
-      title: t('journal.amount'),
-      align: 'end',
-      isAmount: true,
-      render: (_value, row) => formatMoney(row.Amount),
-    },
-    ...(isPosted
-      ? []
-      : [
-          {
-            key: 'status',
-            title: t('master.colStatus'),
-            fixed: 'right' as const,
-            isCopy: false,
-            render: (_value: unknown, row: JournalRowDto) =>
-              row.Status && <DocumentStatusTag status={row.Status} />,
-          },
-        ]),
-  ];
-
-  const exportColumns: CsvColumn<Partial<JournalRowDto>>[] = [
-    { header: t('journal.voucherNo'), value: (row) => row.Code },
-    { header: t('document.date'), value: (row) => day(row.TransactionDate) },
-    { header: t('document.createdAt'), value: (row) => day(row.CreatedAt) },
-    { header: t('document.branch'), value: (row) => row.BranchName },
-    { header: t('journal.type'), value: (row) => row.TransactionTypeName },
-    { header: t('voucher.narration'), value: narrationOf },
-    { header: t('journal.amount'), value: (row) => row.Amount },
-    ...(isPosted
-      ? []
-      : [{ header: t('master.colStatus'), value: (row: Partial<JournalRowDto>) => row.Status }]),
-  ];
 
   return (
     <>
@@ -132,13 +70,7 @@ export function JournalList({ text }: { text: keyof typeof LISTS }) {
         text={text}
         api={api}
         defaultFilters={defaultFilters}
-        filters={[
-          {
-            key: 'transactionTypeId',
-            label: t('journal.type'),
-            options: types.map((id) => ({ value: String(id), label: t(`journal.type_${id}`) })),
-          },
-        ]}
+        filters={filters}
         summary={
           <Segmented
             className="erp-tabs"

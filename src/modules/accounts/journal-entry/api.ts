@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createDocumentListFrom,
   type DocumentListQuery,
@@ -21,6 +21,7 @@ import {
 import { hasSides, partnerTypeOf } from './lines';
 import { toTemplateRequest, toVoucherRequest } from './request';
 import type {
+  ApproveJournalVoucherDto,
   JournalAccessDto,
   JournalFilters,
   JournalOptionDto,
@@ -35,27 +36,37 @@ const KEY = 'journal';
 const fetchAccess = (signal?: AbortSignal) =>
   get<JournalAccessDto>(JOURNAL_API.access, undefined, { signal });
 
-const journalList = (url: string) =>
+const ownOnly = async (signal?: AbortSignal) => ({
+  createdById: (await fetchAccess(signal)).UserId,
+});
+
+const journalList = (
+  key: string,
+  url: string,
+  paramsOf: (signal?: AbortSignal) => object | Promise<object>,
+) =>
   createDocumentListFrom<JournalRowDto, null, JournalFilters>(
-    `${KEY}:${url}`,
+    `${KEY}:${key}`,
     async (
       bu: BusinessUnit,
       { filters, search, page, pageSize }: DocumentListQuery<JournalFilters>,
       signal,
     ) => {
-      const { UserId } = await fetchAccess(signal);
       const params = { ...unitParams(bu), ...filters, search, pageNo: page, pageSize };
       const { Items, TotalCount } = await get<Paged<JournalRowDto>>(
         url,
-        { ...params, createdById: UserId },
+        { ...params, ...(await paramsOf(signal)) },
         { signal },
       );
       return { Items, TotalCount, Totals: null };
     },
   );
 
-export const postedList = journalList(JOURNAL_API.posted);
-export const pendingList = journalList(JOURNAL_API.pending);
+export const postedList = journalList('posted', JOURNAL_API.posted, ownOnly);
+export const pendingList = journalList('pending', JOURNAL_API.pending, ownOnly);
+export const approvalList = journalList('approval', JOURNAL_API.pending, () => ({
+  status: 'Pending',
+}));
 
 export function useIsMasterUser() {
   const bu = useBu();
@@ -219,3 +230,12 @@ export const useDeletePosted = () =>
   useUnitMutation((bu, input: PostedInput) =>
     put<unknown>(JOURNAL_API.deletePosted, { ...unitBody(bu), ...input }),
   );
+
+export function useProcessVouchers() {
+  const bu = useBu();
+  const client = useQueryClient();
+  return useMutation<unknown, ApiError, ApproveJournalVoucherDto[]>({
+    mutationFn: (vouchers) => put(JOURNAL_API.process, vouchers),
+    onSettled: () => client.invalidateQueries({ queryKey: unitQueryKey(bu) }),
+  });
+}

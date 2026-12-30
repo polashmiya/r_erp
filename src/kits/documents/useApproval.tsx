@@ -14,24 +14,24 @@ const DONE = {
 };
 
 type Step = keyof typeof DONE;
-type RunStep = (input: { id: number; note: string | null }) => Promise<unknown>;
+type RunStep<Id> = (input: { id: Id; note: string | null }) => Promise<unknown>;
 
-export interface ApprovalTarget {
-  id: number;
+export interface ApprovalTarget<Id = number> {
+  id: Id;
   code: string;
   impact: TotalRow[];
   approveText: string;
   canReview?: boolean;
 }
 
-const impactOf = ({ impact, approveText }: ApprovalTarget) => (
+const impactOf = ({ impact, approveText }: ApprovalTarget<unknown>) => (
   <div className="erp-stack">
     <DocumentTotals rows={impact} />
     <span>{approveText}</span>
   </div>
 );
 
-export function useApproval({
+export function useApproval<Id = number>({
   allowed,
   approveWithNote = false,
   review,
@@ -40,17 +40,17 @@ export function useApproval({
 }: {
   allowed: boolean;
   approveWithNote?: boolean;
-  review?: RunStep;
-  approve: RunStep;
-  reject: RunStep;
+  review?: RunStep<Id>;
+  approve: RunStep<Id>;
+  reject: RunStep<Id>;
 }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const attempt = useAttempt();
-  const asking = useDisclosure<{ step: Step; target: ApprovalTarget }>();
+  const asking = useDisclosure<{ step: Step; target: ApprovalTarget<Id> }>();
   const { step = 'reject', target } = asking.data ?? {};
 
-  const run = async (next: Step, { id, code }: ApprovalTarget, note: string | null) => {
+  const run = async (next: Step, { id, code }: ApprovalTarget<Id>, note: string | null) => {
     await { review, approve, reject }[next]?.({ id, note });
     void message.success(t(DONE[next], { code }));
   };
@@ -64,7 +64,7 @@ export function useApproval({
     }
   };
 
-  const approvalActionsOf = (row: ApprovalTarget): RowAction[] => [
+  const approvalActionsOf = (row: ApprovalTarget<Id>): RowAction[] => [
     {
       key: 'review',
       label: t('document.review'),

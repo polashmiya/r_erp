@@ -109,6 +109,7 @@ const adminMenu = [
       feature('Chart of Accounts', '/Accounts/ChartOfAccountsSetup'),
       feature('Bank Account', '/Accounts/BankAccountSetup'),
       feature('Journal Entry', '/Accounts/JournalEntry'),
+      feature('Journal Approval', '/Accounts/JournalApproval'),
     ]),
   ]),
   module(4, 'Inventory', 'ri-archive-line', [
