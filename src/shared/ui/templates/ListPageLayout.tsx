@@ -12,6 +12,7 @@ import type { FilterDef } from '@/shared/ui/filters/types';
 import { usePendingText } from '@/shared/ui/filters/useFilterTexts';
 import { DataTable, type DataTableEmpty } from '@/shared/ui/table/DataTable';
 import { cellOf } from '@/shared/ui/table/cell-value';
+import { inControl } from '@/shared/ui/table/in-control';
 import { RowActions } from '@/shared/ui/table/RowActions';
 import { rowActionsWidth, type RowAction } from '@/shared/ui/table/row-actions';
 import { SortSheet } from '@/shared/ui/table/SortSheet';
@@ -72,9 +73,6 @@ export interface ListPageLayoutProps<
 const SEARCH_KEY = '/';
 const MIDDLE_BUTTON = 1;
 const DEFAULT_HIDDEN = [SERIAL_COLUMN_KEY];
-
-const inControl = (event: MouseEvent) =>
-  !!(event.target as HTMLElement).closest('a, button, input, label, .ant-checkbox-wrapper');
 
 function viewLabel({ label, count }: { label: string; count?: number }) {
   return (
