@@ -10,6 +10,7 @@ export const PROFIT_LOSS_LOCATION = '/Reports/NetProfitLossReport';
 export const DISCOUNT_LOCATION = '/Reports/DiscountReport';
 export const ITEM_LEDGER_LOCATION = '/Reports/ItemLedger';
 export const PAYMENTS_LOCATION = '/Reports/PaymentReport';
+export const INVOICE_REGISTER_LOCATION = '/Reports/InvoiceRegisterReport';
 export const CUSTOMER_ANALYSIS_LOCATION = '/Reports/CustomerAnalysis';
 
 export const ANALYSIS_API = {
@@ -41,6 +42,10 @@ export const ANALYSIS_API = {
   paymentMethods: '/Reports/GetPaymentMethodList',
   counters: '/Reports/GetPOSCounterList',
   users: '/Reports/GetUserList',
+  invoiceRegister: '/Reports/GetInvoiceRegisterReport',
+  invoiceNumbers: '/Reports/GetInvoiceListForInvoiceRegisterReport',
+  receipt: '/Reports/DownloadInvoiceRdlcPdf',
+  receiptDuplicate: '/Reports/DownloadInvoiceRdlcPdfDuplicate',
   itemHistory: '/Reports/GetItemHistorySummary',
   itemHistoryLines: '/Reports/GetItemHistoryDetails',
   itemStock: '/Reports/GetCurrentStockWarehouseAndSellingPriceWise',

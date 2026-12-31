@@ -9,6 +9,7 @@ import type { AnalysisReport, AnalysisRow, AnalysisValues } from '../types';
 import { AnalysisDrill, type DrillTarget } from './AnalysisDrill';
 import { AnalysisFields } from './AnalysisFields';
 import { AnalysisTable } from './AnalysisTable';
+import { BillDialog } from './BillDialog';
 import { Statement, StatementPrint } from './Statement';
 import { useAnalysisOutput } from './useAnalysisOutput';
 import { useAnalysisSheet } from './useAnalysisSheet';
@@ -83,6 +84,7 @@ export function AnalysisView({
                       ids: idsOfRow(report, values, row),
                       name: String(row.DimName).trim(),
                       values,
+                      row,
                     })
             }
           />
@@ -97,8 +99,11 @@ export function AnalysisView({
           />
         )}
       </ReportPage>
-      {target && (
+      {target && !report.itemsOf && (
         <AnalysisDrill report={report} target={target} onClose={() => setTarget(undefined)} />
+      )}
+      {target && report.itemsOf && (
+        <BillDialog bill={target.row} onClose={() => setTarget(undefined)} />
       )}
       {sheet}
     </>

@@ -81,6 +81,7 @@ export interface AnalysisReport {
   views: Partial<Record<Dimension, number>>;
   groups: Partial<Record<Dimension, number>>;
   groupsOf: (view: Dimension, mode: AnalysisMode) => Dimension[];
+  itemsOf?: (row: AnalysisRow) => AnalysisRow[];
   extra?: (values: AnalysisValues) => Record<string, unknown>;
   measures: AnalysisMeasure[];
   documentColumns?: AnalysisColumn[];

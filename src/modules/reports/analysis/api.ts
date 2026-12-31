@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { appConfig } from '@/config/app.config';
 import { LOOKUP_API } from '@/kits/lookups';
 import { unitParams, unitQueryKey } from '@/kits/master-data';
-import { ApiError, get } from '@/shared/api';
+import { ApiError, get, getFile } from '@/shared/api';
 import { useBu, type BusinessUnit } from '@/shared/session';
 import { formatDate } from '@/shared/utils';
 import { ALL_ROWS, ANALYSIS_API, CLASS_FILTERS } from './constants';
@@ -38,7 +38,8 @@ export async function fetchAnalysis(
   for (const part of parts ?? []) rows.push(...(await load({ ...values, ...part })));
   const [first] = rows;
   if (first?.ErrorMessage) throw new ApiError(String(first.ErrorMessage));
-  const shown = rows.map((row) => report.toRow?.(row, values) ?? row);
+  const lines = report.itemsOf && mode === 'details' ? rows.flatMap(report.itemsOf) : rows;
+  const shown = lines.map((row) => report.toRow?.(row, values) ?? row);
   if (mode === 'invoices' || ledger) {
     const whole = ledger ? shown : toInvoices(report.invoices!, shown);
     const start = (paging.page - 1) * paging.pageSize;
@@ -46,7 +47,7 @@ export async function fetchAnalysis(
   }
   return {
     rows: shown,
-    total: Math.max(Number(first?.TotalRecords ?? 0), rows.length),
+    total: Math.max(Number(first?.TotalRecords ?? first?.TotalCount ?? 0), rows.length),
   };
 }
 
@@ -203,5 +204,14 @@ export function useFindBarcodes() {
     get<BarcodeItemDto[]>(ANALYSIS_API.itemsByBarcode, {
       ...unitParams(bu),
       barCodes: barcodes.join(','),
+    });
+}
+
+export function useFetchReceipt() {
+  const bu = useBu();
+  return (invoiceNo: string, isDuplicate: boolean) =>
+    getFile(isDuplicate ? ANALYSIS_API.receiptDuplicate : ANALYSIS_API.receipt, {
+      ...unitParams(bu),
+      invoiceNo,
     });
 }

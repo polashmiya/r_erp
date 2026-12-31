@@ -3,6 +3,7 @@ import { lazyPage } from '@/shared/utils';
 import {
   CUSTOMER_ANALYSIS_LOCATION,
   DISCOUNT_LOCATION,
+  INVOICE_REGISTER_LOCATION,
   ITEM_DISPOSAL_LOCATION,
   ITEM_LEDGER_LOCATION,
   PAYMENTS_LOCATION,
@@ -71,5 +72,10 @@ export const analysisRoutes: RouteObject[] = [
     path: PAYMENTS_LOCATION,
     handle: { feature: PAYMENTS_LOCATION },
     lazy: lazyPage(pages, 'PaymentsPage'),
+  },
+  {
+    path: INVOICE_REGISTER_LOCATION,
+    handle: { feature: INVOICE_REGISTER_LOCATION },
+    lazy: lazyPage(pages, 'InvoiceRegisterPage'),
   },
 ];

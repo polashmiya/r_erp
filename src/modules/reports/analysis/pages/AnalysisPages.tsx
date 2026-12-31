@@ -2,6 +2,7 @@ import { AnalysisTabs } from '../components/AnalysisTabs';
 import { AnalysisView } from '../components/AnalysisView';
 import { customerReports } from '../reports/customers';
 import { discountReports } from '../reports/discounts';
+import { invoiceRegister } from '../reports/invoice-register';
 import { itemDisposal } from '../reports/item-disposal';
 import { itemLedger } from '../reports/item-ledger';
 import { payments } from '../reports/payments';
@@ -19,6 +20,7 @@ export const StockAdjustmentPage = () => <AnalysisView report={stockAdjustment} 
 export const SupplierAnalysisPage = () => <AnalysisView report={supplierAnalysis} />;
 export const SalesAnalysisPage = () => <AnalysisView report={salesAnalysis} />;
 export const ProfitLossPage = () => <AnalysisView report={profitLoss} />;
+export const InvoiceRegisterPage = () => <AnalysisView report={invoiceRegister} />;
 export const PaymentsPage = () => <AnalysisView report={payments} />;
 export const ItemLedgerPage = () => <AnalysisView report={itemLedger} />;
 export const CustomerAnalysisPage = () => (

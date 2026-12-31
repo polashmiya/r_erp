@@ -7,7 +7,7 @@ import { useAnalysis } from '../api';
 import { ANALYSIS_PAGE_SIZE } from '../constants';
 import { formatPeriod } from '../format';
 import { drillValues, type idsOfRow } from '../request';
-import type { AnalysisMode, AnalysisReport, AnalysisValues } from '../types';
+import type { AnalysisMode, AnalysisReport, AnalysisRow, AnalysisValues } from '../types';
 import { AnalysisTable } from './AnalysisTable';
 import { useAnalysisOutput } from './useAnalysisOutput';
 
@@ -15,6 +15,7 @@ export interface DrillTarget {
   ids: ReturnType<typeof idsOfRow>;
   name: string;
   values: AnalysisValues;
+  row: AnalysisRow;
 }
 
 export function AnalysisDrill({

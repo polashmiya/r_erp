@@ -17,7 +17,10 @@ export const date = (field: string, label?: string): AnalysisColumn => ({
   ...text(field, label),
   format: 'date',
 });
-export const dateTime = (field: string): AnalysisColumn => ({ ...text(field), format: 'dateTime' });
+export const dateTime = (field: string, label?: string): AnalysisColumn => ({
+  ...text(field, label),
+  format: 'dateTime',
+});
 export const month = (field: string): AnalysisColumn => ({ ...text(field), format: 'month' });
 export const price = (field: string, label?: string): AnalysisColumn => ({
   ...text(field, label),

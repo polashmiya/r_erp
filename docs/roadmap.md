@@ -6,9 +6,10 @@ Read this first when you start on a new machine or a new session.
 
 Last updated: 31 December 2026.
 
-**Every System Setup screen is built (P3 to P6)**, reads and writes the real test server, and is on
-`main`. `Me` and `Menu` are still mocked, because the backend has not deployed them (B-2, B-3). Next
-are the other modules, P8 to P13 (see "Plan: the next modules"). P7, go-live, waits for the backend.
+**Every System Setup screen is built (P3 to P6)** and is on `main`. **The other modules are built too
+(P8 to P13, all 28 steps)**, on `new-development-27`. They read and write the real test server. `Me`
+and `Menu` are still mocked, because the backend has not deployed them (B-2, B-3). P7, go-live, waits
+for the backend.
 
 **B-2 is written in the backend** (branch `retail-erp-web` in `RetailErp`, not deployed on 27
 December 2026): `Antiforgery`, `LoginApi`, `Me`, `Menu`, `LogoutApi`. Against a local backend the
@@ -42,18 +43,18 @@ What works today:
 
 ### Screens
 
-| Group              | Screens                                                                                                                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User Management    | User (access scope, lock, password reset), User Role (permission matrix, assign users), User Activity (log, details, summary)                                                                                               |
-| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                                                                                                                               |
-| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile                                                                                                             |
-| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                                                                                        |
-| POS                | POS Counter, Counter Message, Wallet                                                                                                                                                                                        |
-| Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval                                                                         |
-| Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types), Journal Approval, Financial Statements                                                       |
-| Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                                                                               |
-| Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default)                                                       |
-| Reports            | Purchase Received and Return, Item Disposal, Stock Adjustment, Supplier Analysis, Sales Analysis, Net Profit and Loss, Discount, Customer Analysis, Item Ledger, Payment Collections (views, groups, details behind a name) |
+| Group              | Screens                                                                                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User Management    | User (access scope, lock, password reset), User Role (permission matrix, assign users), User Activity (log, details, summary)                                                                                                                 |
+| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                                                                                                                                                 |
+| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile                                                                                                                               |
+| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                                                                                                          |
+| POS                | POS Counter, Counter Message, Wallet                                                                                                                                                                                                          |
+| Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval                                                                                           |
+| Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types), Journal Approval, Financial Statements                                                                         |
+| Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                                                                                                 |
+| Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default)                                                                         |
+| Reports            | Purchase Received and Return, Item Disposal, Stock Adjustment, Supplier Analysis, Sales Analysis, Net Profit and Loss, Discount, Customer Analysis, Item Ledger, Payment Collections, Invoice Register (views, groups, details behind a name) |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -66,11 +67,11 @@ Left out on purpose, because the server or the plan has no place for it yet:
 
 Not checked on real data: running, cancelling and downloading a database backup (the test account
 gets 403), assigning a counter message to a counter, a user who may see only some branches, an item
-barcode made by the server, and saving a child item. The final Receive of a Purchase Receive posts
-stock and can never be undone, so it was checked with faked answers only; drafts were checked on
-real data. A Purchase Return stays in the list forever, so its browser test saves with faked answers;
-a return without a GRN was saved, changed and cancelled once on real data, one with a GRN was not.
-Approving and rejecting a return was checked with faked answers only.
+barcode made by the server, saving a child item, and rejecting a document.
+
+On 31 December 2026 one small chain of `ZZT` documents was posted for real through the screens:
+receive, return with approval, dispose, adjustment, supplier payment and a journal with approval.
+Such documents can never be removed, so the browser tests fake the final step.
 
 ## What is real and what is mocked
 
@@ -194,10 +195,9 @@ Notes:
 
 ## Next steps
 
-1. **The next modules, P8 to P13**, step by step in the order of the plan below.
-2. **P7, go-live.** Waits for the backend: B-1, B-2, B-3, B-4 and B-6 in `docs/backend-requests.md`.
+1. **P7, go-live.** Waits for the backend: B-1, B-2, B-3, B-4 and B-6 in `docs/backend-requests.md`.
    When B-2 is deployed, follow "Switching to the real server" and run every smoke test again.
-3. **The owner tries each screen** on the test server and lists what should change.
+2. **The owner tries each screen** on the test server and lists what should change.
 
 ## Plan: the next modules
 
@@ -268,7 +268,7 @@ normal screen, L a screen with many rules.
 | 25  | Customer Analysis   | `/Reports/CustomerAnalysis`       | M    | Done   |
 | 26  | Item Ledger         | `/Reports/ItemLedger`             | L    | Done   |
 | 27  | Payment Collections | `/Reports/PaymentReport`          | M    | Done   |
-| 28  | Invoice Register    | `/Reports/InvoiceRegisterReport`  | M    | To do  |
+| 28  | Invoice Register    | `/Reports/InvoiceRegisterReport`  | M    | Done   |
 
 Steps 17 to 20 come first because they share the same filters, grouping and totals. Of the four
 months tried for sales (March, June, September, December 2026) only September had data, so test the
@@ -285,7 +285,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 - **Ledger** (step 16): `src/kits/ledger`, the entries of one account, customer or supplier.
 - **Reports** (steps 16 to 28): `src/kits/reports` has the page that runs a report after View, the
   period field and the print sheet.
-- **Analysis reports** (steps 17 to 27): `src/modules/reports/analysis` is one screen driven by a
+- **Analysis reports** (steps 17 to 28): `src/modules/reports/analysis` is one screen driven by a
   config per report (`reports/*.ts`: endpoint, view and group ids, measures, columns). It has the
   filters that depend on each other, grouping with subtotals, server paging, the dialog behind a
   name, Excel and print, and a statement under the table (Net Profit and Loss, Payment Collections). `AnalysisTabs` shows
@@ -358,11 +358,11 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P6 Users and POS  | User + Access Scope, User Role matrix, POS Counter, Counter Message, User Activity, Business Configuration, Database Backup                            | Done on real data; backup actions not verified (403)       |
 | P7 Go-live        | Backend security items, same-origin production hosting                                                                                                 | Waits for the backend                                      |
 | P8 Password reset | An admin resets a user's password                                                                                                                      | Done on real data                                          |
-| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | Done; final steps (receive, approve, pay) faked in tests   |
+| P9 Procurement    | Purchase Receive, Purchase Return, Return Approval, Supplier Payment                                                                                   | Done on real data; tests fake the final steps              |
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                       |
-| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Done; vouchers and approvals faked in tests                |
-| P13 Reports       | 12 reports                                                                                                                                             | 11 of 12 done                                              |
+| P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Done on real data; tests fake vouchers and approvals       |
+| P13 Reports       | 12 reports                                                                                                                                             | Done                                                       |
 
 ## What the shared kit already has
 
