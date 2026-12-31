@@ -48,7 +48,6 @@ export interface LineLayout<Line> {
   titleOf?: (line: Line) => ReactNode;
   detailOf?: (line: Line) => ReactNode;
   notesOf?: (line: Line) => LineNote[];
-  cardOf?: (line: Line) => ReactNode;
   columns: LineColumn<Line>[];
   actionsOf?: (line: Line) => RowAction[];
 }

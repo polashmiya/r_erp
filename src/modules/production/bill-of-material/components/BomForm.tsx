@@ -158,7 +158,6 @@ export function BomForm({
           key: 'materials',
           label: t('bom.materials'),
           fields: ['materials'],
-          summary: t('document.itemCount', { count: values.materials.length }),
           count: values.materials.length,
           sections: [
             {

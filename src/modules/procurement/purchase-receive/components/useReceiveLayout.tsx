@@ -74,7 +74,6 @@ export function useReceiveLayout(vatMode: VatMode, onFree: (itemId: number) => v
           })),
         ];
       },
-      cardOf: (line) => formatMoney(line.CostPrice),
       columns: [
         {
           key: 'qty',

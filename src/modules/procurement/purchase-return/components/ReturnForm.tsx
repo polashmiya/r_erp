@@ -164,7 +164,6 @@ export function ReturnForm({
           key: 'items',
           label: t('document.sectionItems'),
           fields: [withGrn ? 'GrnLines' : 'ItemLines'],
-          summary: t('document.itemCount', { count: lineCount }),
           count: lineCount,
           sections: [
             {
@@ -210,7 +209,6 @@ export function ReturnForm({
         },
         {
           key: 'review',
-          label: t('common.review'),
           inTab: 'details',
           sections: [
             {

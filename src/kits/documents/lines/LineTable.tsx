@@ -2,10 +2,9 @@ import { Checkbox, Pagination } from 'antd';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIsPhone } from '@/shared/hooks';
-import { EmptyState, usePhoneForm } from '@/shared/ui';
+import { EmptyState } from '@/shared/ui';
 import { moveInLines } from './line-keys';
 import { LineBriefTable } from './LineBriefTable';
-import { LineCard } from './LineCard';
 import { LinePanel } from './LinePanel';
 import { LineRow } from './LineRow';
 import { LineSheet } from './LineSheet';
@@ -55,7 +54,6 @@ export function LineTable<Line>({
 }: LineTableProps<Line>) {
   const { t } = useTranslation();
   const phone = useIsPhone();
-  const phoneForm = usePhoneForm();
   const root = useRef<HTMLDivElement>(null);
   const focused = useRef(0);
   const [page, setPage] = useState(1);
@@ -89,7 +87,7 @@ export function LineTable<Line>({
     (inputs.find((input) => input.value) ?? inputs[0])?.select();
   }, [focus, phone, all]);
 
-  if (!lines.length && !phoneForm)
+  if (!lines.length && !phone)
     return empty ? (
       <EmptyState title={t('document.emptyLines')} description={t('document.emptyLinesHint')} />
     ) : null;
@@ -110,29 +108,15 @@ export function LineTable<Line>({
   if (phone)
     return (
       <>
-        {phoneForm ? (
-          <LineBriefTable
-            layout={layout}
-            lines={lines}
-            start={start}
-            pending={pending}
-            busy={busy}
-            onOpen={setOpenId}
-            onRemove={onRemove}
-          />
-        ) : (
-          <ul className={`erp-line-cards${pending ? ' is-pending' : ''}`} aria-busy={busy}>
-            {lines.map((line) => (
-              <LineCard
-                key={layout.idOf(line)}
-                layout={layout}
-                line={line}
-                onChange={onChange}
-                onOpen={setOpenId}
-              />
-            ))}
-          </ul>
-        )}
+        <LineBriefTable
+          layout={layout}
+          lines={lines}
+          start={start}
+          pending={pending}
+          busy={busy}
+          onOpen={setOpenId}
+          onRemove={onRemove}
+        />
         {pages}
         <LineSheet
           layout={layout}

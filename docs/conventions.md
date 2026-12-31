@@ -10,6 +10,7 @@ Short rules for people and AI assistants working in this repository.
 - Lists, item forms and view pages use the shared layouts. A screen describes its filters, columns,
   steps and totals; it does not draw them. The table in `docs/roadmap.md` ("One design for every
   list, form and view") says where each part lives.
+- Forms use `AppSelect` or `AppMultiSelect`, not antd's `Select`; on a phone they open as a sheet.
 - No code comments. If one is truly needed, one short line.
 
 ## No hardcoding

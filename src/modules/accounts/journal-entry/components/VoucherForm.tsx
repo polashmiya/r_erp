@@ -206,7 +206,6 @@ export function VoucherForm({ saved }: { saved?: VoucherDto }) {
             key: 'lines',
             label: t('journal.lines'),
             fields: ['lines'],
-            summary: t('journal.accountCount', { count: lines.length }),
             count: lines.length,
             sections: [
               {
@@ -236,7 +235,6 @@ export function VoucherForm({ saved }: { saved?: VoucherDto }) {
           },
           {
             key: 'review',
-            label: t('common.review'),
             inTab: 'details',
             sections: [
               {

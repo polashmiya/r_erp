@@ -10,7 +10,7 @@ import type { FormSection } from './FormCards';
 
 export interface FormStep {
   key: string;
-  label: string;
+  label?: string;
   fields?: string[];
   summary?: ReactNode;
   count?: number;

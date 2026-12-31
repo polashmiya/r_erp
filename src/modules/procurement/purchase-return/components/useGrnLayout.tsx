@@ -46,8 +46,6 @@ export function useGrnLayout(chosen: GrnLine[], returnDate: string | null) {
         if (problem) return [problemNote(t, problem, 'danger')];
         return block ? [problemNote(t, block, 'warning')] : [];
       },
-      cardOf: (line) =>
-        `${line.GrnCode} · ${t('purchaseReturn.returnableIs', { qty: formatQuantity(line.ReturnableQty) })}`,
       columns: [
         {
           key: 'grn',

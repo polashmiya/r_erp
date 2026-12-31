@@ -25,7 +25,6 @@ export function useItemLayout(vatMode: VatMode) {
         if (problem) return [problemNote(t, problem, 'danger')];
         return isCostHigh(line) ? [problemNote(t, { key: 'highCost' }, 'warning')] : [];
       },
-      cardOf: (line) => formatMoney(line.CostPrice),
       columns: [
         {
           key: 'lastCost',

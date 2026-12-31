@@ -220,7 +220,6 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
           key: 'lines',
           label: t('supplierPayment.grn'),
           fields: ['lines'],
-          summary: t('supplierPayment.grnCount', { count: lines.length, chosen: lines.length }),
           count: lines.length,
           sections: [
             {
@@ -247,7 +246,6 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
         },
         {
           key: 'review',
-          label: t('common.review'),
           inTab: 'details',
           sections: [
             ...(dues && mode !== 'clear'

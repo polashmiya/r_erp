@@ -51,7 +51,6 @@ export function useStockLayout(
           },
         ];
       },
-      cardOf: (line) => `${t(labels.stock)} ${formatQuantity(line.CurrentStock)}`,
       columns: [
         ...(isCount ? [] : prices),
         {

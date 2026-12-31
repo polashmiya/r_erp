@@ -385,11 +385,6 @@
   overflow-wrap: anywhere;
 }
 
-.erp-ffold__text > strong {
-  display: block;
-  color: var(--erp-text-strong);
-}
-
 .erp-lines th .ant-checkbox-wrapper {
   color: inherit;
 }
@@ -404,7 +399,6 @@
 }
 
 .erp-lines.is-pending tbody,
-.erp-line-cards.is-pending,
 .erp-brief.is-pending tbody,
 .erp-finder__list.is-pending {
   opacity: 0.5;
@@ -479,8 +473,7 @@
   align-items: flex-end;
 }
 
-.erp-lines__num .erp-cell-sub,
-.erp-line-card__total .erp-cell-sub {
+.erp-lines__num .erp-cell-sub {
   font-weight: 400;
 }
 
@@ -554,27 +547,12 @@
   gap: var(--erp-space-md);
 }
 
-.erp-line-cards,
 .erp-pick {
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.erp-line-cards {
-  gap: var(--erp-space-sm);
-}
-
-.erp-line-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--erp-space-sm);
-  padding: var(--erp-space-md);
-  border: 1px solid var(--erp-border-2);
-  border-radius: var(--erp-radius-lg);
-  background: var(--erp-surface);
 }
 
 .erp-brief {
@@ -711,54 +689,10 @@
   text-align: end;
 }
 
-.erp-line-card__open {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--erp-space-xs) var(--erp-space-md);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.erp-line-card__open > .erp-cell-title {
-  flex: 1 1 0;
-}
-
-.erp-line-card__open > .erp-line__note {
-  order: 1;
-  flex: 1 0 100%;
-}
-
-.erp-line-card__total {
-  color: var(--erp-text-strong);
-  font-size: var(--erp-font-lg);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-.erp-line-card__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--erp-space-md);
-}
-
-.erp-line-card__row > :last-child,
 .erp-pick .erp-stepper {
   flex: 0 0 calc(0.7 * var(--erp-field-min-w));
 }
 
-.erp-line-card__row > .ant-space-compact:last-child {
-  flex-basis: var(--erp-field-min-w);
-}
-
-.erp-line-card .ant-space-compact > .ant-btn,
 .erp-line__field .ant-space-compact > .ant-btn,
 .erp-pairs .ant-space-compact > .ant-btn,
 .erp-form-item-add .ant-space-compact > .ant-btn {
@@ -766,12 +700,10 @@
   height: auto;
 }
 
-.erp-line-card__row .erp-stepper,
 .erp-pick .erp-stepper {
   height: var(--erp-control-md);
 }
 
-.erp-line-card__row .ant-input-number,
 .erp-pick .ant-input-number {
   min-width: 0;
 }

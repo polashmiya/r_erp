@@ -174,7 +174,6 @@ export function ChangeForm({
           key: 'items',
           label: t('document.sectionItems'),
           fields: ['Items'],
-          summary: t('document.itemCount', { count: stock.lines.length }),
           count: stock.lines.length,
           sections: [
             {
@@ -194,7 +193,6 @@ export function ChangeForm({
         },
         {
           key: 'review',
-          label: t('common.review'),
           inTab: 'details',
           sections: [
             {

@@ -68,7 +68,6 @@ export function usePaymentLayout(mode: PaymentMode, hasAdjustment: boolean, show
               },
             ]
           : [],
-      cardOf: (line) => `${t('supplierPayment.due')} ${formatMoney(line.pendingAmount)}`,
       columns: [
         ...(showSupplier ? [supplier] : []),
         {

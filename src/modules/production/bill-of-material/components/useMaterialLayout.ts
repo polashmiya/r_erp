@@ -55,7 +55,6 @@ export function useMaterialLayout(
           ...Warnings.map((text) => ({ text, tone: 'warning' as const })),
         ];
       },
-      cardOf: (line) => `${formatMoney(line.UnitCost)} / ${unitText(line.UomName)}`,
       columns: [
         {
           key: 'qty',

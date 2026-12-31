@@ -4,7 +4,7 @@ Read this first when you start on a new machine or a new session.
 
 ## Where we are
 
-Last updated: 30 December 2026.
+Last updated: 31 December 2026.
 
 **Every System Setup screen is built (P3 to P6)**, reads and writes the real test server, and is on
 `main`. `Me` and `Menu` are still mocked, because the backend has not deployed them (B-2, B-3). Next
@@ -368,24 +368,25 @@ Added for the document screens (Purchase Receive is the example): a `totals` row
 submit action (its own button beside the main one, also Ctrl+Enter), `PrintSheet` (A4, or `receipt` for 80 mm paper, always
 light), `amountInWords` (Lakh and Crore, both languages) and `formatQuantity`.
 
-### One design for every list, form and view (30 December 2026)
+### One design for every list, form and view (31 December 2026)
 
 Change a look or a behaviour in the shared piece below and every screen follows.
 
-| To change                                                  | Go to                                                                             |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Filters: chips on desktop, sheets on a phone, View button  | `src/shared/ui/filters`, `useStagedFilters` and `useListState`, `filters.css`     |
-| Phone: page header, row menu, sorting                      | `PageHeader` (`compact`), `ActionSheet`, `RowActions`, `SortSheet`                |
-| Quick view of a row, saved filters, the list page          | `RowPreview`, `SavedViews`, `ListPageLayout`                                      |
-| Form steps, hidden details, bottom bar, "Fix this first"   | `FormPageLayout` (`steps`, `totals`), `FormSteps`, `FormCards`                    |
-| Phone form: tabs, error bar, one card                      | `phoneTabs` on `FormPageLayout`; `FormTabs` in `FormSteps`, `form-tabs.ts`        |
-| Phone form: dropdown, date and popup as a sheet            | `AppSelect`, `DateInput`, `AppModal`; they ask `usePhoneForm()`                   |
-| Phone form: item table, add sheet, row sheet               | `LineBriefTable`, `ItemAddSheet`, `LinePairs` in `src/kits/documents`             |
-| View page: header, money bar, tabs, details at the side    | `DetailsPageLayout` (`money`, `aside`), `RecordHeader`, `MoneyBar`, `TotalList`   |
-| View page of a document with item lines                    | `DocumentDetailsPage` in `src/kits/documents`                                     |
-| Item lines: table, side panel, phone cards, keyboard, undo | `src/kits/documents/lines`; a screen only describes its columns in a `LineLayout` |
-| Adding items: search, browse, scan, paste from Excel       | `src/kits/documents/entry`; a screen only describes its items in an `ItemSource`  |
-| Styles of all of the above                                 | `src/shared/styles/documents.css`                                                 |
+| To change                                                 | Go to                                                                             |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Filters: chips on desktop, sheets on a phone, View button | `src/shared/ui/filters`, `useStagedFilters` and `useListState`, `filters.css`     |
+| Phone: page header, row menu, sorting                     | `PageHeader` (`compact`), `ActionSheet`, `RowActions`, `SortSheet`                |
+| Quick view of a row, saved filters, the list page         | `RowPreview`, `SavedViews`, `ListPageLayout`                                      |
+| Form steps, hidden details, bottom bar, "Fix this first"  | `FormPageLayout` (`steps`, `totals`), `FormSteps`, `FormCards`                    |
+| Phone form: tabs, error bar, bottom bar                   | `FormPageLayout`; `FormTabs` and `FormBar` in `FormSteps`, `form-tabs.ts`         |
+| Phone form: dropdown and date as a sheet                  | `AppSelect`, `AppMultiSelect`, `DateInput`; they ask `usePhoneForm()`             |
+| Phone form: popup form as a full sheet                    | `FormModal`, `AppModal`, `BottomSheet`                                            |
+| Phone form: item table, add sheet, row sheet              | `LineBriefTable`, `LineAdder`, `LinePairs` in `src/kits/documents`                |
+| View page: header, money bar, tabs, details at the side   | `DetailsPageLayout` (`money`, `aside`), `RecordHeader`, `MoneyBar`, `TotalList`   |
+| View page of a document with item lines                   | `DocumentDetailsPage` in `src/kits/documents`                                     |
+| Item lines: table, side panel, keyboard, undo             | `src/kits/documents/lines`; a screen only describes its columns in a `LineLayout` |
+| Adding items: search, browse, scan, paste from Excel      | `src/kits/documents/entry`; a screen only describes its items in an `ItemSource`  |
+| Styles of all of the above                                | `src/shared/styles/documents.css`                                                 |
 
 - On a phone every list is rows without gaps (`CardList`): title and two facts at the start, the
   `isAmount` column and the status at the end, the pager fixed at the bottom. Other numbers get
@@ -396,11 +397,16 @@ Change a look or a behaviour in the shared piece below and every screen follows.
 - A filter or a search text is sent only after View or Enter. Until then the changed chips are
   dashed and the list is faded. Saved filters, Clear all and the status tabs apply at once.
 - The item search and the barcode scan answer while typing.
-- A form with `steps` shows errors after the first Save or Next, then checks while typing.
-- `phoneTabs` turns the steps of a form into tabs on a phone, with every dropdown, date and popup as
-  a sheet and the items as a table (tap a row to edit). Desktop does not change. Only Purchase
-  Receive has it. For another item form add `phoneTabs`, a `count` on its items step, `inTab` on a
-  step that belongs to another tab, and `maker` on its `ItemEntry`.
+- A form with `steps` shows errors after the first Save, then checks while typing.
+- On a phone every form has the title on top, fields side by side (`wide` for a full row), an error
+  bar and the Save button at the bottom. Dropdowns and dates open as a sheet, a popup form fills the
+  screen, and other actions are behind `⋮`. A form gets this from the shared layout, so use
+  `AppSelect` or `AppMultiSelect` in a form, never antd's `Select`.
+- A form with `steps` shows them as tabs on a phone: `count` puts the number of items on a tab,
+  `inTab` moves a step into another tab. Items are a table; tap a row to edit it. `LineAdder` (or
+  `ItemEntry` with a `maker`) is the "Add" button and its sheet. A `LineColumn` can say `brief`
+  (short value in the phone table), `isFor` (only some lines have it) and `isResult` (the server
+  works it out, so the add sheet hides it).
 - A stock count starts empty. "Same" takes the system stock.
 - The camera scan needs `BarcodeDetector` (Chrome on Android). Elsewhere the code is typed.
 - Browse shows at most 100 items at a time, the limit of the server.

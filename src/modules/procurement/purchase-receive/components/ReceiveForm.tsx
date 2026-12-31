@@ -153,7 +153,6 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
           key: 'items',
           label: t('document.sectionItems'),
           fields: ['Items'],
-          summary: t('document.itemCount', { count: lines.length }),
           count: lines.length,
           sections: [
             {
@@ -177,7 +176,6 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
         },
         {
           key: 'review',
-          label: t('common.review'),
           inTab: 'details',
           sections: [
             {

@@ -98,7 +98,6 @@ export function useVoucherLayout({
           />
         </>
       ),
-      cardOf: (line) => line.PartnerName,
       columns: phoneForm ? [...amounts, ...texts] : [...texts, ...amounts],
     };
   }, [t, phoneForm, sides, hasPartners, branchId, date]);
