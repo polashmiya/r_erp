@@ -1,8 +1,9 @@
-import { Checkbox, Grid, Select, type TableColumnsType } from 'antd';
+import { Checkbox, type TableColumnsType } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MASTER_PAGE_SIZE, MASTER_PAGE_SIZES } from '@/kits/master-data';
-import { DataTable, PAGE_SIZE_ALL, TreeLabel } from '@/shared/ui';
+import { useIsPhone } from '@/shared/hooks';
+import { AppSelect, DataTable, PAGE_SIZE_ALL, PhoneForm, TreeLabel } from '@/shared/ui';
 import { DETAIL_LEVELS } from '../constants';
 import type {
   ReportType,
@@ -45,7 +46,7 @@ export function StatementTable({
 }) {
   const { t } = useTranslation();
   const [paging, setPaging] = useState({ page: 1, pageSize: MASTER_PAGE_SIZE });
-  const isPhone = Grid.useBreakpoint().md === false;
+  const isPhone = useIsPhone();
   const shownTexts = texts.filter(({ key }) => !isPhone || key !== 'code');
   const { total } = statement;
   const isPaged = report === 'ledger' && paging.pageSize !== PAGE_SIZE_ALL;
@@ -112,15 +113,17 @@ export function StatementTable({
       header={
         <div className="erp-report__tools">
           {level !== undefined && (
-            <Select<number>
-              aria-label={t('statement.level')}
-              value={level}
-              onChange={onLevelChange}
-              options={DETAIL_LEVELS.map((kind, value) => ({
-                value,
-                label: t(`statement.level.${kind}`),
-              }))}
-            />
+            <PhoneForm active={isPhone}>
+              <AppSelect
+                aria-label={t('statement.level')}
+                value={level}
+                onChange={onLevelChange}
+                options={DETAIL_LEVELS.map((kind, value) => ({
+                  value,
+                  label: t(`statement.level.${kind}`),
+                }))}
+              />
+            </PhoneForm>
           )}
           {switches.map((key) => (
             <Checkbox

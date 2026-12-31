@@ -1,4 +1,4 @@
-import { Grid, Pagination, Select, Skeleton, Table, type TableProps } from 'antd';
+import { Grid, Pagination, Skeleton, Table, type TableProps } from 'antd';
 import type { ColumnType } from 'antd/es/table';
 import { Fragment, useState, type HTMLAttributes, type Key, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,8 @@ import { formatNumber, pageRange } from '@/shared/utils/format';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { EmptyState } from '@/shared/ui/feedback/EmptyState';
+import { AppSelect } from '@/shared/ui/fields/AppSelect';
+import { PhoneForm } from '@/shared/ui/fields/PhoneForm';
 import { ColumnPicker } from './ColumnPicker';
 import { CopyCell } from './CopyCell';
 import {
@@ -364,22 +366,24 @@ export function DataTable<T extends object>({
           </span>
           <span className="erp-table__pager">
             <span className="erp-table__rows">{t('table.rows')}</span>
-            <Select<number>
-              size="small"
-              className="erp-table__size"
-              aria-label={t('table.rowsPerPage')}
-              value={pagination.pageSize}
-              onChange={(size) => pagination.onChange(1, size)}
-              options={(pagination.pageSizeOptions ?? PAGE_SIZE_OPTIONS).map((n) => ({
-                value: n,
-                label:
-                  n === PAGE_SIZE_ALL
-                    ? t('table.all')
-                    : cards
-                      ? t('table.perPage', { size: n })
-                      : String(n),
-              }))}
-            />
+            <PhoneForm active={screens.md === false}>
+              <AppSelect
+                size="small"
+                className="erp-table__size"
+                aria-label={t('table.rowsPerPage')}
+                value={pagination.pageSize}
+                onChange={(size) => pagination.onChange(1, size)}
+                options={(pagination.pageSizeOptions ?? PAGE_SIZE_OPTIONS).map((n) => ({
+                  value: n,
+                  label:
+                    n === PAGE_SIZE_ALL
+                      ? t('table.all')
+                      : cards
+                        ? t('table.perPage', { size: n })
+                        : String(n),
+                }))}
+              />
+            </PhoneForm>
             <Pagination
               className="erp-pagination"
               size="small"
