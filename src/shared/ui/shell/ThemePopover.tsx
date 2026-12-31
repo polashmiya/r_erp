@@ -20,7 +20,7 @@ import {
 import { buildBrand, siderStyles, type SiderStyle } from '@/shared/theme/brand';
 import { useBrand } from '@/shared/theme/brand-context';
 import { loadFont } from '@/shared/theme/fonts';
-import { CUSTOM_PRESET, themePresets } from '@/shared/theme/presets';
+import { CUSTOM_PRESET, resolvePreset, themePresets } from '@/shared/theme/presets';
 import { sizes } from '@/shared/theme/design-tokens';
 import { useThemeStore, useUiPrefs, type ModePreference } from '@/shared/theme/theme-store';
 
@@ -202,7 +202,7 @@ function ThemePanel() {
           >
             {siderStyles.map((style) => {
               const preview = buildBrand(
-                { key: brand.key, name: '', primary: brand.primary, accent: brand.accent },
+                resolvePreset(preset, customPrimary),
                 'light',
                 style,
               ).sider;

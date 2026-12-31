@@ -55,12 +55,13 @@ export const useThemeStore = create<ThemeState>()(
     }),
     {
       name: 'erp.ui.preferences',
-      version: 4,
+      version: 5,
       migrate: (persisted, version) => {
         const saved = (persisted ?? {}) as Partial<ThemeState>;
         const state = { ...defaultAppearance, ...saved, ...sanitizeUiPrefs(saved) };
         if (version < 3 && state.font === 'inter') state.font = defaultAppearance.font;
         if (version < 4) state.tableSize = defaultAppearance.tableSize;
+        if (version < 5 && state.preset === 'teal') state.preset = DEFAULT_PRESET;
         if (!modes.includes(state.mode)) state.mode = defaultAppearance.mode;
         if (!siderStyles.includes(state.sider)) state.sider = DEFAULT_SIDER;
         if (state.preset !== CUSTOM_PRESET && !themePresets.some((p) => p.key === state.preset))

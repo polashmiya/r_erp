@@ -5,9 +5,21 @@ export interface ThemePreset {
   name: LocalizedText;
   primary: string;
   accent: string;
+  darkPrimary?: string;
+  sider?: string;
+  panel?: string;
 }
 
 export const themePresets = [
+  {
+    key: 'peacock',
+    name: { en: 'Peacock', bn: 'ময়ূরকণ্ঠী' },
+    primary: '#0B5C78',
+    accent: '#F2A93B',
+    darkPrimary: '#1E7F9F',
+    sider: '#07364A',
+    panel: '#ECF1F4',
+  },
   { key: 'teal', name: { en: 'Teal', bn: 'টিল' }, primary: '#0F766E', accent: '#F59E0B' },
   { key: 'indigo', name: { en: 'Indigo', bn: 'ইন্ডিগো' }, primary: '#4F46E5', accent: '#06B6D4' },
   { key: 'blue', name: { en: 'Blue', bn: 'নীল' }, primary: '#1D4ED8', accent: '#F97316' },
@@ -20,7 +32,7 @@ export const themePresets = [
 
 export type ThemePresetKey = (typeof themePresets)[number]['key'];
 
-export const DEFAULT_PRESET: ThemePresetKey = 'teal';
+export const DEFAULT_PRESET: ThemePresetKey = 'peacock';
 
 export const CUSTOM_PRESET = 'custom';
 

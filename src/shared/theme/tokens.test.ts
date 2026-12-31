@@ -11,6 +11,7 @@ import {
 import { buildBrand, shade, siderStyles, tableHeadColors, type ThemeMode } from './brand';
 import { contrast, luminance, mix } from './color';
 import { CUSTOM_PRESET, DEFAULT_PRESET, findPreset, resolvePreset, themePresets } from './presets';
+import { useThemeStore } from './theme-store';
 import { buildTheme, fontFamily } from './tokens';
 
 const modes: ThemeMode[] = ['light', 'dark'];
@@ -26,10 +27,21 @@ describe('colour helpers', () => {
 });
 
 describe('theme presets', () => {
-  it('defaults to teal', () => {
-    expect(DEFAULT_PRESET).toBe('teal');
-    expect(findPreset('unknown').key).toBe('teal');
-    expect(findPreset(undefined).primary).toBe('#0F766E');
+  it('defaults to peacock', () => {
+    expect(DEFAULT_PRESET).toBe('peacock');
+    expect(findPreset('unknown').key).toBe('peacock');
+    expect(findPreset(undefined).primary).toBe('#0B5C78');
+  });
+
+  it.each([
+    ['teal', 'peacock'],
+    ['indigo', 'indigo'],
+  ])('moves a saved %s theme to %s', async (saved, expected) => {
+    const { name } = useThemeStore.persist.getOptions();
+    localStorage.setItem(name!, JSON.stringify({ state: { preset: saved }, version: 4 }));
+    await useThemeStore.persist.rehydrate();
+
+    expect(useThemeStore.getState().preset).toBe(expected);
   });
 
   it('has unique keys', () => {
@@ -80,6 +92,19 @@ describe('buildBrand', () => {
     expect(brand.sider.bg).toBe(shade('#0F766E', 0.35));
     expect(brand.sider.inverse).toBe(true);
     expect(brand.sider.panelBorder).toBe('transparent');
+  });
+
+  it('uses the sidebar, page and dark button colours of a preset', () => {
+    const light = buildBrand(findPreset('peacock'), 'light', 'brand');
+    const dark = buildBrand(findPreset('peacock'), 'dark', 'brand');
+
+    expect([light.primary, light.sider.bg, light.layoutBg]).toEqual([
+      '#0B5C78',
+      '#07364A',
+      '#ECF1F4',
+    ]);
+    expect([dark.primary, dark.sider.bg, dark.layoutBg]).toEqual(['#1E7F9F', '#07364A', '#10141A']);
+    expect(buildBrand(findPreset('peacock'), 'light', 'light').sider.inverse).toBe(false);
   });
 
   it('uses dark surfaces in dark mode', () => {

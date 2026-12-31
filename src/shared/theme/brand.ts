@@ -101,11 +101,11 @@ function readablePrimary(palette: string[], surface: string): string {
 function siderColors(
   style: SiderStyle,
   mode: ThemeMode,
-  primary: string,
+  { primary, sider }: ThemePreset,
   palette: string[],
 ): SiderColors {
   if (style === 'brand') {
-    const bg = shade(primary, 0.35);
+    const bg = sider ?? shade(primary, 0.35);
     const activeBg = mix(WHITE, bg, 0.16);
     return {
       bg,
@@ -209,11 +209,11 @@ export function buildBrand(preset: ThemePreset, mode: ThemeMode, siderStyle: Sid
   const palette = generate(primary);
   const accentPalette = generate(accent);
   const light = mode === 'light';
-  const sider = siderColors(siderStyle, mode, primary, palette);
+  const sider = siderColors(siderStyle, mode, preset, palette);
 
   const tone = surfaces[mode];
   const containerBg = tone.surface!;
-  const main = light ? primary : readablePrimary(palette, containerBg);
+  const main = light ? primary : (preset.darkPrimary ?? readablePrimary(palette, containerBg));
 
   return {
     key: preset.key,
@@ -228,7 +228,7 @@ export function buildBrand(preset: ThemePreset, mode: ThemeMode, siderStyle: Sid
     accentIcon: light ? accentPalette[6]! : accent,
     info: tones[mode].info.fg,
     frameBg: sider.bg,
-    layoutBg: tone.panel!,
+    layoutBg: (light && preset.panel) || tone.panel!,
     containerBg,
     headerBg: containerBg,
     headerBorder: tone.headerBorder!,
