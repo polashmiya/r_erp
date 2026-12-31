@@ -36,6 +36,7 @@ export interface LineColumn<Line> {
   isQty?: boolean;
   isMoney?: boolean;
   isTotal?: boolean;
+  isResult?: boolean;
   inPanel?: boolean;
 }
 

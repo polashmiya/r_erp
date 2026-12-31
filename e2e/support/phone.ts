@@ -18,6 +18,7 @@ export function phoneForm(page: Page) {
     problems: page.locator('.erp-fbar').getByRole('alert'),
     rows: page.locator('.erp-brief tbody tr'),
     tab: (name: RegExp) => page.locator('.erp-ftabs').getByRole('button', { name }),
+    add: (name: string) => page.getByRole('button', { name }),
     button: (name: string) => page.locator('.erp-fbar').getByRole('button', { name, exact: true }),
 
     async choose(label: string, option: string | RegExp = '', typed = '') {

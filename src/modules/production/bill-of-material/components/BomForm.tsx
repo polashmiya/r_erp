@@ -111,6 +111,7 @@ export function BomForm({
         },
       ]}
       totals={totals}
+      phoneTabs
       steps={[
         {
           key: 'details',
@@ -159,6 +160,7 @@ export function BomForm({
           label: t('bom.materials'),
           fields: ['materials'],
           summary: t('document.itemCount', { count: values.materials.length }),
+          count: values.materials.length,
           sections: [
             {
               key: 'materials',
@@ -181,6 +183,7 @@ export function BomForm({
         {
           key: 'costs',
           label: t('bom.otherCosts'),
+          count: values.outputs.length + values.overheads.length,
           sections: [
             {
               key: 'outputs',

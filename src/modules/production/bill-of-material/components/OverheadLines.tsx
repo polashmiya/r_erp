@@ -1,8 +1,8 @@
-import { Button, Select } from 'antd';
+import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { LineTable, useLines, type LineLayout } from '@/kits/documents';
+import { LineAdder, LineTable, useLines, type LineLayout } from '@/kits/documents';
 import { OptionSelect, withSaved } from '@/kits/lookups';
-import { AppIcon } from '@/shared/ui';
+import { AppIcon, AppSelect, usePhoneForm } from '@/shared/ui';
 import { currencySymbol, formatMoney } from '@/shared/utils';
 import { useOverheadHeads } from '../api';
 import { BASES } from '../constants';
@@ -21,9 +21,13 @@ export function OverheadLines({
   showErrors: boolean;
 }) {
   const { t } = useTranslation();
+  const phoneForm = usePhoneForm();
   const heads = useOverheadHeads();
 
-  const placeOf = (line: OverheadLine) => lines.findIndex((other) => other.key === line.key);
+  const placeOf = (line: OverheadLine) => {
+    const index = lines.findIndex((other) => other.key === line.key);
+    return index < 0 ? lines.length : index;
+  };
   const resultOf = (line: OverheadLine) =>
     results?.length === lines.length ? results[placeOf(line)] : undefined;
   const nameOf = (line: OverheadLine) => t('bom.overheadNo', { no: placeOf(line) + 1 });
@@ -36,6 +40,7 @@ export function OverheadLines({
 
   const layout: LineLayout<OverheadLine> = {
     hideItem: true,
+    itemLabel: t('bom.head'),
     idOf: (line) => line.key,
     nameOf,
     titleOf: (line) => resultOf(line)?.HeadName || nameOf(line),
@@ -60,8 +65,9 @@ export function OverheadLines({
         key: 'basis',
         label: t('bom.basisLabel'),
         size: 'pay',
+        brief: (line) => t(`bom.basis.${line.Basis}`),
         editor: (line, change) => (
-          <Select
+          <AppSelect
             className="erp-w-full"
             aria-label={`${t('bom.basisLabel')}: ${nameOf(line)}`}
             value={line.Basis}
@@ -87,6 +93,7 @@ export function OverheadLines({
         key: 'amount',
         label: t('bom.amountPerLot'),
         isTotal: true,
+        isResult: true,
         value: (line) => {
           const result = resultOf(line);
           return result ? formatMoney(result.Amount) : '—';
@@ -99,12 +106,22 @@ export function OverheadLines({
 
   return (
     <div className="erp-stack">
+      {phoneForm && (
+        <LineAdder<never, OverheadLine>
+          label={t('bom.addOverhead')}
+          layout={layout}
+          newLine={newOverhead}
+          onAdd={(line) => add([line])}
+        />
+      )}
       <LineTable {...table} empty={false} />
-      <span>
-        <Button icon={<AppIcon name="plus" />} onClick={() => add([newOverhead()])}>
-          {t('bom.addOverhead')}
-        </Button>
-      </span>
+      {!phoneForm && (
+        <span>
+          <Button icon={<AppIcon name="plus" />} onClick={() => add([newOverhead()])}>
+            {t('bom.addOverhead')}
+          </Button>
+        </span>
+      )}
     </div>
   );
 }

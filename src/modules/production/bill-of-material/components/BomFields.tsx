@@ -1,9 +1,9 @@
-import { App, Button, Form, Input, Select, type InputRef } from 'antd';
+import { App, Button, Form, Input, type InputRef } from 'antd';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumberCell, SearchBox, useRequired } from '@/kits/documents';
 import { OptionSelect, withSaved } from '@/kits/lookups';
-import { Field, FieldInput, FieldSection } from '@/shared/ui';
+import { AppSelect, Field, FieldInput, FieldSection } from '@/shared/ui';
 import { useBomItemTypes, useBomSearch } from '../api';
 import { BOM_API, BOM_NAME_MAX } from '../constants';
 import { withoutMaterials } from '../request';
@@ -80,15 +80,15 @@ export function BomFields({
 
   return (
     <FieldSection title={t('bom.sectionDetails')} columns={2}>
-      <Field name="targetType" label={t('bom.targetType')}>
-        <Select
+      <Field name="targetType" label={t('bom.targetType')} wide={targetType === 'Design'}>
+        <AppSelect
           disabled={isLocked}
           options={targetTypes.map((value) => ({ value, label: t(`bom.target.${value}`) }))}
           onChange={() => form.setFieldsValue(NO_TARGET)}
         />
       </Field>
       {targetType === 'Design' ? (
-        <Field name="design" label={t('bom.design')} rules={required('bom.design')}>
+        <Field wide name="design" label={t('bom.design')} rules={required('bom.design')}>
           <SearchBox<BomDesignCardDto>
             label={t('bom.design')}
             placeholder={t('bom.designPlaceholder')}
@@ -117,7 +117,7 @@ export function BomFields({
               onChange={() => form.setFieldsValue(NO_ITEM)}
             />
           </Field>
-          <Field name="item" label={t('document.item')} rules={required('document.item')}>
+          <Field wide name="item" label={t('document.item')} rules={required('document.item')}>
             <SearchBox<BomItemDto>
               label={t('document.item')}
               placeholder={ItemTypeId ? t('document.itemPlaceholder') : t('bom.itemTypeFirst')}

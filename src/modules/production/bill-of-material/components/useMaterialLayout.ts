@@ -1,17 +1,22 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LineColumn, LineLayout } from '@/kits/documents';
+import { usePhoneForm } from '@/shared/ui';
 import { formatMoney, formatPercent } from '@/shared/utils';
 import { BOM_DECIMALS, PERCENT_MAX } from '../constants';
 import { unitText } from '../texts';
 import type { BomMaterialLineDto, MaterialLine } from '../types';
 
+const isStone = (line: MaterialLine) => line.MaterialKind === 'Stone';
+
 export function useMaterialLayout(
   results: BomMaterialLineDto[] | undefined,
-  hasStones: boolean,
+  lines: MaterialLine[],
   showErrors: boolean,
 ) {
   const { t } = useTranslation();
+  const phoneForm = usePhoneForm();
+  const hasStones = phoneForm || lines.some(isStone);
 
   return useMemo((): LineLayout<MaterialLine> => {
     const total = results?.reduce((sum, line) => sum + line.Amount, 0) ?? 0;
@@ -21,8 +26,9 @@ export function useMaterialLayout(
       key: 'pieces',
       label: t('bom.pieces'),
       size: 'money',
+      isFor: isStone,
       input: (line) =>
-        line.MaterialKind === 'Stone'
+        isStone(line)
           ? {
               value: line.Pieces,
               precision: 0,
@@ -85,6 +91,7 @@ export function useMaterialLayout(
           key: 'amount',
           label: t('bom.amount'),
           isTotal: true,
+          isResult: true,
           value: (line) => {
             const result = resultOf(line);
             return result ? formatMoney(result.Amount) : '—';

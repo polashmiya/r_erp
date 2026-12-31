@@ -1,6 +1,7 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fieldError } from '../support/form';
 import { searchList } from '../support/list';
+import { PHONE, phoneForm } from '../support/phone';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -277,5 +278,58 @@ test('BOM form and list with faked writes: checks, own item and a BOM in product
     await expect(button(page, 'Edit')).toHaveCount(0);
     await expect(button(page, 'Set as default')).toHaveCount(0);
     await expect(button(page, 'Copy as new')).toBeVisible();
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use(PHONE);
+
+  test('BOM on a phone: materials, wastage and overhead are added in a sheet', async ({ page }) => {
+    const phone = phoneForm(page);
+    const { sheet, tab, problems, rows: lines, choose: pick, closeSheet } = phone;
+    await page
+      .context()
+      .route(WRITES, (route) =>
+        route.fulfill({ json: { success: false, message: 'ZZT refused', data: null } }),
+      );
+    await signIn(page);
+    await page.goto(CREATE_URL);
+    await phone.button('Create').click();
+    await expect(problems).toContainText('Design is required');
+    await pick('BOM For', 'Inventory Item');
+    await pick('Item Type', 'Finished/Trading Goods');
+    await pick('Item', '', '0067238891183');
+    await expect(problems).toHaveCount(0);
+
+    await tab(/^Other costs/).click();
+    await expect(phone.add('Add output or wastage')).toBeDisabled();
+    await tab(/^Materials/).click();
+    await phone.add('Add material').click();
+    await pick('Material', GOLD, 'GL-0002');
+    await sheet.getByLabel(/^Qty/).fill('2');
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+    await closeSheet();
+    await expect(lines.filter({ visible: true })).toContainText(['2 g']);
+
+    await tab(/^Other costs/).click();
+    await phone.add('Add output or wastage').click();
+    await sheet.getByLabel(/^Qty/).fill('3');
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(sheet.getByRole('status')).toContainText('Output 1 added');
+    await closeSheet();
+    await phone.add('Add overhead').click();
+    await pick('Account Head');
+    await sheet.getByLabel(/^Rate/).fill('10');
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+    await closeSheet();
+    await expect(tab(/^Other costs \(2\)/)).toBeVisible();
+
+    const body = page.waitForRequest(/CreateBom$/);
+    await phone.button('Create').click();
+    expect((await body).postDataJSON()).toMatchObject({
+      Materials: [{ Quantity: 2 }],
+      Outputs: [{ OutputType: 'Wastage', WastagePct: 3 }],
+      Overheads: [{ Rate: 10 }],
+    });
   });
 });

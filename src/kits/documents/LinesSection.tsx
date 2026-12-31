@@ -27,7 +27,13 @@ export function LinesSection({
     />
   );
 
-  if (phoneForm) return lines;
+  if (phoneForm)
+    return (
+      <>
+        <h3 className="erp-joined__title">{title}</h3>
+        {lines}
+      </>
+    );
   return (
     <DetailSection
       title={title}

@@ -47,6 +47,8 @@ export const billOfMaterialResources: AppResources = {
     'bom.materialsHint':
       'Metal, stones, findings and packaging for the whole lot. A blank tolerance means a fixed quantity.',
     'bom.materialSearch': 'Search materials',
+    'bom.addMaterial': 'Add material',
+    'bom.materialFirst': 'Add a material first',
     'bom.materialPlaceholder': 'Type a code or name here, or paste rows from Excel',
     'bom.pasteHint': 'Columns in this order: code or name, qty, tolerance %, pieces.',
     'bom.material': 'Material',
@@ -158,6 +160,8 @@ export const billOfMaterialResources: AppResources = {
     'bom.materialsHint':
       'পুরো লটের ধাতু, পাথর, ফাইন্ডিংস ও প্যাকেজিং। টলারেন্স খালি মানে পরিমাণ নির্দিষ্ট।',
     'bom.materialSearch': 'উপকরণ খুঁজুন',
+    'bom.addMaterial': 'উপকরণ যোগ করুন',
+    'bom.materialFirst': 'আগে একটি উপকরণ যোগ করুন',
     'bom.materialPlaceholder': 'এখানে কোড বা নাম লিখুন, অথবা Excel থেকে সারি পেস্ট করুন',
     'bom.pasteHint': 'কলামের ক্রম: কোড বা নাম, পরিমাণ, টলারেন্স %, সংখ্যা।',
     'bom.material': 'উপকরণ',

@@ -1,7 +1,7 @@
-import { Button, Form, Select, Typography } from 'antd';
+import { Button, Form, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { LineTable, SearchBox, useLines, type LineLayout } from '@/kits/documents';
-import { AppIcon } from '@/shared/ui';
+import { LineAdder, LineTable, SearchBox, useLines, type LineLayout } from '@/kits/documents';
+import { AppIcon, AppSelect, usePhoneForm } from '@/shared/ui';
 import { formatMoney } from '@/shared/utils';
 import { useBomSearch } from '../api';
 import { BOM_API, OUTPUT_TYPES, PERCENT_MAX } from '../constants';
@@ -23,11 +23,15 @@ export function OutputLines({
   showErrors: boolean;
 }) {
   const { t } = useTranslation();
+  const phoneForm = usePhoneForm();
   const form = Form.useFormInstance<BomFormValues>();
   const materials = Form.useWatch('materials', form) ?? [];
   const optionsFor = useBomSearch<BomItemDto>(BOM_API.outputItems);
 
-  const placeOf = (line: OutputLine) => lines.findIndex((other) => other.key === line.key);
+  const placeOf = (line: OutputLine) => {
+    const index = lines.findIndex((other) => other.key === line.key);
+    return index < 0 ? lines.length : index;
+  };
   const resultOf = (line: OutputLine) =>
     results?.length === lines.length ? results[placeOf(line)] : undefined;
   const nameOf = (line: OutputLine) => t('bom.outputNo', { no: placeOf(line) + 1 });
@@ -46,8 +50,9 @@ export function OutputLines({
         key: 'type',
         label: t('bom.outputType'),
         size: 'type',
+        brief: (line) => t(`bom.output.${line.OutputType}`),
         editor: (line, change) => (
-          <Select
+          <AppSelect
             className="erp-w-full"
             aria-label={`${t('bom.outputType')}: ${nameOf(line)}`}
             value={line.OutputType}
@@ -62,7 +67,7 @@ export function OutputLines({
         size: 'item',
         editor: (line, change) =>
           isWastage(line) ? (
-            <Select
+            <AppSelect
               className="erp-w-full"
               aria-label={`${t('bom.outputItem')}: ${nameOf(line)}`}
               value={line.SourceItemId}
@@ -107,6 +112,7 @@ export function OutputLines({
       {
         key: 'quantity',
         label: t('bom.quantity'),
+        isResult: true,
         value: (line) => {
           const result = resultOf(line);
           return result?.UomName ? amountText(result.Quantity, result.UomName) : '—';
@@ -116,24 +122,38 @@ export function OutputLines({
         key: 'cost',
         label: t('bom.costEffect'),
         isTotal: true,
+        isResult: true,
         value: (line) => <CostEffect value={resultOf(line)?.CostEffect} />,
       },
     ],
   };
   const { table, add } = useLines({ layout, lines, onChange, qtyKey: 'Quantity', append: true });
 
+  const start = () => newOutput('Wastage', materials);
+
   return (
     <div className="erp-stack">
+      {phoneForm && (
+        <LineAdder<never, OutputLine>
+          label={t('bom.addOutput')}
+          waiting={!materials.length && t('bom.materialFirst')}
+          layout={layout}
+          newLine={start}
+          onAdd={(line) => add([line])}
+        />
+      )}
       <LineTable {...table} empty={false} />
-      <span>
-        <Button
-          icon={<AppIcon name="plus" />}
-          disabled={!materials.length}
-          onClick={() => add([newOutput('Wastage', materials)])}
-        >
-          {t('bom.addOutput')}
-        </Button>
-      </span>
+      {!phoneForm && (
+        <span>
+          <Button
+            icon={<AppIcon name="plus" />}
+            disabled={!materials.length}
+            onClick={() => add([start()])}
+          >
+            {t('bom.addOutput')}
+          </Button>
+        </span>
+      )}
     </div>
   );
 }

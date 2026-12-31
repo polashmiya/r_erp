@@ -48,7 +48,7 @@ export function LineAdder<Row, Line>({
   const itemLabel = layout.itemLabel ?? t('document.item');
   const { toLine, ...searchProps } = search ?? {};
   const columns = layout.columns.filter(
-    (column) => !column.inPanel && isShown(column, line ? [line] : []),
+    (column) => !column.inPanel && !column.isResult && isShown(column, line ? [line] : []),
   );
 
   const reset = () => {
