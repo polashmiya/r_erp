@@ -133,6 +133,7 @@ export function StatementReport({ report, tabs }: { report: ReportType; tabs: Re
         form={form}
         initialValues={initialValues}
         filters={<StatementFields report={report} />}
+        details={details}
         report={query}
         isEmpty={!lines.length && !options.onlyAdvances}
         onPrint={() => setPrinting(true)}

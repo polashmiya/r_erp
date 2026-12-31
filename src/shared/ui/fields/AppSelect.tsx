@@ -8,7 +8,7 @@ import { leavesOf, type AppSelectOption } from './select-option';
 
 export type AppSelectProps<Option extends AppSelectOption> = Omit<
   SelectProps<Option['value'], Option>,
-  'mode' | 'open'
+  'mode' | 'open' | 'onSelect'
 >;
 
 function SheetSelect<Option extends AppSelectOption>({
@@ -74,7 +74,7 @@ function SheetSelect<Option extends AppSelectOption>({
             chosen={isSet ? [String(value)] : []}
             loading={!!props.loading}
             error={notFoundContent}
-            onSearch={onSearch}
+            onSearch={props.filterOption === false ? onSearch : undefined}
             onPick={(picked) =>
               choose(leaves.find((option) => String(option.value) === picked.value))
             }

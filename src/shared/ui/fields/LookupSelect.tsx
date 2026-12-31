@@ -55,6 +55,7 @@ export function LookupSelect({
         {...props}
         placeholder={placeholder ?? t('field.searchPlaceholder')}
         loading={loading}
+        filterOption={false}
         options={options.map(({ description, ...option }) => ({ ...option, detail: description }))}
         onSearch={setQuery}
       />

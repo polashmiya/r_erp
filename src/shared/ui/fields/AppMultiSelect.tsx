@@ -6,34 +6,50 @@ import { BottomSheet } from '@/shared/ui/overlays/BottomSheet';
 import { useFieldLabel, usePhoneForm } from './phone-form';
 import { leavesOf, type AppSelectOption } from './select-option';
 
-export type AppMultiSelectProps<Value extends AppSelectOption['value']> = Omit<
-  SelectProps<Value[], AppSelectOption>,
-  'mode' | 'open' | 'onChange'
-> & { onChange?: (values: Value[]) => void };
+export type AppMultiSelectProps<
+  Value extends AppSelectOption['value'],
+  Option extends AppSelectOption = AppSelectOption,
+> = Omit<SelectProps<Value[], Option>, 'mode' | 'open' | 'onChange' | 'onSelect'> & {
+  onChange?: (values: Value[], options: Option[]) => void;
+  onSelect?: (value: Value, option: Option) => void;
+};
 
-function SheetMultiSelect<Value extends AppSelectOption['value']>({
+function SheetMultiSelect<Value extends AppSelectOption['value'], Option extends AppSelectOption>({
   options = [],
   value: given,
+  maxCount = Infinity,
   notFoundContent,
+  onSearch,
   onChange,
+  onSelect,
   ...props
-}: AppMultiSelectProps<Value>) {
+}: AppMultiSelectProps<Value, Option>) {
   const { t } = useTranslation();
   const label = useFieldLabel() ?? props['aria-label'];
   const sheet = useDisclosure();
   const leaves = leavesOf(options);
   const value = given ?? [];
+  const chosen = value.map(String);
 
-  const toggle = (picked: string) =>
+  const change = (next: Value[]) =>
     onChange?.(
-      value.some((one) => String(one) === picked)
-        ? value.filter((one) => String(one) !== picked)
-        : [...value, leaves.find((leaf) => String(leaf.value) === picked)!.value as Value],
+      next,
+      leaves.filter((leaf) => next.some((one) => one === leaf.value)),
     );
+  const toggle = (picked: string) => {
+    if (chosen.includes(picked)) return change(value.filter((one) => String(one) !== picked));
+    const leaf = leaves.find((one) => String(one.value) === picked)!;
+    change([...value, leaf.value as Value]);
+    onSelect?.(leaf.value as Value, leaf);
+  };
+  const close = () => {
+    sheet.onClose();
+    onSearch?.('');
+  };
 
   return (
     <>
-      <Select<Value[], AppSelectOption>
+      <Select<Value[], Option>
         {...props}
         mode="multiple"
         className="erp-touch-select is-multiple"
@@ -42,36 +58,35 @@ function SheetMultiSelect<Value extends AppSelectOption['value']>({
         open={false}
         showSearch={false}
         onOpenChange={(open) => open && sheet.onOpen()}
-        onChange={(next) => onChange?.(next)}
+        onChange={change}
       />
       <BottomSheet
         open={sheet.open}
-        onClose={sheet.onClose}
+        onClose={close}
         title={label}
         extra={
           value.length > 0 && (
-            <Button type="link" onClick={() => onChange?.([])}>
+            <Button type="link" onClick={() => change([])}>
               {t('filter.clearOne')}
             </Button>
           )
         }
-        actions={[
-          {
-            key: 'done',
-            label: t('common.done'),
-            variant: 'primary',
-            onClick: sheet.onClose,
-          },
-        ]}
+        actions={[{ key: 'done', label: t('common.done'), variant: 'primary', onClick: close }]}
       >
         <div className="erp-touch-options">
           <OptionList
             canFind
             label={String(label)}
-            options={leaves.map((leaf) => ({ ...leaf, value: String(leaf.value) }))}
-            chosen={value.map(String)}
+            options={leaves.map((leaf) => ({
+              ...leaf,
+              value: String(leaf.value),
+              disabled:
+                leaf.disabled || (value.length >= maxCount && !chosen.includes(String(leaf.value))),
+            }))}
+            chosen={chosen}
             loading={!!props.loading}
             error={notFoundContent}
+            onSearch={props.filterOption === false ? onSearch : undefined}
             onPick={(option) => toggle(option.value)}
           />
         </div>
@@ -80,17 +95,18 @@ function SheetMultiSelect<Value extends AppSelectOption['value']>({
   );
 }
 
-export function AppMultiSelect<Value extends AppSelectOption['value']>({
-  onChange,
-  ...props
-}: AppMultiSelectProps<Value>) {
+export function AppMultiSelect<
+  Value extends AppSelectOption['value'],
+  Option extends AppSelectOption = AppSelectOption,
+>({ onChange, onSelect, ...props }: AppMultiSelectProps<Value, Option>) {
   return usePhoneForm() ? (
-    <SheetMultiSelect<Value> {...props} onChange={onChange} />
+    <SheetMultiSelect<Value, Option> {...props} onChange={onChange} onSelect={onSelect} />
   ) : (
-    <Select<Value[], AppSelectOption>
+    <Select<Value[], Option>
       {...props}
       mode="multiple"
-      onChange={(next) => onChange?.(next)}
+      onChange={(next, picked) => onChange?.(next, [picked ?? []].flat() as Option[])}
+      onSelect={(value, option) => onSelect?.(value as Value, option)}
     />
   );
 }

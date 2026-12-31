@@ -388,6 +388,7 @@ Change a look or a behaviour in the shared piece below and every screen follows.
 | Phone form: tabs, error bar, bottom bar                   | `FormPageLayout`; `FormTabs` and `FormBar` in `FormSteps`, `form-tabs.ts`         |
 | Phone form: dropdown and date as a sheet                  | `AppSelect`, `AppMultiSelect`, `DateInput`; they ask `usePhoneForm()`             |
 | Phone form: popup form as a full sheet                    | `FormModal`, `AppModal`, `BottomSheet`                                            |
+| Report filters: form on desktop, line and sheet on phone  | `ReportPage`, `PeriodPicker` in `src/kits/reports`; `FilterLine`, `DatePresets`   |
 | Phone form: item table, add sheet, row sheet              | `LineBriefTable`, `LineAdder`, `LinePairs` in `src/kits/documents`                |
 | View page: header, money bar, tabs, details at the side   | `DetailsPageLayout` (`money`, `aside`), `RecordHeader`, `MoneyBar`, `TotalList`   |
 | View page of a document with item lines                   | `DocumentDetailsPage` in `src/kits/documents`                                     |
@@ -409,6 +410,9 @@ Change a look or a behaviour in the shared piece below and every screen follows.
   bar and the Save button at the bottom. Dropdowns and dates open as a sheet, a popup form fills the
   screen, and other actions are behind `⋮`. A form gets this from the shared layout, so use
   `AppSelect` or `AppMultiSelect` in a form, never antd's `Select`.
+- A report on a phone has the same filter line: it opens a sheet with the report's fields and one
+  View button, which closes the sheet and shows the report. Pass `details` to `ReportPage` to show
+  what was asked in the line. Report fields use `AppSelect` and `AppMultiSelect` too.
 - A form with `steps` shows them as tabs on a phone: `count` puts the number of items on a tab,
   `inTab` moves a step into another tab. Items are a table; tap a row to edit it. `LineAdder` (or
   `ItemEntry` with a `maker`) is the "Add" button and its sheet. A `LineColumn` can say `brief`

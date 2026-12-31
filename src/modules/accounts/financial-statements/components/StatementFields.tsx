@@ -1,11 +1,11 @@
-import { Form, Input, Select } from 'antd';
+import { Form, Input } from 'antd';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { SearchBox, useRequired } from '@/kits/documents';
 import { LEDGER } from '@/kits/ledger';
 import { OptionSelect, useBranchOptions } from '@/kits/lookups';
 import { PeriodPicker, type Period } from '@/kits/reports';
-import { Field, FieldInput } from '@/shared/ui';
+import { AppMultiSelect, AppSelect, Field, FieldInput } from '@/shared/ui';
 import { useLedgerAccounts, usePartnerGroups, usePartnerSearch } from '../api';
 import { LEDGER_TYPES, MAX_MONTHS, VIEWS } from '../constants';
 import { hasPartner, hasPartnerGroup, isAsOf } from '../request';
@@ -52,7 +52,7 @@ function LedgerFields() {
   return (
     <>
       <Field name="ledgerType" label={t('statement.ledgerOf')}>
-        <Select
+        <AppSelect
           options={LEDGER_TYPES.map((value) => ({
             value,
             label: t(
@@ -64,8 +64,7 @@ function LedgerFields() {
       </Field>
       {type === LEDGER.account && (
         <Field name="accountIds" label={t('statement.accounts')}>
-          <Select
-            mode="multiple"
+          <AppMultiSelect
             maxTagCount="responsive"
             allowClear
             optionFilterProp="label"
@@ -113,15 +112,14 @@ export function StatementFields({ report }: { report: ReportType }) {
   return (
     <>
       <Field name="view" label={t('statement.viewBy')}>
-        <Select
+        <AppSelect
           options={VIEWS[report].map((value) => ({ value, label: t(`statement.view.${value}`) }))}
         />
       </Field>
       {report === 'ledger' && <LedgerFields />}
       {view === 'byBranch' ? (
         <Field name="branchIds" label={t('statement.branches')}>
-          <Select
-            mode="multiple"
+          <AppMultiSelect
             maxTagCount="responsive"
             allowClear
             optionFilterProp="label"

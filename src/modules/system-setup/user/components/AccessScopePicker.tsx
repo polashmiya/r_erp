@@ -89,7 +89,7 @@ export function AccessScopePicker({
                 onChange={(next) => change(key, { mode: next, ids: [] })}
               />
               {mode === SCOPE_MODE.selected ? (
-                <AppMultiSelect
+                <AppMultiSelect<number>
                   allowClear
                   aria-label={label}
                   value={ids}

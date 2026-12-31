@@ -1,6 +1,8 @@
 export { fiscalYearStart, useDatePresets, useFiscalYearStart } from './date-presets';
+export { DatePresets } from './DatePresets';
 export { FilterBar } from './FilterBar';
 export type { FilterBarProps } from './FilterBar';
+export { FilterLine } from './FilterLine';
 export { SearchInput } from './SearchInput';
 export type { SearchInputProps } from './SearchInput';
 export { TOGGLE_ON } from './types';

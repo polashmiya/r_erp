@@ -879,8 +879,18 @@
 
   .erp-field-grid--1 > *,
   .erp-field-grid
-    > :is(.erp-field-wide, .erp-field-span-2, :has(textarea, .ant-segmented, .ant-upload-wrapper)) {
+    > :is(
+      .erp-field-wide,
+      .erp-field-span-2,
+      .erp-report__period,
+      .erp-fsheet__presets,
+      :has(textarea, .ant-segmented, .ant-upload-wrapper)
+    ) {
     flex-basis: 100%;
+  }
+
+  .erp-field-grid > .erp-fsheet__presets {
+    margin-top: var(--erp-space-sm);
   }
 
   .erp-field-end {

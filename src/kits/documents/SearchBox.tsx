@@ -109,6 +109,7 @@ export function SearchBox<Row>({
           disabled: isBlocked?.(row),
           row,
         }))}
+        filterOption={false}
         onSearch={setTerm}
         onOpenChange={setOpen}
         onChange={(_value, option) => {

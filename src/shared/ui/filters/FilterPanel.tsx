@@ -2,10 +2,9 @@ import { DatePicker, InputNumber } from 'antd';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import type { ListFilters } from '@/shared/hooks/useStagedFilters';
-import { AppIcon } from '@/shared/ui/icons/AppIcon';
-import { API_DATE_FORMAT, DATE_FORMAT, formatDate } from '@/shared/utils/format';
-import { useDatePresets } from './date-presets';
-import { presetOf, valuesOf } from './filter-text';
+import { API_DATE_FORMAT, DATE_FORMAT } from '@/shared/utils/format';
+import { DatePresets } from './DatePresets';
+import { valuesOf } from './filter-text';
 import { OptionList } from './OptionList';
 import type { FilterOption, FilterPartProps } from './types';
 
@@ -89,44 +88,22 @@ export function FilterInput<F extends ListFilters>({
   );
 }
 
-export function DatePresets<F extends ListFilters>({
+export function RangePresets<F extends ListFilters>({
   filter,
   state,
   touch,
 }: FilterPartProps<F> & { touch?: boolean }) {
-  const presets = useDatePresets();
   const { key, toKey = key } = filter;
-  const active = presetOf(presets, state.draft[key] ?? null, state.draft[toKey] ?? null);
-
   return (
-    <div className={touch ? 'erp-fsheet__presets' : 'erp-foptions__list'}>
-      {presets.map((preset) => {
-        const [from, to] = preset.value.map((date) => date.format(API_DATE_FORMAT));
-        const pick = () => {
-          state.setFilter(key, from as F[typeof key]);
-          state.setFilter(toKey, to as F[typeof toKey]);
-        };
-        return (
-          <button
-            key={preset.label}
-            type="button"
-            aria-pressed={preset === active}
-            className={touch ? 'erp-fsheet__preset' : 'erp-foptions__item'}
-            onClick={pick}
-          >
-            <span>{preset.label}</span>
-            {!touch &&
-              (preset === active ? (
-                <AppIcon name="check" />
-              ) : (
-                <span className="erp-cell-sub">
-                  {from === to ? formatDate(from) : `${formatDate(from)} – ${formatDate(to)}`}
-                </span>
-              ))}
-          </button>
-        );
-      })}
-    </div>
+    <DatePresets
+      from={state.draft[key] ?? null}
+      to={state.draft[toKey] ?? null}
+      touch={touch}
+      onPick={(from, to) => {
+        state.setFilter(key, from as F[typeof key]);
+        state.setFilter(toKey, to as F[typeof toKey]);
+      }}
+    />
   );
 }
 
@@ -162,7 +139,7 @@ export function FilterPanel<F extends ListFilters>({
 
   return (
     <div className="erp-fpanel">
-      {type === 'dateRange' && <DatePresets filter={filter} state={state} />}
+      {type === 'dateRange' && <RangePresets filter={filter} state={state} />}
       <div className="erp-fpanel__range">
         <FilterInput filter={filter} state={state} label={t('filter.from')} />
         <FilterInput filter={filter} state={state} name={toKey} label={t('filter.to')} />

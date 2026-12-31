@@ -1,5 +1,7 @@
 export { AppMultiSelect } from './AppMultiSelect';
 export { AppSelect } from './AppSelect';
+export { DateInput } from './DateInput';
+export { PhoneForm } from './PhoneForm';
 export type { AppSelectProps } from './AppSelect';
 export type { AppSelectOption } from './select-option';
 export { Field, FieldGrid } from './Field';
@@ -9,7 +11,7 @@ export type { FieldDataType, FieldInputProps, FieldOption, FieldWidget } from '.
 export { MoneyInput, NumberStepper, PercentInput, UnitInput, YesNoSwitch } from './inputs';
 export { LookupSelect } from './LookupSelect';
 export type { LookupOption, LookupSelectProps } from './LookupSelect';
-export { useJoined, usePhoneForm } from './phone-form';
+export { useFieldLabel, useJoined, usePhoneForm } from './phone-form';
 export { requiredMark } from './required-mark';
 export { usePlaceholder } from './placeholder';
 export { CheckboxList, ChoiceCards, FieldSection, SwitchList } from './groups';

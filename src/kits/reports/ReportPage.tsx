@@ -3,7 +3,16 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { messageOf } from '@/kits/master-data';
 import type { ApiError } from '@/shared/api';
-import { AppIcon, EmptyState, FieldGrid, PageContainer } from '@/shared/ui';
+import { useDisclosure, useIsPhone } from '@/shared/hooks';
+import {
+  AppIcon,
+  BottomSheet,
+  EmptyState,
+  FieldGrid,
+  FilterLine,
+  PageContainer,
+  PhoneForm,
+} from '@/shared/ui';
 
 export interface ReportPageProps<Values extends object> {
   title: string;
@@ -12,6 +21,7 @@ export interface ReportPageProps<Values extends object> {
   form: FormInstance<Values>;
   initialValues: Values;
   filters: ReactNode;
+  details?: string[];
   report: {
     values?: Values;
     error: ApiError | null;
@@ -33,6 +43,7 @@ export function ReportPage<Values extends object>({
   form,
   initialValues,
   filters,
+  details = [],
   report,
   isEmpty,
   onPrint,
@@ -40,6 +51,8 @@ export function ReportPage<Values extends object>({
   children,
 }: ReportPageProps<Values>) {
   const { t } = useTranslation();
+  const phone = useIsPhone();
+  const sheet = useDisclosure();
   const { values, error, isFetching } = report;
   const isReady = !!values && !error && !isEmpty;
 
@@ -62,6 +75,44 @@ export function ReportPage<Values extends object>({
       description: t('report.startText'),
     };
   };
+
+  const reset = () => {
+    form.resetFields();
+    report.clear();
+  };
+
+  const filterForm = (
+    <Form<Values>
+      form={form}
+      layout="vertical"
+      className="erp-form"
+      initialValues={initialValues}
+      scrollToFirstError={phone}
+      onFinish={() => {
+        sheet.onClose();
+        report.view(form.getFieldsValue(true) as Values);
+      }}
+    >
+      <FieldGrid columns={4}>
+        {filters}
+        {!phone && (
+          <Form.Item className="erp-report__actions">
+            <Space>
+              <Button onClick={reset}>{t('common.reset')}</Button>
+              <Button
+                type="primary"
+                htmlType="submit"
+                icon={<AppIcon name="eye" />}
+                loading={isFetching}
+              >
+                {t('report.view')}
+              </Button>
+            </Space>
+          </Form.Item>
+        )}
+      </FieldGrid>
+    </Form>
+  );
 
   return (
     <PageContainer
@@ -86,39 +137,38 @@ export function ReportPage<Values extends object>({
       ]}
     >
       {tabs}
-      <section className="erp-card erp-card--pad erp-report__filters">
-        <Form<Values>
-          form={form}
-          layout="vertical"
-          className="erp-form"
-          initialValues={initialValues}
-          onFinish={() => report.view(form.getFieldsValue(true) as Values)}
+      {phone ? (
+        <section
+          className="erp-filters is-phone erp-report__filters"
+          aria-label={t('filter.title')}
         >
-          <FieldGrid columns={4}>
-            {filters}
-            <Form.Item className="erp-report__actions">
-              <Space>
-                <Button
-                  onClick={() => {
-                    form.resetFields();
-                    report.clear();
-                  }}
-                >
-                  {t('common.reset')}
-                </Button>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  icon={<AppIcon name="eye" />}
-                  loading={isFetching}
-                >
-                  {t('report.view')}
-                </Button>
-              </Space>
-            </Form.Item>
-          </FieldGrid>
-        </Form>
-      </section>
+          <FilterLine
+            chips={details.map((text, index) => ({ key: `${index}`, text }))}
+            onOpen={() => sheet.onOpen()}
+          />
+          <PhoneForm active>
+            <BottomSheet
+              open={sheet.open}
+              onClose={sheet.onClose}
+              title={t('filter.title')}
+              actions={[
+                { key: 'reset', label: t('common.reset'), onClick: reset },
+                {
+                  key: 'view',
+                  label: t('report.view'),
+                  icon: <AppIcon name="eye" />,
+                  variant: 'primary',
+                  onClick: () => form.submit(),
+                },
+              ]}
+            >
+              {filterForm}
+            </BottomSheet>
+          </PhoneForm>
+        </section>
+      ) : (
+        <section className="erp-card erp-card--pad erp-report__filters">{filterForm}</section>
+      )}
       {isReady ? (
         children
       ) : (

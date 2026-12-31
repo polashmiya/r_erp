@@ -6,7 +6,8 @@ import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { BottomSheet } from '@/shared/ui/overlays/BottomSheet';
 import { clearFilter, isSet } from './filter-text';
 import type { FilterBarProps } from './FilterBar';
-import { DatePresets, FilterInput, FilterPanel } from './FilterPanel';
+import { FilterLine } from './FilterLine';
+import { FilterInput, FilterPanel, RangePresets } from './FilterPanel';
 import { SearchInput } from './SearchInput';
 import { TOGGLE_ON, type FilterPartProps } from './types';
 import { useFilterTexts } from './useFilterTexts';
@@ -52,7 +53,7 @@ function SheetField<F extends ListFilters>({
         name={toKey}
         label={t('filter.labelTo', { label })}
       />
-      {type === 'dateRange' && <DatePresets filter={filter} state={state} touch />}
+      {type === 'dateRange' && <RangePresets filter={filter} state={state} touch />}
     </div>
   );
 }
@@ -124,24 +125,14 @@ export function SheetFilters<F extends ListFilters>({
       )}
       {tabs}
       {filters.length > 0 && (
-        <button
-          type="button"
-          className="erp-fline"
-          aria-haspopup="dialog"
-          onClick={() => setOpen(true)}
-        >
-          <AppIcon name="filter" />
-          <span className={chips.length ? 'sr-only' : 'erp-fline__empty'}>{t('filter.title')}</span>
-          <span className="erp-fline__chips">
-            {chips.map((filter) => (
-              <span key={filter.key} className="erp-fline__chip">
-                {filter.label}
-                {filter.type !== 'toggle' && <b>{textOf(filter)}</b>}
-              </span>
-            ))}
-          </span>
-          <AppIcon name="down" />
-        </button>
+        <FilterLine
+          chips={chips.map((filter) => ({
+            key: filter.key,
+            label: filter.label,
+            text: filter.type !== 'toggle' && textOf(filter),
+          }))}
+          onOpen={() => setOpen(true)}
+        />
       )}
       <BottomSheet
         open={open}
