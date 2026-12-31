@@ -378,6 +378,9 @@ Change a look or a behaviour in the shared piece below and every screen follows.
 | Phone: page header, row menu, sorting                      | `PageHeader` (`compact`), `ActionSheet`, `RowActions`, `SortSheet`                |
 | Quick view of a row, saved filters, the list page          | `RowPreview`, `SavedViews`, `ListPageLayout`                                      |
 | Form steps, hidden details, bottom bar, "Fix this first"   | `FormPageLayout` (`steps`, `totals`), `FormSteps`, `FormCards`                    |
+| Phone form: tabs, error bar, one card                      | `phoneTabs` on `FormPageLayout`; `FormTabs` in `FormSteps`, `form-tabs.ts`        |
+| Phone form: dropdown, date and popup as a sheet            | `AppSelect`, `DateInput`, `AppModal`; they ask `usePhoneForm()`                   |
+| Phone form: item table, add sheet, row sheet               | `LineBriefTable`, `ItemAddSheet`, `LinePairs` in `src/kits/documents`             |
 | View page: header, money bar, tabs, details at the side    | `DetailsPageLayout` (`money`, `aside`), `RecordHeader`, `MoneyBar`, `TotalList`   |
 | View page of a document with item lines                    | `DocumentDetailsPage` in `src/kits/documents`                                     |
 | Item lines: table, side panel, phone cards, keyboard, undo | `src/kits/documents/lines`; a screen only describes its columns in a `LineLayout` |
@@ -394,6 +397,10 @@ Change a look or a behaviour in the shared piece below and every screen follows.
   dashed and the list is faded. Saved filters, Clear all and the status tabs apply at once.
 - The item search and the barcode scan answer while typing.
 - A form with `steps` shows errors after the first Save or Next, then checks while typing.
+- `phoneTabs` turns the steps of a form into tabs on a phone, with every dropdown, date and popup as
+  a sheet and the items as a table (tap a row to edit). Desktop does not change. Only Purchase
+  Receive has it. For another item form add `phoneTabs`, a `count` on its items step, `inTab` on a
+  step that belongs to another tab, and `maker` on its `ItemEntry`.
 - A stock count starts empty. "Same" takes the system stock.
 - The camera scan needs `BarcodeDetector` (Chrome on Android). Elsewhere the code is typed.
 - Browse shows at most 100 items at a time, the limit of the server.

@@ -10,7 +10,7 @@ export interface FilterOption {
 export interface FilterOptions {
   options: FilterOption[];
   loading?: boolean;
-  error?: string;
+  error?: ReactNode;
 }
 
 type KeyOf<F> = Extract<keyof F, string>;

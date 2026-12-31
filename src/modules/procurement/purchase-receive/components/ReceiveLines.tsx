@@ -3,14 +3,14 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ItemEntry, LineTable, useLines, type ItemPick, type VatMode } from '@/kits/documents';
 import { useDisclosure } from '@/shared/hooks';
-import { ActionGroup, AppIcon } from '@/shared/ui';
+import { ActionButton, ActionGroup, AppIcon, usePhoneForm, type ActionItem } from '@/shared/ui';
 import { applyToLines, type BatchChange } from '../calculation';
 import { toLine } from '../request';
 import type { PurchaseItemDto, ReceiveLine } from '../types';
 import { BatchModal } from './BatchModal';
-import { CopyLastButton } from './CopyLastButton';
 import { FreeItemsModal } from './FreeItemsModal';
 import { ItemHistory } from './ItemHistory';
+import { useCopyLast } from './useCopyLast';
 import { useReceiveItems } from './useReceiveItems';
 import { useReceiveLayout } from './useReceiveLayout';
 
@@ -54,9 +54,18 @@ export function ReceiveLines({
     value: line[`${field}Value`] ?? 0,
   });
 
+  const phoneForm = usePhoneForm();
+  const copyLast = useCopyLast({ supplierId, disabled: !warehouseId, onCopy: add });
+  const setMany: ActionItem = {
+    key: 'batch',
+    label: t('purchaseReceive.batchTitle'),
+    icon: <AppIcon name="percent" />,
+    onClick: () => batch.onOpen(),
+  };
+
   return (
     <div className="erp-stack">
-      <ItemEntry<PurchaseItemDto>
+      <ItemEntry<PurchaseItemDto, ReceiveLine>
         ref={search}
         source={source}
         warehouseId={warehouseId}
@@ -64,9 +73,15 @@ export function ReceiveLines({
         onAdd={(picks: ItemPick<PurchaseItemDto>[]) =>
           add(picks.map(({ item, qty = 1 }) => ({ ...toLine(item, vatMode), Qty: qty })))
         }
-        extra={<CopyLastButton supplierId={supplierId} disabled={!warehouseId} onCopy={add} />}
+        extra={<ActionButton action={copyLast} />}
+        maker={{
+          layout,
+          toLine: (item) => toLine(item, vatMode),
+          onAdd: (line) => add([line]),
+        }}
+        tools={[copyLast, { ...setMany, disabled: !lines.length }]}
       />
-      {lines.length > 0 && (
+      {lines.length > 0 && !phoneForm && (
         <div className="erp-lines__bar">
           <span className="erp-cell-sub">
             {checked.length
@@ -76,12 +91,7 @@ export function ReceiveLines({
           <ActionGroup
             size="small"
             actions={[
-              {
-                key: 'batch',
-                label: t('purchaseReceive.batchTitle'),
-                icon: <AppIcon name="percent" />,
-                onClick: () => batch.onOpen(),
-              },
+              setMany,
               {
                 key: 'remove',
                 label: t('document.removeSelected'),

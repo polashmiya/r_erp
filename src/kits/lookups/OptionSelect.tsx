@@ -1,6 +1,7 @@
-import { Select, Spin, type SelectProps } from 'antd';
+import { Spin } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '@/shared/api';
+import { AppSelect, type AppSelectProps } from '@/shared/ui';
 
 export interface LookupItem {
   value: number;
@@ -15,7 +16,7 @@ export interface OptionSource {
 }
 
 export interface OptionSelectProps extends Omit<
-  SelectProps<number>,
+  AppSelectProps<LookupItem>,
   'options' | 'loading' | 'showSearch' | 'optionFilterProp' | 'notFoundContent'
 > {
   source: OptionSource;
@@ -27,7 +28,7 @@ export function OptionSelect({ source, waitingFor, disabled, ...props }: OptionS
   const empty = source.isError ? source.error?.message || t('lookup.failed') : t('field.noMatches');
 
   return (
-    <Select<number>
+    <AppSelect<LookupItem>
       allowClear
       {...props}
       showSearch

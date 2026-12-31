@@ -2,6 +2,7 @@ import { Checkbox, DatePicker, Input, InputNumber, Radio, Segmented, Select } fr
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
 import { API_DATE_FORMAT, DATE_FORMAT, DATE_TIME_FORMAT } from '@/shared/utils/format';
+import { DateInput } from './DateInput';
 import { MoneyInput, NumberStepper, PercentInput, YesNoSwitch } from './inputs';
 import { LookupSelect, type LookupOption } from './LookupSelect';
 
@@ -91,12 +92,10 @@ export function FieldInput({
       return <PercentInput {...common} value={v} onChange={change} className="erp-w-full" />;
     case 'date':
       return (
-        <DatePicker
+        <DateInput
           {...common}
           value={value ? dayjs(value as string) : null}
           onChange={(date) => onChange?.(date ? date.format(API_DATE_FORMAT) : null)}
-          format={DATE_FORMAT}
-          className="erp-w-full"
         />
       );
     case 'datetime':

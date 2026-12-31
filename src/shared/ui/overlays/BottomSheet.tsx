@@ -2,6 +2,7 @@ import { Drawer } from 'antd';
 import type { ReactNode } from 'react';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import type { ActionItem } from '@/shared/ui/actions/types';
+import { AppIcon } from '@/shared/ui/icons/AppIcon';
 
 export interface BottomSheetProps {
   open: boolean;
@@ -12,6 +13,7 @@ export interface BottomSheetProps {
   extra?: ReactNode;
   actions?: ActionItem[];
   full?: boolean;
+  back?: boolean;
   children: ReactNode;
 }
 
@@ -24,6 +26,7 @@ export function BottomSheet({
   extra,
   actions,
   full,
+  back,
   children,
 }: BottomSheetProps) {
   return (
@@ -33,8 +36,12 @@ export function BottomSheet({
       placement="bottom"
       size={full ? '100%' : 'auto'}
       destroyOnHidden
+      push={false}
       className={`erp-sheet${full ? ' is-full' : ''}`}
-      closable={{ placement: 'end' }}
+      closable={{
+        placement: back ? 'start' : 'end',
+        closeIcon: back && <AppIcon name="arrow-left" />,
+      }}
       title={
         <div className="erp-sheet__head">
           {lead}

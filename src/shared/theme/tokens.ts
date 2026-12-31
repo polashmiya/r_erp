@@ -7,7 +7,15 @@ import {
   type UiPrefs,
 } from './appearance';
 import { tableHeadColors, type Brand, type ThemeMode } from './brand';
-import { checkSize, controlHeight, fontFamily, shadows, surfaces, tones } from './design-tokens';
+import {
+  checkSize,
+  controlHeight,
+  fontFamily,
+  shadows,
+  sizes,
+  surfaces,
+  tones,
+} from './design-tokens';
 
 export type { ThemeMode } from './brand';
 
@@ -19,6 +27,18 @@ export interface ThemeOptions {
 }
 
 export { fontFamily };
+
+const touchField = { fontSize: sizes.touchFontSize };
+
+export const touchTheme: ThemeConfig = {
+  token: { controlHeight: controlHeight.touch },
+  components: {
+    Input: touchField,
+    InputNumber: touchField,
+    Select: touchField,
+    DatePicker: touchField,
+  },
+};
 
 export function buildTheme({ mode, compact, brand, prefs }: ThemeOptions): ThemeConfig {
   const ui = { ...defaultUiPrefs, ...prefs };

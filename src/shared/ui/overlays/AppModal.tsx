@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { sizes } from '@/shared/theme/design-tokens';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import type { ActionItem } from '@/shared/ui/actions/types';
+import { usePhoneForm } from '@/shared/ui/fields/phone-form';
+import { BottomSheet } from './BottomSheet';
 
 export type OverlaySize = 'sm' | 'md' | 'lg';
 
@@ -39,6 +41,7 @@ export function AppModal({
   children,
 }: AppModalProps) {
   const { t } = useTranslation();
+  const phoneForm = usePhoneForm();
   const footer: ActionItem[] = actions ?? [
     { key: 'cancel', label: t('common.cancel'), variant: 'text', onClick: onClose },
     {
@@ -51,6 +54,21 @@ export function AppModal({
       hidden: !onOk,
     },
   ];
+
+  if (phoneForm)
+    return (
+      <BottomSheet
+        full
+        back
+        open={open}
+        onClose={onClose}
+        title={title}
+        subtitle={subtitle}
+        actions={hideFooter ? undefined : footer.filter((action) => action.key !== 'cancel')}
+      >
+        {children}
+      </BottomSheet>
+    );
 
   return (
     <Modal

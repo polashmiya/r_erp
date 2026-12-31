@@ -1,4 +1,4 @@
-import { Form, Input, InputNumber, Select } from 'antd';
+import { Form, Input, InputNumber } from 'antd';
 import { useTranslation } from 'react-i18next';
 import {
   DocumentDateField,
@@ -6,14 +6,13 @@ import {
   SupplierSelect,
   useRequired,
   VAT_MODES,
-  type VatMode,
 } from '@/kits/documents';
 import { OptionSelect, toItems } from '@/kits/lookups';
-import { Field, FieldSection } from '@/shared/ui';
+import { AppSelect, Field, FieldSection } from '@/shared/ui';
 import { usePaymentTypes } from '../api';
 import { withDefaultVat } from '../calculation';
 import { REFERENCE_MAX } from '../constants';
-import type { PurchaseReceiveHeaderDto, ReceiveFormValues } from '../types';
+import type { PurchaseReceiveHeaderDto, ReceiveFormValues, ReceiveLine } from '../types';
 
 export function ReceiveHeaderFields({
   saved,
@@ -27,10 +26,13 @@ export function ReceiveHeaderFields({
   const required = useRequired();
   const paymentTypes = usePaymentTypes();
   const forgetStock = () =>
-    form.setFieldValue(
-      'Items',
-      form.getFieldValue('Items').map((line: object) => ({ ...line, Stock: null })),
-    );
+    form.setFields([
+      {
+        name: 'Items',
+        value: form.getFieldValue('Items').map((line: ReceiveLine) => ({ ...line, Stock: null })),
+        errors: form.getFieldError('Items'),
+      },
+    ]);
 
   const reference = (name: 'ChallanNo' | 'SupplierInvoiceNo', label: string, needed?: boolean) => (
     <Field name={name} label={t(label)} rules={needed ? required(label, true) : undefined}>
@@ -40,7 +42,12 @@ export function ReceiveHeaderFields({
 
   return (
     <FieldSection title={t('purchaseReceive.sectionDetails')} columns={4}>
-      <Field name="SupplierId" label={t('document.supplier')} rules={required('document.supplier')}>
+      <Field
+        wide
+        name="SupplierId"
+        label={t('document.supplier')}
+        rules={required('document.supplier')}
+      >
         <SupplierSelect
           savedName={saved?.SupplierName}
           onPick={(supplier) =>
@@ -83,7 +90,7 @@ export function ReceiveHeaderFields({
         </Field>
       )}
       <Field name="VatMode" label={t('document.vatMode')}>
-        <Select<VatMode>
+        <AppSelect
           options={VAT_MODES.map((mode) => ({
             value: mode,
             label: t(`document.vatMode_${mode}`),

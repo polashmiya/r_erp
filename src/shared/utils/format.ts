@@ -91,6 +91,7 @@ export const upperText = (value: unknown) =>
   typeof value === 'string' ? value.toUpperCase() : value;
 
 export const DATE_FORMAT = 'D MMM YYYY';
+export const MONTH_FORMAT = 'MMMM YYYY';
 export const API_DATE_FORMAT = 'YYYY-MM-DD';
 export const DATE_TIME_FORMAT = 'D MMM YYYY, HH:mm';
 

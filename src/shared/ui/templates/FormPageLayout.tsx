@@ -8,14 +8,17 @@ import { isInDialog, useHotkey } from '@/shared/hooks/useHotkey';
 import { useGoBack } from '@/shared/hooks/useGoBack';
 import { useIsPhone } from '@/shared/hooks/useIsPhone';
 import { useUnsavedGuard } from '@/shared/hooks/useUnsavedGuard';
+import { PhoneForm } from '@/shared/ui/fields/PhoneForm';
 import { PageContainer, type PageStatus } from '@/shared/ui/page/PageContainer';
 import { SplitLayout } from '@/shared/ui/page/CardGrid';
-import type { TotalRow } from '@/shared/ui/data-display/TotalList';
+import { TotalList, type TotalRow } from '@/shared/ui/data-display/TotalList';
 import type { FormDraft } from './drafts';
-import { FormCards, type FormSection } from './FormCards';
+import { FormCards, JoinedCard, type FormSection } from './FormCards';
+import { toTabs } from './form-tabs';
 import {
   FoldBar,
   FormBar,
+  FormTabs,
   StepBar,
   StepReview,
   type FormProblem,
@@ -43,6 +46,7 @@ export interface FormPageLayoutProps<T> {
   crumbs?: string[];
   sections?: FormSection[];
   steps?: FormStep[];
+  phoneTabs?: boolean;
   totals?: TotalRow[];
   aside?: FormSection[];
   children?: ReactNode;
@@ -64,6 +68,7 @@ export function FormPageLayout<T extends object>({
   crumbs,
   sections,
   steps,
+  phoneTabs = false,
   totals = [],
   aside = [],
   children,
@@ -81,9 +86,13 @@ export function FormPageLayout<T extends object>({
   const [checksLive, setChecksLive] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [folded, setFolded] = useState(false);
+  const [problem, setProblem] = useState<string>();
   const dirtyRef = useRef(false);
   const panels = useRef<(HTMLDivElement | null)[]>([]);
   const phone = useIsPhone();
+  const tabbed = phone && phoneTabs && !!steps;
+  const stepped = phone && !phoneTabs && !!steps;
+  const parts = tabbed ? toTabs(steps, aside) : steps;
   const errorCount = problems.length;
 
   const goBack = useGoBack(cancelTo ?? '/');
@@ -102,13 +111,18 @@ export function FormPageLayout<T extends object>({
       .map((field) => ({ field: field.name.join('.'), text: field.errors[0]! }));
 
   const reveal = (field: string) => {
-    const place = Math.max(steps?.findIndex((step) => step.fields?.includes(field)) ?? 0, 0);
+    const place = Math.max(parts?.findIndex((part) => part.fields?.includes(field)) ?? 0, 0);
     flushSync(() => {
+      setProblem(field);
       setStepIndex(place);
       if (!place) setFolded(false);
     });
     if (form.getFieldInstance(field))
-      return form.scrollToField(field, { block: 'center', behavior: 'smooth', focus: true });
+      return form.scrollToField(field, {
+        block: 'center',
+        behavior: 'smooth',
+        focus: !tabbed,
+      });
     const panel = panels.current[place];
     panel?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     panel
@@ -146,7 +160,7 @@ export function FormPageLayout<T extends object>({
       else await form.validateFields(action.validate);
     } catch {
       revealErrors();
-      void message.error(t('common.formInvalid'));
+      if (!tabbed) void message.error(t('common.formInvalid'));
       return;
     }
     const values = form.getFieldsValue(true) as T;
@@ -242,8 +256,8 @@ export function FormPageLayout<T extends object>({
           icon: saveAction.icon,
           variant: mainAction ? undefined : 'primary',
           loading: saving,
-          split: true,
-          menu,
+          split: !tabbed,
+          menu: tabbed ? undefined : menu,
           onClick: () => submit(saveAction),
         },
       ]
@@ -270,45 +284,54 @@ export function FormPageLayout<T extends object>({
     hidden: phone || folded || !steps?.[0]?.summary,
     onClick: () => setFolded(true),
   };
-  const headerActions = !steps ? actions : phone && mainAction ? saveItem : [fold];
+  const headerActions = !steps ? actions : stepped && mainAction ? saveItem : [fold];
 
   const statusText = [
     dirty ? t('common.unsaved') : null,
-    errorCount ? t('common.needsAttention', { count: errorCount }) : null,
+    errorCount && !tabbed ? t('common.needsAttention', { count: errorCount }) : null,
   ]
     .filter(Boolean)
     .join(' · ');
 
-  const stepPanels = steps?.map((step, index) => {
-    const isLast = index === steps.length - 1;
+  const stepPanels = parts?.map((part, index) => {
+    const isLast = index === parts.length - 1;
     const isHidden = phone ? index !== stepIndex : !index && folded;
     return (
       <div
-        key={step.key}
+        key={part.key}
         ref={(element) => {
           panels.current[index] = element;
         }}
         hidden={isHidden}
         className="erp-form-stack"
       >
-        {phone && isLast && (
-          <StepReview steps={steps.slice(0, -1)} totals={totals} onStep={setStepIndex} />
+        {stepped && isLast && (
+          <StepReview steps={parts.slice(0, -1)} totals={totals} onStep={setStepIndex} />
         )}
-        <FormCards sections={phone && isLast ? [...step.sections, ...aside] : step.sections} />
+        {tabbed ? (
+          <JoinedCard sections={part.sections} />
+        ) : (
+          <FormCards sections={stepped && isLast ? [...part.sections, ...aside] : part.sections} />
+        )}
+        {tabbed && isLast && !!part.count && (
+          <TotalList rows={totals} className="erp-card erp-totals is-card" />
+        )}
       </div>
     );
   });
 
-  return (
+  const page = (
     <PageContainer
       sticky={!(steps && phone)}
       title={title}
       subTitle={
-        steps && phone
+        stepped
           ? [t('common.stepOf', { current: stepIndex + 1, total: steps.length }), statusText]
               .filter(Boolean)
               .join(' · ')
-          : subTitle
+          : tabbed
+            ? undefined
+            : subTitle
       }
       status={
         status ?? (draft?.continuing ? { tone: 'warning', label: t('common.draft') } : undefined)
@@ -323,8 +346,11 @@ export function FormPageLayout<T extends object>({
       }
       actions={headerActions}
     >
-      {steps && phone && (
+      {stepped && (
         <StepBar steps={steps} current={stepIndex} onStep={(index) => void goToStep(index)} />
+      )}
+      {tabbed && (
+        <FormTabs tabs={parts ?? []} current={stepIndex} problems={problems} onTab={setStepIndex} />
       )}
       <Form<T>
         form={form}
@@ -357,11 +383,17 @@ export function FormPageLayout<T extends object>({
         <FormBar
           totals={totals}
           short={phone}
+          tabbed={tabbed}
           problems={problems}
+          problem={problem}
           onProblem={reveal}
-          actions={!phone ? actions : !isLastStep ? [nextStep] : mainAction ? otherItems : actions}
+          actions={
+            !stepped ? actions : !isLastStep ? [nextStep] : mainAction ? otherItems : actions
+          }
         />
       )}
     </PageContainer>
   );
+
+  return <PhoneForm active={tabbed}>{page}</PhoneForm>;
 }

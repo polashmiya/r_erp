@@ -59,7 +59,15 @@ export const fontSize = {
   hero: 36,
 } as const;
 
-export const controlHeight = { xs: 22, sm: 30, md: 34, input: 30, lg: 46, xl: 48 } as const;
+export const controlHeight = {
+  xs: 22,
+  sm: 30,
+  md: 34,
+  input: 30,
+  touch: 40,
+  lg: 46,
+  xl: 48,
+} as const;
 
 export const checkSize = 20;
 

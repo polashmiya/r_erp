@@ -1,12 +1,12 @@
-import { App, Button } from 'antd';
+import { App } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAttempt } from '@/kits/documents';
-import { AppIcon } from '@/shared/ui';
+import { AppIcon, type ActionItem } from '@/shared/ui';
 import { useFetchLastReceive } from '../api';
 import type { ReceiveLine } from '../types';
 
-export function CopyLastButton({
+export function useCopyLast({
   supplierId,
   disabled,
   onCopy,
@@ -14,7 +14,7 @@ export function CopyLastButton({
   supplierId?: number;
   disabled: boolean;
   onCopy: (lines: ReceiveLine[]) => void;
-}) {
+}): ActionItem {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const attempt = useAttempt();
@@ -34,14 +34,12 @@ export function CopyLastButton({
       }
     });
 
-  return (
-    <Button
-      icon={<AppIcon name="copy" />}
-      disabled={disabled || !supplierId}
-      loading={loading}
-      onClick={() => void copy()}
-    >
-      {t('purchaseReceive.copyLast')}
-    </Button>
-  );
+  return {
+    key: 'copyLast',
+    label: t('purchaseReceive.copyLast'),
+    icon: <AppIcon name="copy" />,
+    disabled: disabled || !supplierId,
+    loading,
+    onClick: copy,
+  };
 }

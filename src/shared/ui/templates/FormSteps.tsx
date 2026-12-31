@@ -1,3 +1,4 @@
+import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { Button } from 'antd';
 import type { ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +12,8 @@ export interface FormStep {
   label: string;
   fields?: string[];
   summary?: ReactNode;
+  count?: number;
+  inTab?: string;
   sections: FormSection[];
 }
 
@@ -43,6 +46,79 @@ export function StepBar({
         </button>
       ))}
     </nav>
+  );
+}
+
+export function FormTabs({
+  tabs,
+  current,
+  problems,
+  onTab,
+}: {
+  tabs: FormStep[];
+  current: number;
+  problems: FormProblem[];
+  onTab: (index: number) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <nav className="erp-ftabs" aria-label={t('common.formParts')}>
+      {tabs.map((tab, index) => {
+        const errors = problems.filter(({ field }) => tab.fields?.includes(field)).length;
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            aria-current={index === current ? 'true' : undefined}
+            onClick={(event) => {
+              event.currentTarget.closest('.erp-page')?.scrollIntoView();
+              onTab(index);
+            }}
+          >
+            {tab.count === undefined ? tab.label : `${tab.label} (${tab.count})`}
+            {errors > 0 && <span className="erp-ftabs__errors">{errors}</span>}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ProblemBar({
+  problems,
+  current,
+  onProblem,
+}: {
+  problems: FormProblem[];
+  current?: string;
+  onProblem: (field: string) => void;
+}) {
+  const { t } = useTranslation();
+  const index = Math.max(
+    problems.findIndex(({ field }) => field === current),
+    0,
+  );
+  const { field, text } = problems[index]!;
+  const step = (by: number, icon: 'arrow-left' | 'arrow-right', label: string) => (
+    <Button
+      icon={<AppIcon name={icon} />}
+      aria-label={label}
+      onClick={() => onProblem(problems.at((index + by) % problems.length)!.field)}
+    />
+  );
+  return (
+    <div className="erp-fproblems" role="alert">
+      <button type="button" className="erp-fproblems__text" onClick={() => onProblem(field)}>
+        <strong>{t('common.needsAttention', { count: problems.length })}</strong>
+        {index + 1}. {text}
+      </button>
+      {problems.length > 1 && (
+        <>
+          {step(-1, 'arrow-left', t('common.previousProblem'))}
+          {step(1, 'arrow-right', t('common.nextProblem'))}
+        </>
+      )}
+    </div>
   );
 }
 
@@ -99,22 +175,29 @@ export function FormBar({
   ref,
   totals,
   short,
+  tabbed,
   problems,
+  problem,
   onProblem,
   actions,
 }: {
   ref?: Ref<HTMLDivElement>;
   totals: TotalRow[];
   short: boolean;
+  tabbed?: boolean;
   problems: FormProblem[];
+  problem?: string;
   onProblem: (field: string) => void;
   actions: ActionItem[];
 }) {
   const { t } = useTranslation();
   const shown = short ? totals.filter((total, index) => total.strong || !index) : totals;
   return (
-    <div className="erp-fbar" ref={ref}>
-      {problems.length > 0 && (
+    <div className={`erp-fbar${tabbed ? ' is-tabbed' : ''}`} ref={ref}>
+      {tabbed && problems.length > 0 && (
+        <ProblemBar problems={problems} current={problem} onProblem={onProblem} />
+      )}
+      {!tabbed && problems.length > 0 && (
         <div className="erp-fbar__problems" role="alert">
           <strong>{t('common.fixFirst')}</strong>
           {problems.map(({ field, text }) => (
@@ -129,7 +212,7 @@ export function FormBar({
           ))}
         </div>
       )}
-      <TotalList rows={shown} className="erp-sums" />
+      {!tabbed && <TotalList rows={shown} className="erp-sums" />}
       <ActionGroup actions={actions} className="erp-fbar__actions" />
     </div>
   );

@@ -1,8 +1,8 @@
-import { Select, Spin, type SelectProps } from 'antd';
+import { Spin, type SelectProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks';
-import { TitleCell } from '@/shared/ui';
+import { AppSelect, TitleCell } from '@/shared/ui';
 import { usePickedSupplier, useSuppliers } from './api';
 import type { SupplierDto } from './types';
 
@@ -25,7 +25,7 @@ export function SupplierSelect({ savedName, onPick, onChange, ...props }: Suppli
   }));
 
   return (
-    <Select<number, NonNullable<typeof options>[number]>
+    <AppSelect<NonNullable<typeof options>[number]>
       allowClear
       placeholder={t('document.supplierPlaceholder')}
       {...(props as object)}

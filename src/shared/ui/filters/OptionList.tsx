@@ -1,5 +1,5 @@
 import { Input, Spin } from 'antd';
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { AppIcon } from '@/shared/ui/icons/AppIcon';
@@ -12,6 +12,10 @@ export interface OptionListProps {
   options?: FilterOption[];
   useOptions?: (term: string) => FilterOptions;
   chosen: string[];
+  canFind?: boolean;
+  loading?: boolean;
+  error?: ReactNode;
+  onSearch?: (term: string) => void;
   onPick: (option: FilterOption) => void;
 }
 
@@ -84,19 +88,29 @@ function Options({
   );
 }
 
-function LocalOptions({ options = [], ...props }: OptionListProps) {
+function LocalOptions({
+  options = [],
+  canFind = options.length >= FIND_FROM,
+  loading,
+  error,
+  onSearch,
+  ...props
+}: OptionListProps) {
   const [term, setTerm] = useState('');
-  const text = term.trim().toLowerCase();
+  const text = onSearch ? '' : term.trim().toLowerCase();
   const shown = text
     ? options.filter((option) => String(option.label).toLowerCase().includes(text))
     : options;
   return (
     <Options
       {...props}
-      found={{ options: shown }}
+      found={{ options: shown, loading, error }}
       term={term}
-      onTerm={setTerm}
-      canFind={options.length >= FIND_FROM}
+      onTerm={(next) => {
+        setTerm(next);
+        onSearch?.(next);
+      }}
+      canFind={canFind}
     />
   );
 }

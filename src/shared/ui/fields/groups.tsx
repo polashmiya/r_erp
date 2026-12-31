@@ -2,6 +2,7 @@ import { Checkbox, Form, Switch } from 'antd';
 import type { ReactNode } from 'react';
 import { DetailSection } from '@/shared/ui/data-display/DescriptionList';
 import { FieldGrid, type FieldColumns } from './Field';
+import { usePhoneForm } from './phone-form';
 
 export function FieldSection({
   title,
@@ -14,9 +15,12 @@ export function FieldSection({
   columns?: FieldColumns;
   children: ReactNode;
 }) {
-  return (
+  const fields = <FieldGrid columns={columns}>{children}</FieldGrid>;
+  return usePhoneForm() ? (
+    fields
+  ) : (
     <DetailSection title={title} description={description}>
-      <FieldGrid columns={columns}>{children}</FieldGrid>
+      {fields}
     </DetailSection>
   );
 }

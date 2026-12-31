@@ -3,13 +3,15 @@ import { Form, type FormItemProps } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusTag } from '@/shared/ui/data-display/StatusTag';
+import { FieldLabelContext } from './phone-form';
 
 export interface FieldProps extends FormItemProps {
   custom?: boolean;
   rule?: ReactNode;
+  wide?: boolean;
 }
 
-export function Field({ label, custom = false, rule, ...props }: FieldProps) {
+export function Field({ label, custom = false, rule, wide, className, ...props }: FieldProps) {
   const { t } = useTranslation();
 
   const decorated =
@@ -28,7 +30,15 @@ export function Field({ label, custom = false, rule, ...props }: FieldProps) {
       label
     );
 
-  return <Form.Item label={decorated} {...props} />;
+  return (
+    <FieldLabelContext.Provider value={label}>
+      <Form.Item
+        label={decorated}
+        className={[wide && 'erp-field-wide', className].filter(Boolean).join(' ')}
+        {...props}
+      />
+    </FieldLabelContext.Provider>
+  );
 }
 
 export type FieldColumns = 1 | 2 | 3 | 4 | 6;

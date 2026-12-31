@@ -136,6 +136,7 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
         [t('document.sectionItems'), formatQuantity(lines.length)],
         ...totalRows(t, sumLines(lines, vatMode), vatMode),
       ])}
+      phoneTabs
       steps={[
         {
           key: 'details',
@@ -154,6 +155,7 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
           label: t('document.sectionItems'),
           fields: ['Items'],
           summary: t('document.itemCount', { count: lines.length }),
+          count: lines.length,
           sections: [
             {
               key: 'items',
@@ -177,12 +179,13 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
         {
           key: 'review',
           label: t('common.review'),
+          inTab: 'details',
           sections: [
             {
               key: 'notes',
               content: (
                 <FieldSection title={t('document.sectionNotes')} columns={2}>
-                  <Field name="Remarks" label={t('document.remarks')}>
+                  <Field wide name="Remarks" label={t('document.remarks')}>
                     <Input.TextArea autoSize={{ minRows: 2 }} />
                   </Field>
                 </FieldSection>
