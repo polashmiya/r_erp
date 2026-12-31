@@ -34,6 +34,7 @@ export function usePaymentLayout(mode: PaymentMode, hasAdjustment: boolean, show
                 text: t('supplierPayment.full'),
                 label: t('supplierPayment.fullHint'),
                 patch: { rowAmount: fullAmount(line) },
+                isAction: true,
               }
             : undefined,
         }),

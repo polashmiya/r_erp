@@ -2,6 +2,7 @@ export { DetailsPageLayout } from './DetailsPageLayout';
 export type { DetailsPageLayoutProps, DetailsTab } from './DetailsPageLayout';
 export { FormPageLayout } from './FormPageLayout';
 export type { FormPageLayoutProps, FormSubmitAction } from './FormPageLayout';
+export { useFormChecks } from './form-checks';
 export type { FormSection } from './FormCards';
 export type { FormStep } from './FormSteps';
 export { ListPageLayout } from './ListPageLayout';

@@ -150,6 +150,7 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
         },
       ]}
       totals={totals}
+      phoneTabs
       steps={[
         {
           key: 'details',
@@ -221,6 +222,7 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
           label: t('supplierPayment.grn'),
           fields: ['lines'],
           summary: t('supplierPayment.grnCount', { count: lines.length, chosen: lines.length }),
+          count: lines.length,
           sections: [
             {
               key: 'lines',
@@ -247,6 +249,7 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
         {
           key: 'review',
           label: t('common.review'),
+          inTab: 'details',
           sections: [
             ...(dues && mode !== 'clear'
               ? [
@@ -305,7 +308,7 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
               key: 'notes',
               content: (
                 <FieldSection title={t('document.sectionNotes')} columns={2}>
-                  <Field name="remarks" label={t('document.remarks')}>
+                  <Field wide name="remarks" label={t('document.remarks')}>
                     <Input.TextArea maxLength={REMARKS_MAX} autoSize={{ minRows: 2 }} />
                   </Field>
                 </FieldSection>

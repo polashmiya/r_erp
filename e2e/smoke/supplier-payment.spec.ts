@@ -1,5 +1,6 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fieldError } from '../support/form';
+import { PHONE, phoneForm } from '../support/phone';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -278,5 +279,36 @@ test('Supplier Payment with faked answers: pay by GRN and delete a payment', asy
       code: 'GRN-ZZT-7',
       deleteReason: 'ZZT wrong',
     });
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use(PHONE);
+
+  test('Supplier Payment on a phone: a tap on a GRN sets the amount', async ({ page }) => {
+    const { sheet, tab, problems, rows: grns, button, choose: pick, closeSheet } = phoneForm(page);
+    const { calls } = await fakeForm(page);
+    await signIn(page);
+    await page.goto(`/Accounts/SupplierPaymentCreate?supplierId=${FAKE_ID}`);
+    await pick('Branch');
+    await expect(problems).toHaveCount(0);
+
+    await button('Save payment').click();
+    await expect(problems).toContainText('1. Enter an amount on at least one GRN');
+    await expect(tab(/^GRN/)).toHaveAttribute('aria-current', 'true');
+    await grns.first().click();
+    await sheet
+      .getByLabel(/^Payment/)
+      .first()
+      .fill('800');
+    await expect(sheet).toContainText('Only 700.00 is due');
+    await sheet.getByRole('button', { name: /Pay all that is due/ }).click();
+    await closeSheet();
+    await expect(grns.first()).toContainText('700');
+    await expect(problems).toHaveCount(0);
+
+    await button('Save payment').click();
+    await expect(toast(page)).toContainText('Payment saved');
+    expect(calls[0]?.body).toMatchObject({ row: [{ purchaseReceiveId: 7, paidAmount: 700 }] });
   });
 });

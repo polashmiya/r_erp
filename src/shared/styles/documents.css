@@ -320,6 +320,23 @@
   background: var(--erp-tone-danger-bg);
 }
 
+.erp-joined .erp-detail-section {
+  margin-bottom: var(--erp-space-lg);
+  padding: 0 0 var(--erp-space-lg);
+}
+
+.erp-joined .erp-lines__tools {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.erp-joined .erp-lines__tools > * {
+  width: 100%;
+}
+
+.erp-joined .erp-lines__tools > .ant-space-compact .ant-btn {
+  height: auto;
+}
+
 .erp-joined .ant-input-show-count {
   margin-bottom: var(--erp-space-lg);
 }

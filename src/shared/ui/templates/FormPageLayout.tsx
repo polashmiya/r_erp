@@ -13,6 +13,7 @@ import { PageContainer, type PageStatus } from '@/shared/ui/page/PageContainer';
 import { SplitLayout } from '@/shared/ui/page/CardGrid';
 import { TotalList, type TotalRow } from '@/shared/ui/data-display/TotalList';
 import type { FormDraft } from './drafts';
+import { FormChecksContext } from './form-checks';
 import { FormCards, JoinedCard, type FormSection } from './FormCards';
 import { toTabs } from './form-tabs';
 import {
@@ -399,5 +400,9 @@ export function FormPageLayout<T extends object>({
     </PageContainer>
   );
 
-  return <PhoneForm active={tabbed}>{page}</PhoneForm>;
+  return (
+    <FormChecksContext value={!steps || checksLive}>
+      <PhoneForm active={tabbed}>{page}</PhoneForm>
+    </FormChecksContext>
+  );
 }

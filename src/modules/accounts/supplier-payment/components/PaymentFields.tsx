@@ -1,8 +1,8 @@
-import { Form, Input, Segmented, Select } from 'antd';
+import { Form, Input, Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { DocumentDateField, useRequired } from '@/kits/documents';
 import { OptionSelect, useBranchOptions, useOnlyOption, type OptionSource } from '@/kits/lookups';
-import { Field, FieldInput, FieldSection } from '@/shared/ui';
+import { AppSelect, Field, FieldInput, FieldSection } from '@/shared/ui';
 import { formatMoney } from '@/shared/utils';
 import { paidOut, withoutAdjustment } from '../calculation';
 import {
@@ -86,7 +86,7 @@ export function PaymentFields({
       }
       columns={4}
     >
-      <Field name="mode" label={t('supplierPayment.mode')} className="erp-field-span-2">
+      <Field wide name="mode" label={t('supplierPayment.mode')} className="erp-field-span-2">
         <Segmented<PaymentMode>
           block
           options={PAYMENT_MODES.filter((value) => bySupplier || value !== 'clear').map(
@@ -111,7 +111,7 @@ export function PaymentFields({
           </Field>
           {bySupplier && (
             <Field name="paymentType" label={t('supplierPayment.paymentType')}>
-              <Select
+              <AppSelect
                 options={BANK_PAYMENT_TYPES.map((value) => ({
                   value,
                   label: t(`supplierPayment.paymentType_${value}`),

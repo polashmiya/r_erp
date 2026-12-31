@@ -1,6 +1,6 @@
 import { Form, type FormItemProps } from 'antd';
 import { useIsPhone } from '@/shared/hooks';
-import { DetailSection, usePhoneForm } from '@/shared/ui';
+import { DetailSection, useFormChecks, usePhoneForm } from '@/shared/ui';
 
 export interface LinesSectionProps extends FormItemProps {
   title: string;
@@ -8,10 +8,24 @@ export interface LinesSectionProps extends FormItemProps {
   keyboardHint?: string;
 }
 
-export function LinesSection({ title, description, keyboardHint, ...field }: LinesSectionProps) {
+export function LinesSection({
+  title,
+  description,
+  keyboardHint,
+  dependencies,
+  ...field
+}: LinesSectionProps) {
   const phone = useIsPhone();
   const phoneForm = usePhoneForm();
-  const lines = <Form.Item validateStatus="" className="erp-lines__field" {...field} />;
+  const checksLive = useFormChecks();
+  const lines = (
+    <Form.Item
+      validateStatus=""
+      className="erp-lines__field"
+      dependencies={checksLive ? dependencies : undefined}
+      {...field}
+    />
+  );
 
   if (phoneForm) return lines;
   return (
