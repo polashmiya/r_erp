@@ -1141,7 +1141,109 @@
   }
 
   .erp-topbar {
-    padding: 0 8px 0 8px;
+    position: relative;
+    gap: var(--erp-space-xs);
+    padding-inline: var(--erp-space-sm);
+    border-color: var(--sb-panel-bd);
+    background: var(--sb-bg);
+    color: var(--sb-strong);
+  }
+
+  .erp-topbar__page {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding-inline: var(--erp-space-xs);
+  }
+
+  .erp-topbar__title {
+    display: flex;
+    align-items: center;
+    gap: var(--erp-space-sm);
+    max-width: 100%;
+  }
+
+  .erp-topbar .erp-page__title {
+    overflow: hidden;
+    font-size: var(--erp-font-touch);
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .erp-topbar .erp-pill {
+    gap: var(--erp-space-xs);
+    max-width: 100%;
+    height: auto;
+    padding: 0;
+    border: 0;
+    font-size: var(--erp-font-sm);
+    line-height: 1.35;
+  }
+
+  .erp-topbar .erp-pill__dot {
+    display: none;
+  }
+
+  .erp-topbar .erp-pill__name {
+    font-weight: 400;
+  }
+
+  .erp-topbar :is(.erp-tbtn, .erp-backbtn, .erp-profile) {
+    justify-content: center;
+    width: var(--erp-control-lg);
+    height: var(--erp-control-lg);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--erp-font-h2);
+  }
+
+  .erp-topbar .erp-backbtn {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--erp-space-sm);
+    margin-block: auto;
+  }
+
+  .erp-topbar:has(.erp-backbtn) > .erp-topbar__menu {
+    visibility: hidden;
+  }
+
+  .erp-topbar :is(.erp-page__title, .erp-tbtn, .erp-backbtn) {
+    color: var(--sb-strong);
+  }
+
+  .erp-topbar :is(.erp-pill, .erp-pill__chev) {
+    color: var(--sb-tx);
+  }
+
+  .erp-topbar .erp-avatar {
+    background: var(--sb-strong);
+    box-shadow: none;
+    color: var(--sb-bg);
+  }
+
+  .erp-topbar .erp-avatar__online {
+    border-color: var(--sb-bg);
+  }
+
+  .erp-sheet .erp-notifications,
+  .erp-sheet .erp-notifications-empty {
+    width: auto;
+  }
+
+  .erp-sheet :is(.erp-menu-item, .erp-notification, .erp-profile-menu__row) {
+    min-height: var(--erp-control-xl);
+    padding-inline: 0;
+    font-size: inherit;
+  }
+
+  .erp-sheet .erp-profile-menu__tags {
+    padding-inline: 0;
   }
 }
 
@@ -1473,21 +1575,6 @@
 .erp-cmd .ant-modal-container {
   padding: 0;
   overflow: hidden;
-}
-
-@media (max-width: 575.98px) {
-  .erp-pill {
-    max-width: 140px;
-  }
-
-  .erp-topbar {
-    gap: var(--erp-space-xs);
-  }
-
-  .erp-topbar .erp-tdiv,
-  .erp-crumbs {
-    display: none;
-  }
 }
 
 @media (hover: none) {

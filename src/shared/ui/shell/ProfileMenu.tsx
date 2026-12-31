@@ -2,8 +2,10 @@ import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { Dropdown, Flex, Typography } from 'antd';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
 import { StatusTag } from '@/shared/ui/data-display/StatusTag';
 import { LanguageSegmented } from '@/shared/ui/navigation/LanguageSegmented';
+import { BottomSheet } from '@/shared/ui/overlays/BottomSheet';
 import { initials } from '@/shared/utils/format';
 
 export interface ShellUser {
@@ -77,27 +79,15 @@ export function ProfileMenu({
   onLogout,
 }: ProfileMenuProps) {
   const { t } = useTranslation();
+  const phone = useIsPhone();
   const [open, setOpen] = useState(false);
   const run = (action?: () => void) => () => {
     setOpen(false);
     action?.();
   };
 
-  const panel = (
-    <div className="erp-popover erp-profile-menu">
-      <Flex gap={12} align="center" className="erp-profile-menu__head">
-        <UserAvatar user={user} large />
-        <div className="erp-stack is-tight">
-          <Typography.Text strong ellipsis>
-            {user.name}
-          </Typography.Text>
-          {user.email && (
-            <Typography.Text type="secondary" ellipsis className="erp-text-sm">
-              {user.email}
-            </Typography.Text>
-          )}
-        </div>
-      </Flex>
+  const items = (
+    <>
       {user.tags && user.tags.length > 0 && (
         <Flex gap={6} wrap className="erp-profile-menu__tags">
           {user.tags.map((tag, index) => (
@@ -155,8 +145,62 @@ export function ProfileMenu({
           />
         </>
       )}
+    </>
+  );
+
+  const panel = (
+    <div className="erp-popover erp-profile-menu">
+      <Flex gap={12} align="center" className="erp-profile-menu__head">
+        <UserAvatar user={user} large />
+        <div className="erp-stack is-tight">
+          <Typography.Text strong ellipsis>
+            {user.name}
+          </Typography.Text>
+          {user.email && (
+            <Typography.Text type="secondary" ellipsis className="erp-text-sm">
+              {user.email}
+            </Typography.Text>
+          )}
+        </div>
+      </Flex>
+      {items}
     </div>
   );
+
+  const trigger = (
+    <button
+      type="button"
+      className="erp-profile"
+      aria-label={t('shell.accountMenu', { name: user.name })}
+      aria-expanded={open}
+      onClick={phone ? () => setOpen(true) : undefined}
+    >
+      <UserAvatar user={user} online />
+      <span className="erp-profile__text">
+        <span className="erp-profile__name">{user.name}</span>
+        {user.role && <span className="erp-profile__role">{user.role}</span>}
+      </span>
+      <span className="erp-profile__chev">
+        <AppIcon name="down" />
+      </span>
+    </button>
+  );
+
+  if (phone)
+    return (
+      <>
+        {trigger}
+        <BottomSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          title={user.name}
+          subtitle={user.email}
+          lead={<UserAvatar user={user} large />}
+        >
+          {items}
+        </BottomSheet>
+      </>
+    );
 
   return (
     <Dropdown
@@ -166,21 +210,7 @@ export function ProfileMenu({
       onOpenChange={setOpen}
       popupRender={() => panel}
     >
-      <button
-        type="button"
-        className="erp-profile"
-        aria-label={t('shell.accountMenu', { name: user.name })}
-        aria-expanded={open}
-      >
-        <UserAvatar user={user} online />
-        <span className="erp-profile__text">
-          <span className="erp-profile__name">{user.name}</span>
-          {user.role && <span className="erp-profile__role">{user.role}</span>}
-        </span>
-        <span className="erp-profile__chev">
-          <AppIcon name="down" />
-        </span>
-      </button>
+      {trigger}
     </Dropdown>
   );
 }

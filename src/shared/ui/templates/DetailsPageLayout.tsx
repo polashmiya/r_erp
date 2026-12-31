@@ -74,9 +74,9 @@ export function DetailsPageLayout({
       missingTitle={missingTitle}
       missingActions={missingActions}
     >
-      <PageContainer title={false} crumbs={crumbs}>
+      <PageContainer title={false} crumbs={crumbs} backTo={header?.backTo}>
         <div className="erp-details">
-          {header && <RecordHeader {...header} />}
+          {header && <RecordHeader {...header} backTo={isNarrow ? undefined : header.backTo} />}
           {money && <MoneyBar {...money} />}
           {aside.length && !isNarrow ? (
             <SplitLayout main={main} aside={<FormCards sections={aside} />} />

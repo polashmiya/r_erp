@@ -5,12 +5,14 @@ import type { MenuNode } from '@/shared/utils/menu';
 export interface ShellContextValue {
   menu: MenuNode[];
   trail: MenuNode[];
+  barSlot: HTMLElement | null;
   setCrumbs: (crumbs: string[]) => void;
 }
 
 export const ShellContext = createContext<ShellContextValue>({
   menu: [],
   trail: [],
+  barSlot: null,
   setCrumbs: () => undefined,
 });
 

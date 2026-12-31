@@ -313,7 +313,9 @@ function ThemePanel() {
 export function ThemePopover({
   open,
   onOpenChange,
+  hasButton,
 }: {
+  hasButton: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -322,16 +324,18 @@ export function ThemePopover({
 
   return (
     <>
-      <button
-        type="button"
-        className="erp-tbtn"
-        aria-label={t('shell.theme')}
-        aria-expanded={open}
-        onClick={() => onOpenChange(!open)}
-      >
-        <AppIcon name="palette" />
-        <span className="erp-tbtn__dot" />
-      </button>
+      {hasButton && (
+        <button
+          type="button"
+          className="erp-tbtn"
+          aria-label={t('shell.theme')}
+          aria-expanded={open}
+          onClick={() => onOpenChange(!open)}
+        >
+          <AppIcon name="palette" />
+          <span className="erp-tbtn__dot" />
+        </button>
+      )}
       <Drawer
         open={open}
         onClose={() => onOpenChange(false)}

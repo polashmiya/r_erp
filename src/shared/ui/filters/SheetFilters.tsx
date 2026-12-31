@@ -65,6 +65,7 @@ export function SheetFilters<F extends ListFilters>({
   searchRef,
   tabs,
   sort,
+  actions,
   extra,
 }: FilterBarProps<F>) {
   const { t } = useTranslation();
@@ -85,6 +86,8 @@ export function SheetFilters<F extends ListFilters>({
     state.apply();
   };
 
+  const hasLine = filters.length > 0;
+
   const clearListed = listed && isSet(listed, state) && (
     <Button type="link" onClick={() => clearFilter(listed, state)}>
       {t('filter.clearOne')}
@@ -104,35 +107,38 @@ export function SheetFilters<F extends ListFilters>({
 
   return (
     <section className="erp-filters is-phone" aria-label={t('filter.title')}>
-      {(search || sort) && (
+      {search && (
         <div className="erp-filters__search">
-          {search && (
-            <SearchInput
-              {...search}
-              ref={searchRef}
-              value={state.search}
-              onChange={state.setSearch}
-              onEnter={view}
-            />
-          )}
+          <SearchInput
+            {...search}
+            ref={searchRef}
+            value={state.search}
+            onChange={state.setSearch}
+            onEnter={view}
+          />
           {state.pending.includes(SEARCH_FILTER) && (
             <Button type="primary" onClick={view}>
               {t('filter.view')}
             </Button>
           )}
-          {sort}
+          {!hasLine && sort}
+          {actions}
         </div>
       )}
       {tabs}
-      {filters.length > 0 && (
-        <FilterLine
-          chips={chips.map((filter) => ({
-            key: filter.key,
-            label: filter.label,
-            text: filter.type !== 'toggle' && textOf(filter),
-          }))}
-          onOpen={() => setOpen(true)}
-        />
+      {hasLine && (
+        <div className="erp-filters__search">
+          <FilterLine
+            chips={chips.map((filter) => ({
+              key: filter.key,
+              label: filter.label,
+              text: filter.type !== 'toggle' && textOf(filter),
+            }))}
+            onOpen={() => setOpen(true)}
+          />
+          {sort}
+          {!search && actions}
+        </div>
       )}
       <BottomSheet
         open={open}

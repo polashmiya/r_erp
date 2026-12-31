@@ -114,7 +114,7 @@ function DocumentThemeSync({ brand, prefs }: { brand: Brand; prefs: UiPrefs }) {
       root.style.setProperty(name, value);
     document.body.style.background = brand.frameBg;
     document.body.style.color = brand.text;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', brand.primary);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', brand.sider.bg);
   }, [brand, prefs]);
 
   return null;

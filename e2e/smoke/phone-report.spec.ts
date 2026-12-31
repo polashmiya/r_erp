@@ -11,7 +11,8 @@ test.use(PHONE);
 
 test('A report on a phone: the filters in a sheet, dates, months and View', async ({ page }) => {
   const { sheet, sheets, choose } = phoneForm(page);
-  const line = page.getByRole('region', { name: 'Filters' }).getByRole('button');
+  const filters = page.getByRole('region', { name: 'Filters' });
+  const line = filters.getByRole('button', { name: 'Filters' });
   const date = (name: string) => sheet.getByRole('textbox', { name, exact: true });
   const press = (name: string) => sheet.getByRole('button', { name, exact: true }).click();
   const asked: string[] = [];

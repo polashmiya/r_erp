@@ -19,7 +19,7 @@ import { SortSheet } from '@/shared/ui/table/SortSheet';
 import { SERIAL_COLUMN_KEY, SERIAL_COLUMN_WIDTH } from '@/shared/ui/table/constants';
 import type { ListSort, ListState } from '@/shared/hooks/useListState';
 import type { ListFilters } from '@/shared/hooks/useStagedFilters';
-import { PageContainer } from '@/shared/ui/page/PageContainer';
+import { CompactActions, PageContainer } from '@/shared/ui/page/PageContainer';
 import { DRAFT_VIEW, type ListDrafts } from './drafts';
 import { DraftTable } from './DraftTable';
 import { RowPreview } from './RowPreview';
@@ -212,7 +212,13 @@ export function ListPageLayout<
   );
 
   return (
-    <PageContainer fill title={title} subTitle={subtitle} actions={actions} extra={extra}>
+    <PageContainer
+      fill
+      title={title}
+      subTitle={subtitle}
+      actions={tabsAbove ? undefined : actions}
+      extra={extra}
+    >
       {summary}
       {hasFilterBar && (
         <FilterBar
@@ -224,6 +230,7 @@ export function ListPageLayout<
           sort={
             phone && <SortSheet<T> columns={columns} sort={state.sort} onSortChange={changeSort} />
           }
+          actions={tabsAbove && actions && <CompactActions title={title} actions={actions} />}
           extra={(close) => (
             <SavedViews
               settingsKey={pathname}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useIsPhone } from '@/shared/hooks/useIsPhone';
+import { createPortal } from 'react-dom';
 import { ActionButton } from '@/shared/ui/actions/ActionButton';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import { BackButton } from '@/shared/ui/actions/BackButton';
@@ -24,24 +24,31 @@ export interface PageHeaderProps {
   extra?: ReactNode;
   backTo?: string;
   sticky?: boolean;
-  compact?: boolean;
 }
 
-export interface PageContainerProps extends Omit<PageHeaderProps, 'title' | 'compact'> {
+export interface PageContainerProps extends Omit<PageHeaderProps, 'title'> {
   title?: ReactNode | false;
   crumbs?: string[];
   fill?: boolean;
   children?: ReactNode;
 }
 
-function CompactActions({ title, actions }: { title: ReactNode; actions: ActionItem[] }) {
+function useMenuTitle() {
+  const { trail } = useShell();
+  const language = useLanguageStore((s) => s.language);
+  const leaf = trail.at(-1);
+  return leaf ? localize(leaf.label, language) : null;
+}
+
+export function CompactActions({ title, actions }: { title?: ReactNode; actions: ActionItem[] }) {
+  const menuTitle = useMenuTitle();
   const visible = actions.filter((action) => !action.hidden);
   const main = visible.find((action) => action.variant === 'primary' && action.icon);
   const others = visible.filter((action) => action !== main);
 
   return (
-    <div className="erp-action-group">
-      {others.length > 0 && <ActionSheet title={title} actions={others} />}
+    <div className="erp-action-group is-compact">
+      {others.length > 0 && <ActionSheet title={title ?? menuTitle} actions={others} />}
       {main?.menu ? (
         <ActionSheet
           type="primary"
@@ -66,36 +73,49 @@ export function PageHeader({
   extra,
   backTo,
   sticky = false,
-  compact = false,
 }: PageHeaderProps) {
+  const { barSlot } = useShell();
   const hasActions = !!extra || !!actions?.some((a) => !a.hidden);
 
-  return (
-    <div className={`erp-page__head${sticky ? ' is-sticky' : ''}${compact ? ' is-compact' : ''}`}>
-      <div className="erp-page__titles">
-        <div className="erp-page__titlerow">
-          {backTo && <BackButton to={backTo} />}
-          <h1 className="erp-page__title">{title}</h1>
-          {status && (
-            <StatusTag tone={status.tone} dot>
-              {status.label}
-            </StatusTag>
-          )}
-          {tags}
-        </div>
-        {subTitle && !compact && <p className="erp-page__sub">{subTitle}</p>}
-      </div>
-      {hasActions && (
-        <div className="erp-page__actions">
-          {extra}
-          {actions &&
-            (compact ? (
-              <CompactActions title={title} actions={actions} />
-            ) : (
-              <ActionGroup actions={actions} />
-            ))}
-        </div>
+  const titles = (
+    <>
+      {backTo && <BackButton to={backTo} />}
+      <h1 className="erp-page__title">{title}</h1>
+      {status && (
+        <StatusTag tone={status.tone} dot>
+          {status.label}
+        </StatusTag>
       )}
+      {tags}
+    </>
+  );
+  const buttons = hasActions && (
+    <div className="erp-page__actions">
+      {extra}
+      {actions &&
+        (barSlot ? (
+          <CompactActions title={title} actions={actions} />
+        ) : (
+          <ActionGroup actions={actions} />
+        ))}
+    </div>
+  );
+
+  if (barSlot)
+    return (
+      <>
+        {createPortal(titles, barSlot)}
+        {buttons}
+      </>
+    );
+
+  return (
+    <div className={`erp-page__head${sticky ? ' is-sticky' : ''}`}>
+      <div className="erp-page__titles">
+        <div className="erp-page__titlerow">{titles}</div>
+        {subTitle && <p className="erp-page__sub">{subTitle}</p>}
+      </div>
+      {buttons}
     </div>
   );
 }
@@ -107,19 +127,25 @@ export function PageContainer({
   children,
   ...header
 }: PageContainerProps) {
-  const { trail } = useShell();
-  const compact = useIsPhone() && fill;
-  const language = useLanguageStore((s) => s.language);
-  const leaf = trail.at(-1);
+  const { barSlot } = useShell();
+  const menuTitle = useMenuTitle();
   useShellCrumbs(crumbs);
 
-  const heading =
-    title === false ? null : (title ?? (leaf ? localize(leaf.label, language) : null));
+  const heading = title === false ? null : (title ?? menuTitle);
   const hasHeader = !!heading || !!header.extra || !!header.actions?.length;
 
   return (
     <div className={`erp-page${fill ? ' is-fill' : ''}`}>
-      {hasHeader && <PageHeader title={heading} compact={compact} {...header} />}
+      {hasHeader && <PageHeader title={heading} {...header} />}
+      {!hasHeader &&
+        barSlot &&
+        createPortal(
+          <>
+            {header.backTo && <BackButton to={header.backTo} />}
+            <span className="erp-page__title">{menuTitle}</span>
+          </>,
+          barSlot,
+        )}
       {children}
     </div>
   );

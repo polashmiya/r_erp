@@ -2841,12 +2841,16 @@ body .ant-tooltip .ant-tooltip-container {
     align-items: stretch;
   }
 
-  .erp-page__head.is-compact {
-    flex-flow: row nowrap;
-    align-items: center;
+  .erp-page__actions {
+    margin-inline-start: 0;
   }
 
-  .erp-page__head.is-compact .ant-btn {
+  .erp-action-group.is-compact {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+
+  .erp-action-group.is-compact .ant-btn {
     width: var(--erp-control-input);
     height: var(--erp-control-input);
   }

@@ -14,6 +14,7 @@ export interface FilterBarProps<F extends ListFilters> {
   loading?: boolean;
   tabs?: ReactNode;
   sort?: ReactNode;
+  actions?: ReactNode;
   extra?: (close: () => void) => ReactNode;
 }
 

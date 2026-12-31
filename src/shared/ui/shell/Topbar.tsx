@@ -5,8 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useLanguageStore } from '@/shared/i18n/i18n';
 import { localize } from '@/shared/i18n/language';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
+import { BrandMark } from '@/shared/ui/brand/BrandMark';
+import { BottomSheet } from '@/shared/ui/overlays/BottomSheet';
 import { ProfileMenu, type ShellUser } from './ProfileMenu';
-import { useShell } from './ShellContext';
+import { useHomePath, useShell } from './ShellContext';
 import { ThemePopover } from './ThemePopover';
 
 const MAX_COUNT = 99;
@@ -99,6 +102,8 @@ function NotificationList({
 }
 
 export interface TopbarProps {
+  name: string;
+  onBarSlot: (slot: HTMLElement | null) => void;
   crumbs: string[];
   user: ShellUser;
   businessUnit?: ReactNode;
@@ -114,6 +119,8 @@ export interface TopbarProps {
 }
 
 export function Topbar({
+  name,
+  onBarSlot,
   crumbs,
   user,
   businessUnit,
@@ -129,60 +136,98 @@ export function Topbar({
 }: TopbarProps) {
   const { t } = useTranslation();
   const [bellOpen, setBellOpen] = useState(false);
+  const phone = useIsPhone();
+  const isHome = useShell().trail.at(-1)?.path === useHomePath();
   const unread = notifications?.count ?? 0;
+  const list = (
+    <NotificationList notifications={notifications} onNavigate={() => setBellOpen(false)} />
+  );
+  const bell = (
+    <button
+      type="button"
+      className="erp-tbtn"
+      aria-label={
+        unread ? t('shell.notificationsUnread', { count: unread }) : t('shell.notifications')
+      }
+      onClick={phone ? () => setBellOpen(true) : undefined}
+    >
+      <AppIcon name="bell" />
+      {unread > 0 && (
+        <span className="erp-tbtn__count">{unread > MAX_COUNT ? `${MAX_COUNT}+` : unread}</span>
+      )}
+    </button>
+  );
 
   return (
     <header className="erp-topbar">
       {onOpenMenu && (
         <button
           type="button"
-          className="erp-tbtn"
+          className="erp-tbtn erp-topbar__menu"
           aria-label={t('shell.openMenu')}
           onClick={onOpenMenu}
         >
           <AppIcon name="menu" />
         </button>
       )}
-      <Breadcrumbs crumbs={crumbs} />
-      <span className="erp-spacer" />
-      {businessUnit}
-      {businessUnit && <span className="erp-tdiv" />}
-      <ThemePopover open={themeOpen} onOpenChange={onThemeOpenChange} />
-      <Popover
-        trigger="click"
-        placement="bottomRight"
-        arrow={false}
-        open={bellOpen}
-        onOpenChange={setBellOpen}
-        title={t('shell.notifications')}
-        content={
-          <NotificationList notifications={notifications} onNavigate={() => setBellOpen(false)} />
-        }
-      >
-        <button
-          type="button"
-          className="erp-tbtn"
-          aria-label={
-            unread ? t('shell.notificationsUnread', { count: unread }) : t('shell.notifications')
-          }
-        >
-          <AppIcon name="bell" />
-          {unread > 0 && (
-            <span className="erp-tbtn__count">{unread > MAX_COUNT ? `${MAX_COUNT}+` : unread}</span>
-          )}
-        </button>
-      </Popover>
-      <Tooltip title={t('shell.help')}>
-        <button
-          type="button"
-          className="erp-tbtn"
-          aria-label={t('shell.help')}
-          onClick={onShortcuts}
-        >
-          <AppIcon name="help" />
-        </button>
-      </Tooltip>
-      <span className="erp-tdiv" />
+      {phone ? (
+        <>
+          {isHome && <BrandMark size={32} />}
+          <div className="erp-topbar__page">
+            {isHome ? (
+              <span className="erp-page__title">{name}</span>
+            ) : (
+              <div ref={onBarSlot} className="erp-topbar__title" />
+            )}
+            {businessUnit}
+          </div>
+        </>
+      ) : (
+        <>
+          <Breadcrumbs crumbs={crumbs} />
+          <span className="erp-spacer" />
+          {businessUnit}
+          {businessUnit && <span className="erp-tdiv" />}
+        </>
+      )}
+      <ThemePopover open={themeOpen} onOpenChange={onThemeOpenChange} hasButton={!phone} />
+      {phone ? (
+        <>
+          {bell}
+          <BottomSheet
+            open={bellOpen}
+            onClose={() => setBellOpen(false)}
+            title={t('shell.notifications')}
+          >
+            {list}
+          </BottomSheet>
+        </>
+      ) : (
+        <>
+          <Popover
+            trigger="click"
+            placement="bottomRight"
+            arrow={false}
+            open={bellOpen}
+            onOpenChange={setBellOpen}
+            title={t('shell.notifications')}
+            content={list}
+          >
+            {bell}
+          </Popover>
+          <Tooltip title={t('shell.help')}>
+            <button
+              type="button"
+              className="erp-tbtn"
+              aria-label={t('shell.help')}
+              onClick={onShortcuts}
+            >
+              <AppIcon name="help" />
+            </button>
+          </Tooltip>
+          <span className="erp-tdiv" />
+        </>
+      )}
       <ProfileMenu
         user={user}
         onProfile={onProfile}

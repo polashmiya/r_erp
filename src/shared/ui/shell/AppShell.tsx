@@ -65,14 +65,15 @@ export function AppShell({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [crumbs, setCrumbs] = useState<string[]>([]);
+  const [barSlot, setBarSlot] = useState<HTMLElement | null>(null);
 
   const allMenu = useMemo(() => [...menu, ...footerMenu], [menu, footerMenu]);
   const activeMenuPath = activePath ?? pathname;
   const trail = useMemo(() => findTrail(allMenu, activeMenuPath), [allMenu, activeMenuPath]);
   const stableSetCrumbs = useCallback((next: string[]) => setCrumbs(next), []);
   const shell = useMemo(
-    () => ({ menu: allMenu, trail, setCrumbs: stableSetCrumbs }),
-    [allMenu, trail, stableSetCrumbs],
+    () => ({ menu: allMenu, trail, barSlot, setCrumbs: stableSetCrumbs }),
+    [allMenu, trail, barSlot, stableSetCrumbs],
   );
 
   useHotkey('k', () => setSearchOpen(true), { mod: true });
@@ -132,6 +133,8 @@ export function AppShell({
           <div className="erp-panel">
             {navigating && <div className="erp-loadline" />}
             <Topbar
+              name={workspace.name}
+              onBarSlot={setBarSlot}
               crumbs={crumbs}
               user={user}
               businessUnit={businessUnit}

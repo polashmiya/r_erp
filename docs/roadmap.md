@@ -387,7 +387,8 @@ Change a look or a behaviour in the shared piece below and every screen follows.
 | To change                                                 | Go to                                                                             |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Filters: chips on desktop, sheets on a phone, View button | `src/shared/ui/filters`, `useStagedFilters` and `useListState`, `filters.css`     |
-| Phone: page header, row menu, sorting                     | `PageHeader` (`compact`), `ActionSheet`, `RowActions`, `SortSheet`                |
+| Phone: top bar (page name, unit, bell, account)           | `Topbar`; `PageContainer` puts the page name in it through `barSlot`              |
+| Phone: page buttons, row menu, sorting                    | `CompactActions`, `ActionSheet`, `RowActions`, `SortSheet`                        |
 | Quick view of a row, saved filters, the list page         | `RowPreview`, `SavedViews`, `ListPageLayout`                                      |
 | Form steps, hidden details, bottom bar, "Fix this first"  | `FormPageLayout` (`steps`, `totals`), `FormSteps`, `FormCards`                    |
 | Phone form: tabs, error bar, bottom bar                   | `FormPageLayout`; `FormTabs` and `FormBar` in `FormSteps`, `form-tabs.ts`         |
@@ -407,8 +408,12 @@ Change a look or a behaviour in the shared piece below and every screen follows.
 - On a phone every list is rows without gaps (`CardList`): title and two facts at the start, the
   `isAmount` column and the status at the end (`isTitle` picks another title than the first column), the pager fixed at the bottom. Other numbers get
   their column name in front. `mobileCards={false}` shows the table instead.
-- Above the rows on a phone: the title with `⋮` and `+`, search with a sort button, status tabs and
-  one filter line. The line opens a sheet with all filters and one View button. `⋮` of a row opens
+- The top bar on a phone has the colour of the sidebar. It shows the page name with the business unit
+  under it, the bell and the account; the dashboard shows the logo and the app name instead. A page
+  with `backTo` has a back arrow in place of the menu button. Theme, language and help are in the
+  account sheet.
+- Above the rows on a phone: search with `⋮` and `+`, status tabs and one filter line with the sort
+  button. The line opens a sheet with all filters and one View button. `⋮` of a row opens
   its actions in a sheet with the row's own title.
 - On a phone a tap on a report row opens a sheet with every column of that row. A view popup fills
   the screen; it shows two buttons and keeps the rest behind `⋮`. A dropdown sheet has "Find" only
@@ -419,7 +424,7 @@ Change a look or a behaviour in the shared piece below and every screen follows.
   dashed and the list is faded. Saved filters, Clear all and the status tabs apply at once.
 - The item search and the barcode scan answer while typing.
 - A form with `steps` shows errors after the first Save, then checks while typing.
-- On a phone every form has the title on top, fields side by side (`wide` for a full row), an error
+- On a phone every form has its title in the top bar, fields side by side (`wide` for a full row), an error
   bar and the Save button at the bottom. Dropdowns and dates open as a sheet, a popup form fills the
   screen, and other actions are behind `⋮`. A form gets this from the shared layout, so use
   `AppSelect` or `AppMultiSelect` in a form, never antd's `Select`.

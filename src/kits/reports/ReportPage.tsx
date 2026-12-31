@@ -7,6 +7,7 @@ import { useDisclosure, useIsPhone } from '@/shared/hooks';
 import {
   AppIcon,
   BottomSheet,
+  CompactActions,
   EmptyState,
   FieldGrid,
   FilterLine,
@@ -114,38 +115,38 @@ export function ReportPage<Values extends object>({
     </Form>
   );
 
+  const actions = [
+    {
+      key: 'print',
+      label: t('document.print'),
+      icon: <AppIcon name="print" />,
+      disabled: !isReady || isFetching,
+      onClick: onPrint,
+    },
+    {
+      key: 'export',
+      label: t('master.export'),
+      icon: <AppIcon name="download" />,
+      disabled: !isReady || isFetching,
+      onClick: onExport,
+    },
+  ];
+
   return (
-    <PageContainer
-      fill
-      title={title}
-      subTitle={subtitle}
-      actions={[
-        {
-          key: 'print',
-          label: t('document.print'),
-          icon: <AppIcon name="print" />,
-          disabled: !isReady || isFetching,
-          onClick: onPrint,
-        },
-        {
-          key: 'export',
-          label: t('master.export'),
-          icon: <AppIcon name="download" />,
-          disabled: !isReady || isFetching,
-          onClick: onExport,
-        },
-      ]}
-    >
+    <PageContainer fill title={title} subTitle={subtitle} actions={phone ? undefined : actions}>
       {tabs}
       {phone ? (
         <section
           className="erp-filters is-phone erp-report__filters"
           aria-label={t('filter.title')}
         >
-          <FilterLine
-            chips={details.map((text, index) => ({ key: `${index}`, text }))}
-            onOpen={() => sheet.onOpen()}
-          />
+          <div className="erp-filters__search">
+            <FilterLine
+              chips={details.map((text, index) => ({ key: `${index}`, text }))}
+              onOpen={() => sheet.onOpen()}
+            />
+            <CompactActions title={title} actions={actions} />
+          </div>
           <PhoneForm active>
             <BottomSheet
               open={sheet.open}

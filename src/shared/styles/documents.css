@@ -139,7 +139,7 @@
   padding: var(--erp-space-sm);
 }
 
-.erp-page:has(> .erp-fbar.is-phone) > :is(.erp-page__head, .erp-ftabs) {
+.erp-page:has(> .erp-fbar.is-phone) > .erp-ftabs {
   position: sticky;
   z-index: 4;
   border-radius: var(--erp-radius-md);
@@ -147,31 +147,12 @@
   box-shadow: 0 0 0 var(--erp-space-sm) var(--erp-panel);
 }
 
-.erp-page:has(> .erp-fbar.is-phone) > .erp-page__head {
-  top: var(--erp-space-sm);
-  flex: 0 0 var(--erp-control-lg);
-  justify-content: center;
-  padding-inline: var(--erp-space-sm);
-}
-
-.erp-page:has(> .erp-fbar.is-phone) .erp-page__titlerow {
-  flex-wrap: nowrap;
-}
-
-.erp-page:has(> .erp-fbar.is-phone) .erp-page__title {
-  overflow: hidden;
-  font-size: var(--erp-font-h2);
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .erp-page:has(> .erp-fbar.is-phone) :is(.erp-form-stack, .erp-split, .erp-split > *) {
   gap: var(--erp-space-sm);
 }
 
 .erp-ftabs {
-  top: calc(var(--erp-control-lg) + 2 * var(--erp-space-sm));
+  top: var(--erp-space-sm);
   flex: 0 0 auto;
   display: grid;
   grid-auto-columns: 1fr;

@@ -2,6 +2,9 @@ import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { Dropdown, Input, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
+import { OptionList } from '@/shared/ui/filters/OptionList';
+import { BottomSheet } from '@/shared/ui/overlays/BottomSheet';
 
 export interface BusinessUnitOption {
   id: string;
@@ -17,10 +20,14 @@ export interface BusinessUnitSwitcherProps {
 }
 
 const SEARCH_THRESHOLD = 8;
+const detailOf = (unit: BusinessUnitOption) =>
+  [unit.code, unit.description].filter(Boolean).join(' · ');
 
 export function BusinessUnitSwitcher({ units, currentId, onChange }: BusinessUnitSwitcherProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const phone = useIsPhone();
+  const [open, setOpen] = useState(false);
   const current = units.find((u) => u.id === currentId);
   const switchable = units.length > 1;
 
@@ -39,6 +46,7 @@ export function BusinessUnitSwitcher({ units, currentId, onChange }: BusinessUni
       className="erp-pill"
       aria-label={t('shell.switchBusinessUnit')}
       disabled={!switchable}
+      onClick={phone ? () => setOpen(true) : undefined}
     >
       <span className="erp-pill__dot" />
       <span className="erp-pill__label">{t('shell.bu')}</span>
@@ -52,6 +60,32 @@ export function BusinessUnitSwitcher({ units, currentId, onChange }: BusinessUni
   );
 
   if (!switchable) return trigger;
+
+  if (phone)
+    return (
+      <>
+        {trigger}
+        <BottomSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          title={t('shell.switchBusinessUnit')}
+        >
+          <OptionList
+            label={t('shell.businessUnit')}
+            options={units.map((unit) => ({
+              value: unit.id,
+              label: unit.name,
+              detail: detailOf(unit),
+            }))}
+            chosen={currentId ? [currentId] : []}
+            onPick={({ value }) => {
+              setOpen(false);
+              if (value !== currentId) onChange(value);
+            }}
+          />
+        </BottomSheet>
+      </>
+    );
 
   return (
     <Dropdown
@@ -87,7 +121,7 @@ export function BusinessUnitSwitcher({ units, currentId, onChange }: BusinessUni
             <span className="erp-option">
               <Typography.Text strong={unit.id === currentId}>{unit.name}</Typography.Text>
               <Typography.Text type="secondary" className="erp-text-sm">
-                {[unit.code, unit.description].filter(Boolean).join(' · ')}
+                {detailOf(unit)}
               </Typography.Text>
             </span>
           ),
