@@ -12,6 +12,8 @@ export function ItemStock({ itemId, name }: { itemId: number; name: string }) {
   const { data = [], error, isFetching } = useItemStock(isOpen ? itemId : undefined);
   const total = data.reduce((sum, row) => sum + row.CurrentStock, 0);
 
+  const close = () => setOpen(false);
+
   return (
     <>
       <Button size="small" icon={<AppIcon name="warehouse" />} onClick={() => setOpen(true)}>
@@ -22,8 +24,8 @@ export function ItemStock({ itemId, name }: { itemId: number; name: string }) {
         size="lg"
         title={t('analysis.stockNow')}
         subtitle={name}
-        actions={[{ key: 'close', label: t('common.close'), onClick: () => setOpen(false) }]}
-        onClose={() => setOpen(false)}
+        actions={[{ key: 'close', label: t('common.close'), onClick: close }]}
+        onClose={close}
       >
         {error && <Alert type="error" showIcon title={messageOf(error, t('master.failed'))} />}
         <DataTable<ItemStockDto>

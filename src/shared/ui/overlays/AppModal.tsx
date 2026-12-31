@@ -1,12 +1,15 @@
 import { Modal } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
 import { sizes } from '@/shared/theme/design-tokens';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { usePhoneForm } from '@/shared/ui/fields/phone-form';
 import { ActionSheet } from './ActionSheet';
 import { BottomSheet } from './BottomSheet';
+
+const SHEET_BUTTONS = 2;
 
 export type OverlaySize = 'sm' | 'md' | 'lg';
 
@@ -45,6 +48,8 @@ export function AppModal({
 }: AppModalProps) {
   const { t } = useTranslation();
   const phoneForm = usePhoneForm();
+  const phone = useIsPhone() || phoneForm;
+  const full = phoneForm || size !== 'sm';
   const footer: ActionItem[] = actions ?? [
     { key: 'cancel', label: t('common.cancel'), variant: 'text', onClick: onClose },
     {
@@ -58,23 +63,26 @@ export function AppModal({
     },
   ];
 
-  if (phoneForm)
+  if (phone) {
+    const buttons = footer.filter((action) => !action.hidden && action.onClick !== onClose);
+    const folded = [...buttons.slice(0, -SHEET_BUTTONS), ...more];
     return (
       <BottomSheet
-        full
-        back
+        full={full}
+        back={full}
         open={open}
         onClose={onClose}
         title={title}
         subtitle={subtitle}
         footerLead={
-          more.length > 0 && <ActionSheet title={t('common.moreActions')} actions={more} />
+          folded.length > 0 && <ActionSheet title={t('common.moreActions')} actions={folded} />
         }
-        actions={hideFooter ? undefined : footer.filter((action) => action.key !== 'cancel')}
+        actions={hideFooter ? undefined : buttons.slice(-SHEET_BUTTONS)}
       >
         {children}
       </BottomSheet>
     );
+  }
 
   return (
     <Modal

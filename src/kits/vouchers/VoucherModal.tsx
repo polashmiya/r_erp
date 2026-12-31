@@ -12,6 +12,7 @@ import {
   TitleCell,
   type ActionItem,
 } from '@/shared/ui';
+import { useIsPhone } from '@/shared/hooks';
 import { formatDate, formatDateTime } from '@/shared/utils';
 import { useVoucher } from './api';
 import { creditOf, debitOf, moneyText, sheetOf } from './rows';
@@ -31,6 +32,7 @@ export function VoucherModal({
   const { t } = useTranslation();
   const infoOf = useVoucherInfo();
   const { data, isLoading, error } = useVoucher(voucher);
+  const phone = useIsPhone();
   const [printing, setPrinting] = useState(false);
   const sheet = data && sheetOf(data);
   const hasPartner = sheet?.rows.some((row) => row.PartnerName || row.Remarks);
@@ -40,10 +42,17 @@ export function VoucherModal({
       key: 'account',
       title: t('voucher.account'),
       render: (_value, row) => (
-        <TitleCell title={row.ChartOfAccName} subtitle={row.ChartOfAccCode} />
+        <TitleCell
+          title={row.ChartOfAccName}
+          subtitle={
+            phone
+              ? [row.ChartOfAccCode, row.PartnerName, row.Remarks].filter(Boolean).join(' · ')
+              : row.ChartOfAccCode
+          }
+        />
       ),
     },
-    ...(hasPartner
+    ...(hasPartner && !phone
       ? [
           {
             key: 'partner',
