@@ -46,7 +46,7 @@ function SheetSelect<Option extends AppSelectOption>({
     <>
       <Select<Option['value'], Option>
         {...props}
-        className="erp-touch-select"
+        className={['erp-touch-select', props.className].filter(Boolean).join(' ')}
         value={value}
         options={options}
         open={false}
@@ -68,7 +68,7 @@ function SheetSelect<Option extends AppSelectOption>({
       >
         <div className="erp-touch-options">
           <OptionList
-            canFind
+            canFind={props.filterOption === false || undefined}
             label={String(label)}
             options={leaves.map((option) => ({ ...option, value: String(option.value) }))}
             chosen={isSet ? [String(value)] : []}

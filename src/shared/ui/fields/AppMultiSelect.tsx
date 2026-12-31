@@ -75,7 +75,7 @@ function SheetMultiSelect<Value extends AppSelectOption['value'], Option extends
       >
         <div className="erp-touch-options">
           <OptionList
-            canFind
+            canFind={props.filterOption === false || undefined}
             label={String(label)}
             options={leaves.map((leaf) => ({
               ...leaf,
