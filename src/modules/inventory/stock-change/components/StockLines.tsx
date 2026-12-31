@@ -1,4 +1,4 @@
-import { Alert, Button, type RefSelectProps } from 'antd';
+import { Alert, type RefSelectProps } from 'antd';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -10,7 +10,7 @@ import {
   type ItemSource,
 } from '@/kits/documents';
 import { useDisclosure, useIsPhone } from '@/shared/hooks';
-import { AppIcon } from '@/shared/ui';
+import { ActionButton, AppIcon, type ActionItem } from '@/shared/ui';
 import { formatMoney, formatQuantity } from '@/shared/utils';
 import type { useStockLines } from '../api';
 import { availableOf, codeOf, countRest, isDifferent, stockKeyOf } from '../calculation';
@@ -74,10 +74,18 @@ export function StockLines({
     onAdd: (picks: ItemPick<ItemDisposeItemDto>[]) =>
       add(picks.map(({ item, qty }) => toStockLine(kind, item, stockKeyOf(stockSource), qty))),
   };
+  const importFile: ActionItem = {
+    key: 'import',
+    label: t('stockChange.import'),
+    icon: <AppIcon name="upload" />,
+    iconOnly: true,
+    disabled: !warehouseId || !stockSource.asOfDate,
+    onClick: () => importing.onOpen(),
+  };
   const shown = differentIds ? lines.filter((line) => differentIds.includes(line.ItemId)) : lines;
   const showNext = (itemId: number) => {
     setDifferentIds(undefined);
-    focusOn(itemId);
+    focusOn(itemId, true);
   };
 
   const content = (
@@ -107,19 +115,17 @@ export function StockLines({
 
   return (
     <div className="erp-stack">
-      <ItemEntry<ItemDisposeItemDto>
+      <ItemEntry<ItemDisposeItemDto, StockLine>
         {...entry}
         ref={search}
         canBrowse={!isCount}
-        extra={
-          <Button
-            icon={<AppIcon name="upload" />}
-            aria-label={t('stockChange.import')}
-            title={t('stockChange.import')}
-            disabled={!warehouseId || !stockSource.asOfDate}
-            onClick={() => importing.onOpen()}
-          />
-        }
+        extra={<ActionButton action={importFile} />}
+        maker={{
+          layout,
+          toLine: (item) => toStockLine(kind, item, stockKeyOf(stockSource)),
+          onAdd: (line) => add([line]),
+        }}
+        tools={[importFile]}
       />
       {error && <Alert type="error" showIcon title={error.message || t('master.failed')} />}
       {isCount && !phone && warehouseId ? (

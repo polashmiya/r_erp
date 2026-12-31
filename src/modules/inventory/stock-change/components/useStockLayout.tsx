@@ -87,6 +87,7 @@ export function useStockLayout(
                   text: t('stockAdjustment.same'),
                   label: t('stockAdjustment.sameHint'),
                   patch: { Qty: sameCount(line) },
+                  isAction: true,
                 }
               : undefined,
           }),

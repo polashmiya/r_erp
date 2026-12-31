@@ -46,7 +46,8 @@ export function useLines<Line extends object>(options: LinesOptions<Line>) {
     [changeMany],
   );
 
-  const focusOn = (id: LineId) => setFocus(({ request }) => ({ id, request: request + 1 }));
+  const focusOn = (id: LineId, isEdit = false) =>
+    setFocus(({ request }) => ({ id, isEdit, request: request + 1 }));
 
   const remove = (ids: LineId[], onUndo?: () => void) => {
     const { lines, layout } = latest.current;

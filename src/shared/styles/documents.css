@@ -320,6 +320,14 @@
   background: var(--erp-tone-danger-bg);
 }
 
+.erp-joined .ant-input-show-count {
+  margin-bottom: var(--erp-space-lg);
+}
+
+.erp-joined .ant-input-data-count {
+  font-size: var(--erp-font-sm);
+}
+
 .erp-read-box {
   display: flex;
   align-items: center;
@@ -886,7 +894,8 @@
 
   .erp-field-grid > :only-child,
   .erp-field-grid > .erp-field-wide,
-  .erp-field-wide + :nth-last-child(odd) ~ :last-child {
+  .erp-field-wide + :nth-last-child(odd) ~ :last-child,
+  .erp-field-grid:not(:has(> .erp-field-wide)) > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 

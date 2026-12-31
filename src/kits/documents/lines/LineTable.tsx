@@ -15,6 +15,7 @@ import type { LineId, LineLayout, LinePatches } from './types';
 export interface LineFocus {
   id: LineId;
   request: number;
+  isEdit?: boolean;
 }
 
 export interface LineTableProps<Line> {
@@ -74,7 +75,12 @@ export function LineTable<Line>({
   const remove = useCallback((id: LineId) => latest.current.onRemove?.([id]), []);
 
   useEffect(() => {
-    if (!focus || focus.request === focused.current || phone) return;
+    if (!focus || focus.request === focused.current) return;
+    if (phone) {
+      focused.current = focus.request;
+      if (focus.isEdit) setOpenId(focus.id);
+      return;
+    }
     const row = root.current?.querySelector(`[data-line="${CSS.escape(String(focus.id))}"]`);
     if (!row) return;
     focused.current = focus.request;

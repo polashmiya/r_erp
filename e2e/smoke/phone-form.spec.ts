@@ -153,3 +153,35 @@ test('Purchase Return on a phone: choose the qty of a GRN line, or add an item',
     await expect(rows).toHaveCount(1);
   });
 });
+
+test('Stock Adjustment on a phone: add, count the next item and send', async ({ page }) => {
+  const { sheet, tab, problems, rows, button, choose, closeSheet } = phoneForm(page);
+  const SAVE = /\/Inventory\/SaveItemDispose$/;
+  await fake(page, SAVE, { ItemDisposeId: FAKE_ID, ItemDisposeCode: 'IA-ZZT' });
+  await signIn(page);
+  await page.goto('/Inventory/StockAdjustmentCreate');
+  for (const label of ['Branch', 'Warehouse']) await choose(label);
+
+  await tab(/^Items/).click();
+  await page.getByRole('button', { name: 'Add item' }).click();
+  await choose('Item');
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+  await closeSheet();
+  await expect(rows).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Next to count' }).click();
+  await sheet
+    .getByLabel(/^Physical stock/)
+    .first()
+    .fill('123456');
+  await closeSheet();
+  await expect(page.getByText('1 of 1 counted')).toBeVisible();
+
+  await button('Save').click();
+  await expect(problems).toContainText('1. Remarks is required');
+  await expect(tab(/^Details/)).toHaveAttribute('aria-current', 'true');
+  await page.getByLabel('Remarks').fill('ZZT');
+  const sent = page.waitForRequest(SAVE);
+  await button('Save').click();
+  expect((await sent).postDataJSON()).toMatchObject({ Remarks: 'ZZT', Items: [{ Qty: 123456 }] });
+});

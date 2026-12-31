@@ -140,6 +140,7 @@ export function ChangeForm({
           description: t('common.saveDraftHint'),
           icon: <AppIcon name="file-text" />,
           validate: DRAFT_FIELDS,
+          phoneButton: true,
           hidden: !mayWrite || header?.Status === 'Pending',
         },
         {
@@ -151,6 +152,7 @@ export function ChangeForm({
         },
       ]}
       totals={toTotalRows(totalRows(t, kind, sumLines(kind, stock.lines)))}
+      phoneTabs
       steps={[
         {
           key: 'details',
@@ -174,6 +176,7 @@ export function ChangeForm({
           label: t('document.sectionItems'),
           fields: ['Items'],
           summary: t('document.itemCount', { count: stock.lines.length }),
+          count: stock.lines.length,
           sections: [
             {
               key: 'items',
@@ -193,6 +196,7 @@ export function ChangeForm({
         {
           key: 'review',
           label: t('common.review'),
+          inTab: 'details',
           sections: [
             {
               key: 'notes',
@@ -203,6 +207,7 @@ export function ChangeForm({
                   columns={2}
                 >
                   <Field
+                    wide
                     name="Remarks"
                     label={t('document.remarks')}
                     rules={required('document.remarks', true)}
