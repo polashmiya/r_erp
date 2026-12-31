@@ -31,7 +31,7 @@ export function useAnalysisOutput(
 
   const exportRows = (values: AnalysisValues) =>
     attempt(async () => {
-      const { columns, lines, sums, valueOf, textOf, title, details } = sheetOf(
+      const { columns, lines, sums, valueOf, textOf, title, details, facts } = sheetOf(
         values,
         (await load(values)).rows,
       );
@@ -50,7 +50,10 @@ export function useAnalysisOutput(
               isDate(column) ? textOf(column, line) : valueOf(column, line),
           })),
         ],
-        { heading: [title, headingOf(details).join(' · ')], isBold: (line) => line.kind !== 'row' },
+        {
+          heading: [title, headingOf([...details, ...facts]).join(' · ')],
+          isBold: (line) => line.kind !== 'row',
+        },
       );
     });
 
@@ -64,14 +67,14 @@ export function useAnalysisOutput(
 
   let sheet: ReactNode = null;
   if (printing) {
-    const { columns, lines, sums, textOf, title, details } = sheetOf(
+    const { columns, lines, sums, textOf, title, details, facts } = sheetOf(
       printing.values,
       printing.rows,
     );
     sheet = (
       <ReportPrint
         title={title}
-        details={headingOf(details)}
+        details={headingOf([...details, ...facts])}
         landscape
         onDone={() => setPrinting(undefined)}
       >

@@ -29,7 +29,7 @@ export function LimitFields({ measures }: { measures: AnalysisMeasure[] }) {
     if (!measure) return null;
     if (measure.isDate)
       return (
-        <Field name="limitPeriod" label={t(measure.label)}>
+        <Field name="limitPeriod" label={t(measure.label)} className="erp-report__period">
           <PeriodPicker />
         </Field>
       );

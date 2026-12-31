@@ -11,6 +11,7 @@ import { AnalysisFields } from './AnalysisFields';
 import { AnalysisTable } from './AnalysisTable';
 import { Statement, StatementPrint } from './Statement';
 import { useAnalysisOutput } from './useAnalysisOutput';
+import { useAnalysisSheet } from './useAnalysisSheet';
 
 export function AnalysisView({
   report,
@@ -37,6 +38,7 @@ export function AnalysisView({
       statement &&
       lines.length > 0 && <StatementPrint title={statement.title} lines={linesOf(rows)} />,
   });
+  const sheetOf = useAnalysisSheet(report);
   const values = run?.values;
 
   return (
@@ -48,6 +50,7 @@ export function AnalysisView({
         form={form}
         initialValues={initialValues}
         filters={<AnalysisFields report={report} />}
+        details={values && sheetOf(values, data?.rows ?? []).details}
         report={{
           values,
           error,

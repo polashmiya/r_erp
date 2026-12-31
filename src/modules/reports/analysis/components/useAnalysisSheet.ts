@@ -83,7 +83,6 @@ export function useAnalysisSheet(report: AnalysisReport) {
         group && t('analysis.groupedBy', { name: t(dimensionLabel(report, group)) }),
         limitText,
         values.withUnsold && t('analysis.unsoldToo'),
-        ...facts,
       ].filter((text): text is string => !!text),
     };
   };
