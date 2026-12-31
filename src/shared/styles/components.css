@@ -1816,7 +1816,7 @@ button.erp-tree {
   z-index: 10;
 }
 
-.erp-table .ant-table-thead > tr > th.ant-table-cell-fix-end {
+.erp-table .ant-table-thead > tr > th:is(.ant-table-cell-fix-start, .ant-table-cell-fix-end) {
   z-index: 11;
 }
 
@@ -1922,6 +1922,21 @@ html[data-table-header='solid'] .erp-table .ant-table-thead .ant-checkbox {
 
 .erp-table .ant-table-cell-fix-end {
   box-shadow: -1px 0 0 var(--erp-table-line);
+}
+
+.erp-table .ant-table-tbody > tr > td.ant-table-cell-fix-start {
+  z-index: 2;
+}
+
+@media (max-width: 767.98px) {
+  .erp-table .ant-table-cell-fix-start {
+    max-width: 44vw;
+    white-space: normal;
+  }
+
+  .erp-table .ant-table-cell-fix-start .erp-tree {
+    --erp-tree-step: var(--erp-space-md);
+  }
 }
 
 .erp-master-name {

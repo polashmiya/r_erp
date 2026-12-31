@@ -173,7 +173,7 @@ export function DataTable<T extends object>({
         : c,
     )
     .map((c) => (sizable(c) ? resizable(c) : c))
-    .map((c) => (c.fixed && screens.md === false ? { ...c, fixed: undefined } : c));
+    .map((c) => (c.fixed === 'right' && screens.md === false ? { ...c, fixed: undefined } : c));
 
   const onChange: TableProps<T>['onChange'] = (pag, filters, sorter, extra) => {
     if (extra.action === 'sort' && onSortChange) {

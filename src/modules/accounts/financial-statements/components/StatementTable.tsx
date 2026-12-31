@@ -76,6 +76,7 @@ export function StatementTable({
     ...shownTexts.map(({ key, title }) => ({
       key,
       title,
+      fixed: key === 'name' && ('left' as const),
       render: (_value: unknown, line: StatementLine) =>
         key === 'name' && (line.depth || line.items?.length) ? (
           <TreeLabel
