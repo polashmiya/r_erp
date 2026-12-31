@@ -29,7 +29,11 @@ export function BusinessConfigPage() {
     {
       key: 'effect',
       title: t('businessConfig.colEffect'),
-      render: (_value, { code }) => t(`businessConfig.effect.${code}`, { defaultValue: '' }),
+      render: (_value, { code }) => (
+        <span className="erp-cell-whole">
+          {t(`businessConfig.effect.${code}`, { defaultValue: '' })}
+        </span>
+      ),
     },
     {
       key: 'code',

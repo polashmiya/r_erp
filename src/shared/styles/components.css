@@ -2211,6 +2211,14 @@ html[data-table-header='solid'] .erp-table .ant-table-thead .ant-checkbox {
   color: var(--erp-text-2);
 }
 
+.erp-cards__meta:has(.erp-cell-whole) {
+  display: block;
+}
+
+.erp-cards__meta:has(.erp-cell-whole) > span {
+  white-space: normal;
+}
+
 .erp-cards__meta > .is-date {
   flex: none;
 }

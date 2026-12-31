@@ -506,6 +506,11 @@
   min-width: 0;
 }
 
+.erp-sheet__head .erp-tree {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+}
+
 .erp-sheet__bar {
   display: flex;
   gap: var(--erp-space-sm);
