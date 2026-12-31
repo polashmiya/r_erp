@@ -9,6 +9,7 @@ export const SALES_ANALYSIS_LOCATION = '/Reports/SalesAnalysisReport';
 export const PROFIT_LOSS_LOCATION = '/Reports/NetProfitLossReport';
 export const DISCOUNT_LOCATION = '/Reports/DiscountReport';
 export const ITEM_LEDGER_LOCATION = '/Reports/ItemLedger';
+export const PAYMENTS_LOCATION = '/Reports/PaymentReport';
 export const CUSTOMER_ANALYSIS_LOCATION = '/Reports/CustomerAnalysis';
 
 export const ANALYSIS_API = {
@@ -36,6 +37,10 @@ export const ANALYSIS_API = {
   productDiscount: '/Reports/GetProductDiscountReport',
   specialDiscount: '/Reports/GetSpecialDiscountReport',
   customerAnalysis: '/Reports/GetCustomerAnalysisReport',
+  payments: '/Reports/GetPaymentMethodCollectionSummary',
+  paymentMethods: '/Reports/GetPaymentMethodList',
+  counters: '/Reports/GetPOSCounterList',
+  users: '/Reports/GetUserList',
   itemHistory: '/Reports/GetItemHistorySummary',
   itemHistoryLines: '/Reports/GetItemHistoryDetails',
   itemStock: '/Reports/GetCurrentStockWarehouseAndSellingPriceWise',
@@ -63,10 +68,12 @@ export const FILTER_KEYS = [
   'customerGroupIds',
   'customerIds',
   'transactionTypeIds',
+  'counterIds',
+  'paymentMethodIds',
 ] as const;
 
 export const FILTER_CHILDREN: Partial<Record<FilterKey, FilterKey[]>> = {
-  branchIds: ['warehouseIds'],
+  branchIds: ['warehouseIds', 'counterIds'],
   departmentIds: ['categoryIds', 'subCategoryIds', 'minorCategoryIds'],
   categoryIds: ['subCategoryIds', 'minorCategoryIds'],
   subCategoryIds: ['minorCategoryIds'],

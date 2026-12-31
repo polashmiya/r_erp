@@ -102,7 +102,10 @@ export const drillValues = (
 
 export function toAnalysisRequest(
   report: AnalysisReport,
-  {
+  values: AnalysisValues,
+  { page, pageSize }: AnalysisPaging,
+) {
+  const {
     period: [fromDate, toDate],
     view,
     group,
@@ -116,9 +119,7 @@ export function toAnalysisRequest(
     comparePeriod,
     withUnsold,
     ...filters
-  }: AnalysisValues,
-  { page, pageSize }: AnalysisPaging,
-) {
+  } = values;
   if (mode === 'movement') return { adjustmentId: filters.documentIds?.[0], fromDate, toDate };
   const { documents, noIds = '', viewParam = 'viewByTypeId', reportTypeId, ledger } = report;
   const paramOf = (key: FilterKey) => (key === 'documentIds' && documents?.param) || key;
@@ -150,5 +151,6 @@ export function toAnalysisRequest(
     isDetails: mode !== 'summary',
     pageNumber: page,
     pageSize,
+    ...report.extra?.(values),
   };
 }

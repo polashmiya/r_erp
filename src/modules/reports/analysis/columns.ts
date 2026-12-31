@@ -74,7 +74,12 @@ const DIMENSION_FILTERS: Record<Dimension, FilterKey[]> = {
   minorCategory: [...CLASS_FILTERS],
   item: [...CLASS_FILTERS, 'itemIds'],
   customer: ['customerIds'],
+  method: ['paymentMethodIds'],
+  branch: ['branchIds'],
+  counter: ['counterIds'],
+  day: [],
   month: [],
+  year: [],
 };
 
 type Shape = Pick<AnalysisValues, 'view' | 'mode' | 'group'>;
@@ -107,8 +112,8 @@ export const modesOf = ({
   ...(movement ? ['movement' as const] : []),
 ];
 
-export const modeLabel = ({ ledger }: AnalysisReport, mode: AnalysisMode) =>
-  ledger && mode === 'details' ? 'analysis.oneItem' : `analysis.${mode}`;
+export const modeLabel = ({ detailsLabel }: AnalysisReport, mode: AnalysisMode) =>
+  (mode === 'details' && detailsLabel) || `analysis.${mode}`;
 
 export const factsOf = ({ ledger, movement }: AnalysisReport, mode: AnalysisMode) =>
   (mode === 'details' ? ledger?.facts : mode === 'movement' && movement?.facts) || [];
@@ -121,7 +126,7 @@ export const firstView = (report: AnalysisReport, mode: AnalysisMode = 'summary'
 
 export function groupsOf(report: AnalysisReport, { view, mode }: Shape): Dimension[] {
   if (mode === 'movement') return [];
-  return mode === 'months' ? ['month', view] : report.groupsOf(view);
+  return mode === 'months' ? ['month', view] : report.groupsOf(view, mode);
 }
 
 export const measuresOf = (report: AnalysisReport, { view, mode }: Shape) =>

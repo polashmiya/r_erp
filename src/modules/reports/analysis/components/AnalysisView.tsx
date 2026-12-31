@@ -4,13 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { ReportPage } from '@/kits/reports';
 import { useAnalysis } from '../api';
 import { ANALYSIS_PAGE_SIZE } from '../constants';
-import { toProfitLines } from '../profit-statement';
 import { idsOfRow, newAnalysisValues, usedValues } from '../request';
 import type { AnalysisReport, AnalysisRow, AnalysisValues } from '../types';
 import { AnalysisDrill, type DrillTarget } from './AnalysisDrill';
 import { AnalysisFields } from './AnalysisFields';
 import { AnalysisTable } from './AnalysisTable';
-import { ProfitStatement, ProfitStatementPrint } from './ProfitStatement';
+import { Statement, StatementPrint } from './Statement';
 import { useAnalysisOutput } from './useAnalysisOutput';
 
 export function AnalysisView({
@@ -30,11 +29,13 @@ export function AnalysisView({
   const [target, setTarget] = useState<DrillTarget>();
   const { data, error, isFetching, refetch } = useAnalysis(report, run, paging);
   const [isVatDeducted, setVatDeducted] = useState(true);
-  const profitOf = ([first]: AnalysisRow[] = []) =>
-    report.hasStatement ? toProfitLines(first, isVatDeducted) : [];
-  const profit = profitOf(data?.rows);
+  const { statement } = report;
+  const linesOf = ([first]: AnalysisRow[] = []) => statement?.toLines(first, isVatDeducted) ?? [];
+  const lines = linesOf(data?.rows);
   const { exportRows, print, sheet } = useAnalysisOutput(report, {
-    footOf: (rows) => profit.length > 0 && <ProfitStatementPrint lines={profitOf(rows)} />,
+    footOf: (rows) =>
+      statement &&
+      lines.length > 0 && <StatementPrint title={statement.title} lines={linesOf(rows)} />,
   });
   const values = run?.values;
 
@@ -83,12 +84,13 @@ export function AnalysisView({
             }
           />
         )}
-        {profit.length > 0 && (
-          <ProfitStatement
-            lines={profit}
+        {statement && lines.length > 0 && (
+          <Statement
+            title={statement.title}
+            lines={lines}
             loading={isFetching}
             isVatDeducted={isVatDeducted}
-            onVatChange={setVatDeducted}
+            onVatChange={statement.hasVatChoice ? setVatDeducted : undefined}
           />
         )}
       </ReportPage>

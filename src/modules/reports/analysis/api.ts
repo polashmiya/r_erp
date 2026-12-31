@@ -104,6 +104,10 @@ function optionSource(report: AnalysisReport, key: FilterKey, chosen: Chosen) {
       return { url: ANALYSIS_API.suppliers, params: { branchId }, isSearched: true };
     case 'userIds':
       return { url: report.users!, params: { branchId }, isSearched: true };
+    case 'counterIds':
+      return { url: ANALYSIS_API.counters, params: { branchIds: ids('branchIds') || 0 } };
+    case 'paymentMethodIds':
+      return { url: ANALYSIS_API.paymentMethods };
     case 'transactionTypeIds':
       return { url: ANALYSIS_API.transactionTypes };
     case 'customerGroupIds':

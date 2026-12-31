@@ -1,5 +1,6 @@
 import { money, profitOf, profitShares, quantity } from '../columns';
 import { ANALYSIS_API } from '../constants';
+import { toProfitLines } from '../statement';
 import type { AnalysisReport } from '../types';
 import { salesRow, salesViews, soldItemColumns } from './sales';
 
@@ -20,7 +21,7 @@ export const profitLoss: AnalysisReport = {
   key: 'profit',
   fileName: 'NetProfitLoss',
   url: ANALYSIS_API.profit,
-  hasStatement: true,
+  statement: { title: 'profit.statement', toLines: toProfitLines, hasVatChoice: true },
   toRow: (row, shape) => {
     const [cost, sale] = [Number(row[COST]), Number(row[SALE])];
     return { ...salesRow(row, shape), ProfitAmt: sale - cost, ...profitOf(cost, sale) };

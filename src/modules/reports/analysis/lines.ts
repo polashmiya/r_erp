@@ -1,4 +1,4 @@
-import { month, sumRows } from './columns';
+import { date, month, sumRows } from './columns';
 import { GROUP_FIELDS, GROUP_SEPARATOR } from './constants';
 import { formatValue } from './format';
 import type {
@@ -23,11 +23,21 @@ const detailFields = (report: AnalysisReport): Record<Dimension, string[]> => ({
   minorCategory: CLASS_FIELDS,
   item: [...CLASS_FIELDS, 'ItemName'],
   customer: ['CustomerName'],
+  method: ['PayType'],
+  branch: ['BranchName'],
+  counter: ['CounterName'],
+  day: ['TransactionDate'],
   month: ['MonthKey'],
+  year: ['YearName'],
 });
 
+const DATE_GROUPS: Partial<Record<Dimension, AnalysisColumn>> = {
+  day: date('TransactionDate'),
+  month: month('MonthKey'),
+};
+
 function groupFields(report: AnalysisReport, group: Dimension, mode: AnalysisMode) {
-  if (mode === 'details' || group === 'month') return detailFields(report)[group];
+  if (mode === 'details' || DATE_GROUPS[group]) return detailFields(report)[group];
   return mode === 'months' ? ['GroupName'] : GROUP_FIELDS;
 }
 
@@ -47,8 +57,8 @@ export function toLines(
   if (!group) return rows.map(toLine);
 
   const fields = groupFields(report, group, mode);
-  const titleOf = (label: string) =>
-    (group === 'month' ? formatValue(month('MonthKey'), label) : label) || '—';
+  const dateColumn = DATE_GROUPS[group];
+  const titleOf = (label: string) => (dateColumn ? formatValue(dateColumn, label) : label) || '—';
   const groups = new Map<string, AnalysisRow[]>();
   for (const row of rows) {
     const label = fields

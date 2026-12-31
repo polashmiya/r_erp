@@ -4,6 +4,7 @@ import { customerReports } from './reports/customers';
 import { discountReports } from './reports/discounts';
 import { itemDisposal } from './reports/item-disposal';
 import { itemLedger } from './reports/item-ledger';
+import { payments } from './reports/payments';
 import { purchaseReceived as report } from './reports/purchase-received';
 import { salesAnalysis } from './reports/sales-analysis';
 import { stockAdjustment } from './reports/stock-adjustment';
@@ -19,7 +20,7 @@ import {
   toAnalysisRequest,
   usedValues,
 } from './request';
-import type { AnalysisValues } from './types';
+import type { AnalysisRow, AnalysisValues, Dimension } from './types';
 
 const values: AnalysisValues = {
   period: ['2026-09-01', '2026-09-30'],
@@ -248,5 +249,26 @@ it('reads what the ledger says about the item, and leaves its dashes empty', () 
     BalanceQty: -4,
     DimId: undefined,
     DimName: 'Miniket rice',
+  });
+});
+
+it('asks for the payments by day in the summary, and never groups the bills', () => {
+  const chosen = { ...newAnalysisValues(payments), group: 'day' as const, counterIds: [4] };
+  expect(toAnalysisRequest(payments, usedValues(payments, chosen), paging)).toMatchObject({
+    groupBy: 'DAY',
+    counterIds: '4',
+    paymentMethodIds: '',
+  });
+  const bills = { ...chosen, mode: 'details' as const };
+  const used = usedValues(payments, { ...bills, ...fittingValues(payments, bills) });
+  expect(toAnalysisRequest(payments, used, paging)).toMatchObject({ groupBy: 'NONE' });
+});
+
+it('names the groups of payments, months in their order', () => {
+  const rowOf = (row: AnalysisRow, group: Dimension) =>
+    payments.toRow!(row, { view: 'method', group });
+  expect(rowOf({ MonthName: 'Sep 2026' }, 'month')).toMatchObject({ MonthKey: '2026-09' });
+  expect(rowOf({ CounterName: 'POS-01  | User Name: Asma' }, 'counter')).toMatchObject({
+    GrpName: 'POS-01 › Asma',
   });
 });

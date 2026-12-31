@@ -61,6 +61,7 @@ export const itemLedger: AnalysisReport = {
     price('TotalCost'),
     main(stock('BalanceQty')),
   ],
+  detailsLabel: 'analysis.oneItem',
   ledger: {
     url: ANALYSIS_API.itemHistoryLines,
     facts: [

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { toProfitLines } from './profit-statement';
 import { profitLoss } from './reports/profit-loss';
+import { toBillLines, toProfitLines } from './statement';
 
 const footer = { ItemDiscount: 60, OtherDiscount: 20, NetSale: 800, VATAmount: 120, Cogs: 500 };
 const row = (values: object) => ({ FooterJson: JSON.stringify([{ ...footer, ...values }]) });
@@ -48,4 +48,11 @@ it('works out the profit of every row', () => {
   });
   const unnamed = { CategoryId: 0, Category: '0' };
   expect(profitLoss.toRow!(unnamed, { view: 'minorCategory' }).DimCatName).toBeUndefined();
+});
+
+it('goes from the gross sale to the total of the bills', () => {
+  const bills = { GrossSale: 1000, OtherDiscount: 40, NetSale: 900, Fractional: 0.5 };
+  const lines = toBillLines(row({ ...bills, GrandTotal: 1020.5 }));
+  expect(lines.map(({ amount }) => amount)).toEqual([1000, -60, -40, 900, 120, 0.5, 1020.5]);
+  expect(toBillLines(undefined)).toEqual([]);
 });

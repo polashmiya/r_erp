@@ -1,5 +1,6 @@
 import type { Period } from '@/kits/reports';
 import type { FILTER_KEYS } from './constants';
+import type { StatementLine } from './statement';
 
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
@@ -13,7 +14,12 @@ export type Dimension =
   | 'minorCategory'
   | 'item'
   | 'customer'
-  | 'month';
+  | 'method'
+  | 'branch'
+  | 'counter'
+  | 'day'
+  | 'month'
+  | 'year';
 
 export type AnalysisMode = 'summary' | 'details' | 'invoices' | 'months' | 'movement';
 
@@ -65,18 +71,24 @@ export interface AnalysisReport {
   noIds?: string;
   viewParam?: string;
   required?: { filter: FilterKey; max: number; isOneByOne?: boolean };
-  hasStatement?: boolean;
+  statement?: {
+    title: string;
+    toLines: (row: AnalysisRow | undefined, isVatDeducted: boolean) => StatementLine[];
+    hasVatChoice?: boolean;
+  };
   rowIds?: Partial<Record<FilterKey, string>>;
   toRow?: (row: AnalysisRow, shape: Pick<AnalysisValues, 'view' | 'group'>) => AnalysisRow;
   views: Partial<Record<Dimension, number>>;
   groups: Partial<Record<Dimension, number>>;
-  groupsOf: (view: Dimension) => Dimension[];
+  groupsOf: (view: Dimension, mode: AnalysisMode) => Dimension[];
+  extra?: (values: AnalysisValues) => Record<string, unknown>;
   measures: AnalysisMeasure[];
   documentColumns?: AnalysisColumn[];
   countColumn?: AnalysisColumn;
   amountColumns: AnalysisColumn[];
   itemColumns?: AnalysisColumn[];
   detailColumns: AnalysisColumn[];
+  detailsLabel?: string;
   invoices?: AnalysisColumn[];
   months?: {
     url: string;

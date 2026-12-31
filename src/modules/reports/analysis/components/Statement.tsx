@@ -3,42 +3,48 @@ import { useTranslation } from 'react-i18next';
 import { PrintTable } from '@/kits/documents';
 import { DataTable } from '@/shared/ui';
 import { formatMoney, formatPercent } from '@/shared/utils';
-import type { ProfitLine } from '../profit-statement';
+import type { StatementLine } from '../statement';
 
-function useProfitColumns() {
+function useStatementColumns() {
   const { t } = useTranslation();
   return [
-    { key: 'line', title: t('profit.line'), render: ({ key }: ProfitLine) => t(`profit.${key}`) },
+    {
+      key: 'line',
+      title: t('profit.line'),
+      render: ({ key }: StatementLine) => t(`profit.${key}`),
+    },
     {
       key: 'amount',
       title: t('profit.amount'),
       isNumber: true,
-      render: ({ amount }: ProfitLine) => formatMoney(amount, { symbol: false }),
+      render: ({ amount }: StatementLine) => formatMoney(amount, { symbol: false }),
     },
     {
       key: 'share',
       title: t('profit.share'),
       isNumber: true,
-      render: ({ share }: ProfitLine) => formatPercent(share),
+      render: ({ share }: StatementLine) => formatPercent(share),
     },
   ];
 }
 
-export function ProfitStatement({
+export function Statement({
+  title,
   lines,
   loading,
   isVatDeducted,
   onVatChange,
 }: {
-  lines: ProfitLine[];
+  title: string;
+  lines: StatementLine[];
   loading: boolean;
   isVatDeducted: boolean;
-  onVatChange: (isVatDeducted: boolean) => void;
+  onVatChange?: (isVatDeducted: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const columns = useProfitColumns();
+  const columns = useStatementColumns();
   return (
-    <DataTable<ProfitLine>
+    <DataTable<StatementLine>
       fill
       settingsKey="profit-statement"
       rowKey="key"
@@ -47,29 +53,34 @@ export function ProfitStatement({
         key,
         title,
         align: isNumber ? ('end' as const) : undefined,
-        render: (_value: unknown, line: ProfitLine) => render(line),
+        render: (_value: unknown, line: StatementLine) => render(line),
       }))}
       dataSource={lines}
       loading={loading}
       header={
         <div className="erp-report__tools">
-          <h2 className="erp-card__title">{t('profit.statement')}</h2>
-          <Checkbox checked={isVatDeducted} onChange={({ target }) => onVatChange(target.checked)}>
-            {t('profit.deductVat')}
-          </Checkbox>
+          <h2 className="erp-card__title">{t(title)}</h2>
+          {onVatChange && (
+            <Checkbox
+              checked={isVatDeducted}
+              onChange={({ target }) => onVatChange(target.checked)}
+            >
+              {t('profit.deductVat')}
+            </Checkbox>
+          )}
         </div>
       }
     />
   );
 }
 
-export function ProfitStatementPrint({ lines }: { lines: ProfitLine[] }) {
+export function StatementPrint({ title, lines }: { title: string; lines: StatementLine[] }) {
   const { t } = useTranslation();
   return (
     <>
-      <h2>{t('profit.statement')}</h2>
+      <h2>{t(title)}</h2>
       <PrintTable
-        columns={useProfitColumns()}
+        columns={useStatementColumns()}
         lines={lines}
         hasSerial={false}
         lineClass={({ kind }) => `is-${kind}`}
