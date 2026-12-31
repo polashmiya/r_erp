@@ -1,6 +1,6 @@
 import { MONTH_FORMAT } from '@/kits/reports';
 import { formatDate, formatMoney, formatPercent, formatQuantity } from '@/shared/utils';
-import type { AnalysisColumn, AnalysisRow } from './types';
+import type { AnalysisColumn, AnalysisReport, AnalysisRow, AnalysisValues } from './types';
 
 const NUMBERS = {
   money: (value: number) => formatMoney(value, { symbol: false }),
@@ -11,6 +11,11 @@ const NUMBERS = {
 export const isDate = ({ format }: AnalysisColumn) => format === 'date' || format === 'month';
 
 export const isNumeric = (column: AnalysisColumn) => !!column.format && !isDate(column);
+
+export const formatPeriod = ({ dates }: AnalysisReport, { period, mode }: AnalysisValues) =>
+  (dates ? period.slice(dates === 'none' ? 2 : 1) : period)
+    .map((day) => formatDate(day, mode === 'months' ? MONTH_FORMAT : undefined))
+    .join(' – ');
 
 export function formatValue(
   { format, isSigned }: AnalysisColumn,

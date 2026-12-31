@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { toInvoices } from './invoices';
+import { discountReports } from './reports/discounts';
 import { itemDisposal } from './reports/item-disposal';
 import { purchaseReceived as report } from './reports/purchase-received';
 import { salesAnalysis } from './reports/sales-analysis';
@@ -10,6 +12,7 @@ import {
   fittingValues,
   idsOfRow,
   newAnalysisValues,
+  spanOf,
   toAnalysisRequest,
   usedValues,
 } from './request';
@@ -135,5 +138,42 @@ it('sends 0 for every place and one supplier only for the items', () => {
   expect(toAnalysisRequest(supplierAnalysis, used, paging)).toMatchObject({
     supplierIds: '5',
     isDetails: true,
+  });
+});
+
+it('asks for the kind of discount report, and for unsold items only in the details', () => {
+  const [discounts, sales, special] = discountReports;
+  const asked = { ...newAnalysisValues(sales!), documentIds: [4], withUnsold: true };
+  const ask = (report = sales!, mode: 'summary' | 'details' = 'summary') =>
+    toAnalysisRequest(report, usedValues(report, { ...asked, mode }), paging);
+  expect(ask()).toMatchObject({ reportTypeId: 2, discountIds: '4', includeNonSalesItems: false });
+  expect(ask(sales, 'details')).toMatchObject({ includeNonSalesItems: true, customerIds: '' });
+  expect(ask(discounts)).toMatchObject({ reportTypeId: 1, asOnDate: asked.period[1] });
+  expect(ask(special)).not.toHaveProperty('reportTypeId');
+});
+
+it('covers the days of the chosen discounts, up to today', () => {
+  expect(spanOf('2026-02-03T07:00:00', '2026-02-20T23:59:00')).toEqual([
+    '2026-02-03',
+    '2026-02-20',
+  ]);
+  expect(spanOf('2026-01-05', '2026-02-10', ['2026-02-03', '2026-02-20'])).toEqual([
+    '2026-01-05',
+    '2026-02-20',
+  ]);
+  const today = newAnalysisValues(itemDisposal).period[0];
+  expect(spanOf('2026-01-05', '2999-01-01')).toEqual(['2026-01-05', today]);
+});
+
+it('adds the lines of a bill together', () => {
+  const special = discountReports.find(({ invoices }) => invoices)!;
+  const line = { InvoiceNo: 'B-1', CustomerName: 'Asma', Quantity: 1, NetSales: 90 };
+  const bills = toInvoices(special.invoices!, [line, { ...line, InvoiceNo: 'B-2' }, line]);
+  expect(bills).toHaveLength(2);
+  expect(bills[0]).toMatchObject({
+    InvoiceNo: 'B-1',
+    CustomerName: 'Asma',
+    Quantity: 2,
+    NetSales: 180,
   });
 });

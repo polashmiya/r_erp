@@ -4,7 +4,9 @@ import { LOOKUP_API } from '@/kits/lookups';
 import { unitParams, unitQueryKey } from '@/kits/master-data';
 import { ApiError, get } from '@/shared/api';
 import { useBu, type BusinessUnit } from '@/shared/session';
-import { ANALYSIS_API, CLASS_FILTERS } from './constants';
+import { formatDate } from '@/shared/utils';
+import { ALL_ROWS, ANALYSIS_API, CLASS_FILTERS } from './constants';
+import { toInvoices } from './invoices';
 import { toAnalysisRequest } from './request';
 import type {
   AnalysisPaging,
@@ -23,8 +25,9 @@ export async function fetchAnalysis(
 ) {
   const { mode, supplierIds } = values;
   const source = mode === 'months' || mode === 'movement' ? report[mode] : report;
+  const asked = mode === 'invoices' ? { page: 1, pageSize: ALL_ROWS } : paging;
   const load = async (part: AnalysisValues) => {
-    const params = { ...unitParams(bu), ...toAnalysisRequest(report, part, paging) };
+    const params = { ...unitParams(bu), ...toAnalysisRequest(report, part, asked) };
     const options = { signal, timeout: appConfig.reportTimeout };
     return (await get<AnalysisRow[] | null>(source!.url, params, options)) ?? [];
   };
@@ -33,6 +36,11 @@ export async function fetchAnalysis(
   for (const part of parts ?? []) rows.push(...(await load({ ...values, ...part })));
   const [first] = rows;
   if (first?.ErrorMessage) throw new ApiError(String(first.ErrorMessage));
+  if (mode === 'invoices') {
+    const invoices = toInvoices(report.invoices!, rows);
+    const start = (paging.page - 1) * paging.pageSize;
+    return { rows: invoices.slice(start, start + paging.pageSize), total: invoices.length };
+  }
   return {
     rows: rows.map((row) => report.toRow?.(row, values) ?? row),
     total: Math.max(Number(first?.TotalRecords ?? 0), rows.length),
@@ -61,6 +69,7 @@ interface FilterOptionDto {
   Label?: string;
   Code?: string | null;
   StartDate?: string | null;
+  EndDate?: string | null;
   BranchID?: number;
   BranchName?: string;
   WarehouseID?: number;
@@ -92,12 +101,16 @@ function optionSource(report: AnalysisReport, key: FilterKey, chosen: Chosen) {
       return { url: ANALYSIS_API.suppliers, params: { branchId }, isSearched: true };
     case 'userIds':
       return { url: report.users!, params: { branchId }, isSearched: true };
-    case 'documentIds':
+    case 'customerIds':
+      return { url: ANALYSIS_API.customers, params: { branchId }, isSearched: true };
+    case 'documentIds': {
+      const { url, within = ['supplierIds'] } = report.documents!;
       return {
-        url: report.documents!.url,
-        params: { branchId, supplierIds: ids('supplierIds') },
+        url,
+        params: { branchId, ...Object.fromEntries(within.map((filter) => [filter, ids(filter)])) },
         isSearched: true,
       };
+    }
     case 'itemIds':
       return {
         url: ANALYSIS_API.items,
@@ -130,8 +143,16 @@ export function useFilterOptions(
       return rows.map((row) => ({
         value: (row.Value ?? row.BranchID ?? row.WarehouseID)!,
         label: (row.Label ?? row.BranchName ?? row.WarehouseName ?? '').trim(),
-        detail: isSearched ? row.Code?.trim() : undefined,
+        detail: isSearched
+          ? [
+              row.Code?.trim(),
+              row.EndDate && `${formatDate(row.StartDate)} – ${formatDate(row.EndDate)}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : undefined,
         date: row.StartDate,
+        until: row.EndDate,
       }));
     },
     placeholderData: keepPreviousData,

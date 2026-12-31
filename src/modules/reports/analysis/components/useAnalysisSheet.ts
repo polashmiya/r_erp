@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { useBranchOptions } from '@/kits/lookups';
-import { MONTH_FORMAT } from '@/kits/reports';
-import { formatDate } from '@/shared/utils';
 import {
   columnsOf,
   dimensionLabel,
@@ -11,7 +9,7 @@ import {
   totalOf,
   viewsOf,
 } from '../columns';
-import { formatValue } from '../format';
+import { formatPeriod, formatValue } from '../format';
 import { toLines } from '../lines';
 import type {
   AnalysisColumn,
@@ -70,9 +68,9 @@ export function useAnalysisSheet(report: AnalysisReport) {
       },
       title: t(`analysis.title.${mode}`, { report: t(`analysis.${report.key}.title`) }),
       details: [
-        values.period
-          .map((date) => formatDate(date, mode === 'months' ? MONTH_FORMAT : undefined))
-          .join(' – '),
+        report.dates === 'asOf'
+          ? t('analysis.upTo', { date: formatPeriod(report, values) })
+          : formatPeriod(report, values),
         ...place,
         (mode === 'summary' || mode === 'months') &&
           viewsOf(report, mode).length > 1 &&
@@ -84,6 +82,7 @@ export function useAnalysisSheet(report: AnalysisReport) {
             from: min ?? '…',
             to: max ?? '…',
           }),
+        values.withUnsold && t('analysis.unsoldToo'),
         ...facts,
       ].filter((text): text is string => !!text),
     };

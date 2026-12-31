@@ -1,6 +1,6 @@
 import { paths } from '@/config/paths';
 import { date, documentNo, money, price, quantity, signed, stock, text } from '../columns';
-import { ANALYSIS_API, STOCK_ADJUSTMENT_LOCATION } from '../constants';
+import { ANALYSIS_API } from '../constants';
 import type { AnalysisReport } from '../types';
 import { itemFields, monthViews, stockViews } from './stock';
 
@@ -16,7 +16,6 @@ const amountColumns = [quantity('StockAtAdjustment'), ...adjusted];
 export const stockAdjustment: AnalysisReport = {
   ...stockViews,
   key: 'adjusted',
-  location: STOCK_ADJUSTMENT_LOCATION,
   fileName: 'StockAdjustment',
   url: ANALYSIS_API.adjusted,
   documents: {

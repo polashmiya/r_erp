@@ -1,10 +1,5 @@
 import { money, price, profitOf, profitShares, quantity, text } from '../columns';
-import {
-  ANALYSIS_API,
-  MAX_SUPPLIERS,
-  PLACE_FILTERS,
-  SUPPLIER_ANALYSIS_LOCATION,
-} from '../constants';
+import { ANALYSIS_API, MAX_SUPPLIERS, PLACE_FILTERS } from '../constants';
 import type { AnalysisReport } from '../types';
 
 const moved = [
@@ -29,7 +24,6 @@ const left = [
 
 export const supplierAnalysis: AnalysisReport = {
   key: 'bySupplier',
-  location: SUPPLIER_ANALYSIS_LOCATION,
   fileName: 'SupplierAnalysis',
   url: ANALYSIS_API.bySupplier,
   filters: [...PLACE_FILTERS, 'supplierIds'],

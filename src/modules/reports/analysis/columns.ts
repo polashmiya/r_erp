@@ -13,11 +13,20 @@ import type {
 const labelOf = (field: string) => `analysis.${field}`;
 
 export const text = (field: string, label = labelOf(field)): AnalysisColumn => ({ field, label });
-export const date = (field: string): AnalysisColumn => ({ ...text(field), format: 'date' });
+export const date = (field: string, label?: string): AnalysisColumn => ({
+  ...text(field, label),
+  format: 'date',
+});
 export const month = (field: string): AnalysisColumn => ({ ...text(field), format: 'month' });
-export const price = (field: string): AnalysisColumn => ({ ...text(field), format: 'money' });
+export const price = (field: string, label?: string): AnalysisColumn => ({
+  ...text(field, label),
+  format: 'money',
+});
 export const stock = (field: string): AnalysisColumn => ({ ...text(field), format: 'quantity' });
-export const money = (field: string): AnalysisColumn => ({ ...price(field), isSum: true });
+export const money = (field: string, label?: string): AnalysisColumn => ({
+  ...price(field, label),
+  isSum: true,
+});
 export const quantity = (field: string): AnalysisColumn => ({ ...stock(field), isSum: true });
 export const signed = (column: AnalysisColumn): AnalysisColumn => ({ ...column, isSigned: true });
 export const documentNo = (field: string, documentId: string): AnalysisColumn => ({
@@ -52,6 +61,7 @@ const DIMENSION_FILTERS: Record<Dimension, FilterKey[]> = {
   subCategory: CLASS_FILTERS.slice(0, 3),
   minorCategory: [...CLASS_FILTERS],
   item: [...CLASS_FILTERS, 'itemIds'],
+  customer: ['customerIds'],
   month: [],
 };
 
@@ -71,9 +81,15 @@ export function singleFilterOf(
   return mode === 'details' && maxSuppliers ? 'supplierIds' : undefined;
 }
 
-export const modesOf = ({ months, movement }: AnalysisReport): AnalysisMode[] => [
+export const modesOf = ({
+  isSummaryOnly,
+  invoices,
+  months,
+  movement,
+}: AnalysisReport): AnalysisMode[] => [
   'summary',
-  'details',
+  ...(isSummaryOnly ? [] : ['details' as const]),
+  ...(invoices ? ['invoices' as const] : []),
   ...(months ? ['months' as const] : []),
   ...(movement ? ['movement' as const] : []),
 ];
@@ -99,7 +115,9 @@ export const idFilterOf = (view: Dimension) => DIMENSION_FILTERS[view].at(-1)!;
 const isClass = (view: Dimension) => DIMENSION_FILTERS[view][0] === CLASS_FILTERS[0];
 
 export const dimensionLabel = (report: AnalysisReport, dimension: Dimension) =>
-  dimension === 'document' ? `analysis.${report.key}.document` : `analysis.by.${dimension}`;
+  dimension === 'document'
+    ? `analysis.${report.documents?.key ?? report.key}.document`
+    : `analysis.by.${dimension}`;
 
 const FILTER_DIMENSIONS: Partial<Record<FilterKey, Dimension>> = {
   documentIds: 'document',
@@ -110,6 +128,7 @@ const FILTER_DIMENSIONS: Partial<Record<FilterKey, Dimension>> = {
   subCategoryIds: 'subCategory',
   minorCategoryIds: 'minorCategory',
   itemIds: 'item',
+  customerIds: 'customer',
 };
 
 export const filterLabel = (report: AnalysisReport, filter: FilterKey) => {
@@ -119,6 +138,7 @@ export const filterLabel = (report: AnalysisReport, filter: FilterKey) => {
 
 export function columnsOf(report: AnalysisReport, { view, mode, group }: Shape): AnalysisColumn[] {
   if (mode === 'details') return report.detailColumns;
+  if (mode === 'invoices') return report.invoices ?? [];
   if (mode === 'movement') return report.movement?.columns ?? [];
   const label = dimensionLabel(report, view);
   if (mode === 'months')

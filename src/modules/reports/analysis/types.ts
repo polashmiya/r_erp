@@ -12,9 +12,10 @@ export type Dimension =
   | 'subCategory'
   | 'minorCategory'
   | 'item'
+  | 'customer'
   | 'month';
 
-export type AnalysisMode = 'summary' | 'details' | 'months' | 'movement';
+export type AnalysisMode = 'summary' | 'details' | 'invoices' | 'months' | 'movement';
 
 export type AnalysisRow = Record<string, string | number | null | undefined>;
 
@@ -41,10 +42,21 @@ export interface AnalysisMeasure {
 
 export interface AnalysisReport {
   key: string;
-  location: string;
   fileName: string;
   url: string;
-  documents?: { url: string; param: string; field: string; viewPath: string; idField?: string };
+  reportTypeId?: number;
+  dates?: 'none' | 'asOf';
+  isSummaryOnly?: boolean;
+  hasUnsold?: boolean;
+  documents?: {
+    key?: string;
+    url: string;
+    param: string;
+    field: string;
+    within?: FilterKey[];
+    viewPath?: string;
+    idField?: string;
+  };
   users?: string;
   filters?: readonly FilterKey[];
   noIds?: string;
@@ -62,6 +74,7 @@ export interface AnalysisReport {
   amountColumns: AnalysisColumn[];
   itemColumns?: AnalysisColumn[];
   detailColumns: AnalysisColumn[];
+  invoices?: AnalysisColumn[];
   months?: {
     url: string;
     views: Partial<Record<Dimension, number>>;
@@ -78,6 +91,7 @@ export type AnalysisValues = Partial<Record<FilterKey, number[]>> & {
   measure?: number;
   min?: number;
   max?: number;
+  withUnsold?: boolean;
 };
 
 export interface AnalysisPaging {

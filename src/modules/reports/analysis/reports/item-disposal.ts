@@ -1,6 +1,6 @@
 import { paths } from '@/config/paths';
 import { date, documentNo, money, quantity, text } from '../columns';
-import { ANALYSIS_API, ITEM_DISPOSAL_LOCATION } from '../constants';
+import { ANALYSIS_API } from '../constants';
 import type { AnalysisReport } from '../types';
 import { itemFields, monthViews, stockViews } from './stock';
 
@@ -14,7 +14,6 @@ const amountColumns = [quantity('StockAtDispose'), ...disposed];
 export const itemDisposal: AnalysisReport = {
   ...stockViews,
   key: 'disposed',
-  location: ITEM_DISPOSAL_LOCATION,
   fileName: 'ItemDisposal',
   url: ANALYSIS_API.disposed,
   documents: {

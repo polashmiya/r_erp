@@ -7,10 +7,12 @@ export const STOCK_ADJUSTMENT_LOCATION = '/Reports/StockAdjustmentReport';
 export const SUPPLIER_ANALYSIS_LOCATION = '/Reports/SupplierAnalysisReport';
 export const SALES_ANALYSIS_LOCATION = '/Reports/SalesAnalysisReport';
 export const PROFIT_LOSS_LOCATION = '/Reports/NetProfitLossReport';
+export const DISCOUNT_LOCATION = '/Reports/DiscountReport';
 
 export const ANALYSIS_API = {
   suppliers: '/Reports/GetSupplierList',
   items: '/Reports/GetItemList',
+  customers: '/Reports/GetCustomerList',
   purchaseUsers: '/Reports/GetPurchaseUserList',
   receives: '/Reports/GetGRNList',
   received: '/Reports/GetPurchaseReceiveAnalysisReport',
@@ -26,6 +28,10 @@ export const ANALYSIS_API = {
   bySupplier: '/Reports/GetSupplierAnalysisReport',
   sales: '/Reports/GetSalesAnalysisReport',
   profit: '/Reports/GetProfitLossSummaryDetails',
+  discounts: '/Reports/GetItemDiscountList',
+  specialDiscounts: '/Reports/GetSpecialDiscountList',
+  productDiscount: '/Reports/GetProductDiscountReport',
+  specialDiscount: '/Reports/GetSpecialDiscountReport',
 };
 
 export const PLACE_FILTERS = ['branchIds', 'warehouseIds'] as const;
@@ -35,7 +41,7 @@ export const CLASS_FILTERS = [
   'subCategoryIds',
   'minorCategoryIds',
 ] as const;
-export const FILTER_KEYS = [
+export const COMMON_FILTERS = [
   ...PLACE_FILTERS,
   'documentIds',
   'supplierIds',
@@ -43,6 +49,7 @@ export const FILTER_KEYS = [
   ...CLASS_FILTERS,
   'itemIds',
 ] as const;
+export const FILTER_KEYS = [...COMMON_FILTERS, 'customerIds'] as const;
 
 export const FILTER_CHILDREN: Partial<Record<FilterKey, FilterKey[]>> = {
   branchIds: ['warehouseIds'],

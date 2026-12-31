@@ -22,6 +22,7 @@ const detailFields = (report: AnalysisReport): Record<Dimension, string[]> => ({
   subCategory: CLASS_FIELDS.slice(0, 3),
   minorCategory: CLASS_FIELDS,
   item: [...CLASS_FIELDS, 'ItemName'],
+  customer: ['CustomerName'],
   month: ['MonthKey'],
 });
 

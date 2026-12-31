@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { messageOf } from '@/kits/master-data';
 import { AppIcon, AppModal } from '@/shared/ui';
-import { formatDate } from '@/shared/utils';
 import { useAnalysis } from '../api';
 import { ANALYSIS_PAGE_SIZE } from '../constants';
+import { formatPeriod } from '../format';
 import { drillValues, type idsOfRow } from '../request';
 import type { AnalysisMode, AnalysisReport, AnalysisValues } from '../types';
 import { AnalysisTable } from './AnalysisTable';
@@ -27,10 +27,18 @@ export function AnalysisDrill({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const hasDocuments = !!report.documents && values.view !== 'document';
-  const [run, setRun] = useState(() => ({
-    values: drillValues(values, ids, hasDocuments ? 'summary' : 'details'),
-  }));
+  const { documents, invoices } = report;
+  const modes = [
+    documents && values.view !== 'document' && ('summary' as const),
+    'details' as const,
+    invoices && ('invoices' as const),
+  ].filter((mode) => !!mode);
+  const labels: Partial<Record<AnalysisMode, string>> = {
+    summary: `analysis.${documents?.key ?? report.key}.documents`,
+    details: 'analysis.items',
+    invoices: 'analysis.bills',
+  };
+  const [run, setRun] = useState(() => ({ values: drillValues(values, ids, modes[0]!) }));
   const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
   const { data, error, isFetching } = useAnalysis(report, run, paging);
   const { exportRows, print, sheet } = useAnalysisOutput(report, { name });
@@ -41,7 +49,7 @@ export function AnalysisDrill({
         open
         size="xl"
         title={name}
-        subtitle={values.period.map((date) => formatDate(date)).join(' – ')}
+        subtitle={formatPeriod(report, run.values)}
         actions={[
           { key: 'close', label: t('common.close'), variant: 'text', onClick: onClose },
           {
@@ -63,14 +71,11 @@ export function AnalysisDrill({
         onClose={onClose}
       >
         <div className="erp-stack">
-          {hasDocuments && (
+          {modes.length > 1 && (
             <Segmented<AnalysisMode>
               aria-label={t('analysis.show')}
               value={run.values.mode}
-              options={[
-                { value: 'summary', label: t(`analysis.${report.key}.documents`) },
-                { value: 'details', label: t('analysis.items') },
-              ]}
+              options={modes.map((value) => ({ value, label: t(labels[value]!) }))}
               onChange={(mode) => {
                 setRun({ values: drillValues(values, ids, mode) });
                 setPaging({ ...paging, page: 1 });

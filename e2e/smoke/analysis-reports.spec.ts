@@ -19,6 +19,9 @@ const expect = baseExpect.configure({ timeout: 20_000 });
 const BY_SUPPLIER = 'GetSupplierAnalysisReport';
 const SALES = 'GetSalesAnalysisReport';
 const PROFIT = 'GetProfitLossSummaryDetails';
+const PRODUCT_DISCOUNT = 'GetProductDiscountReport';
+const SPECIAL_DISCOUNT = 'GetSpecialDiscountReport';
+const DAY = /\d+ \w+ \d{4}/;
 const MOVED_PERIOD = ['1 Aug 2026', '31 Aug 2026'];
 const SALES_PERIOD = ['1 Sep 2026', '30 Sep 2026'];
 
@@ -41,6 +44,13 @@ interface SalesRow {
   FooterJson: string;
 }
 
+interface DiscountRow {
+  DiscountId: number;
+  Transactions: number;
+  Net: number;
+  Balance: number;
+}
+
 test.skip(!hasAccount, NEEDS_ACCOUNT);
 test.slow();
 test.use({ actionTimeout: 20_000 });
@@ -52,6 +62,11 @@ test.beforeEach(async ({ page }) => {
 
 const asks = (page: Page, ...parts: string[]) =>
   page.waitForRequest((request) => parts.every((part) => request.url().includes(part)));
+
+async function openTab(page: Page, name: string, subtitle: string) {
+  await page.locator('.erp-tabs').getByText(name, { exact: true }).click();
+  await expect(page.getByText(subtitle)).toBeVisible();
+}
 
 test('Supplier analysis on the real server agrees with its answers', async ({ page }) => {
   await page.goto('/Reports/SupplierAnalysisReport');
@@ -187,5 +202,71 @@ test('Net profit and loss on the real server agrees with its answers', async ({ 
     await rows(page).first().locator('.erp-linkbtn').click();
     await items;
     await expect(dialog(page).getByRole('columnheader', { name: 'Barcode' })).toBeVisible();
+  });
+});
+
+test('Discount report on the real server agrees with its answers', async ({ page }) => {
+  await page.goto('/Reports/DiscountReport');
+
+  await test.step('the discounts and the items of one', async () => {
+    const answer = await view<DiscountRow[]>(page, PRODUCT_DISCOUNT);
+    await expect(rows(page)).toHaveCount(answer.length);
+    const items = asks(
+      page,
+      PRODUCT_DISCOUNT,
+      `discountIds=${answer[0]!.DiscountId}&`,
+      'isDetails=true',
+    );
+    await rows(page).first().locator('.erp-linkbtn').click();
+    await items;
+    await expect(dialog(page).getByRole('columnheader', { name: 'Regular price' })).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Close', exact: true }).last().click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  await test.step('choosing a discount chooses its days', async () => {
+    await openTab(page, 'Product discount sales', 'What was sold with a product discount');
+    await page.getByRole('combobox', { name: 'Discount', exact: true }).click();
+    const option = page.locator('.ant-select-item-option:visible').first();
+    await expect(option).toContainText(DAY);
+    const days = DAY.exec(await option.innerText())![0];
+    await option.click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.ant-picker-range input').first()).toHaveValue(days);
+    await button(page, 'Reset').click();
+  });
+
+  await test.step('what was sold by supplier, printed and exported', async () => {
+    await setPeriod(page, SALES_PERIOD);
+    await choose(page, 'View by', 'Supplier');
+    const answer = await view<DiscountRow[]>(page, PRODUCT_DISCOUNT);
+    await expect(totals(page)).toContainText(money(sumOf(answer, 'Net')));
+    await button(page, 'Print').click();
+    await expect.poll(() => printed(page)).toContain('Product discount sales summary');
+    const download = page.waitForEvent('download');
+    await button(page, 'Export').click();
+    expect((await download).suggestedFilename()).toMatch(/^ProductDiscountSales_\d{8}\.xlsx$/);
+  });
+
+  await test.step('the bills of a special discount', async () => {
+    await openTab(page, 'Special discount sales', 'a special discount at the counter');
+    await setPeriod(page, SALES_PERIOD);
+    const [first] = await view<DiscountRow[]>(page, SPECIAL_DISCOUNT);
+    await rows(page).first().locator('.erp-linkbtn').click();
+    await dialog(page).locator('.ant-segmented').getByText('Bills', { exact: true }).click();
+    await expect(dialog(page).getByRole('columnheader', { name: 'Customer code' })).toBeVisible();
+    await expect(dialog(page)).toContainText(
+      `of ${new Intl.NumberFormat('en-IN').format(first!.Transactions)}`,
+    );
+    await dialog(page).getByRole('button', { name: 'Close', exact: true }).last().click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  await test.step('what suppliers owe up to a date', async () => {
+    await openTab(page, 'Contribution balance', 'What suppliers still owe');
+    await expect(page.getByLabel('Period')).toHaveCount(0);
+    const answer = await view<DiscountRow[]>(page, PRODUCT_DISCOUNT);
+    await expect(totals(page)).toContainText(money(sumOf(answer, 'Balance')));
+    await expect(rows(page).first().locator('.erp-linkbtn')).toHaveCount(0);
   });
 });

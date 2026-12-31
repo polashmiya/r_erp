@@ -1,7 +1,7 @@
 import { Form, InputNumber, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { PeriodPicker } from '@/kits/reports';
-import { Field } from '@/shared/ui';
+import { PeriodPicker, type Period } from '@/kits/reports';
+import { Field, FieldInput } from '@/shared/ui';
 import {
   dimensionLabel,
   filtersOf,
@@ -25,14 +25,28 @@ export function AnalysisFields({ report }: { report: AnalysisReport }) {
   const views = mode === 'movement' ? [] : viewsOf(report, mode);
   const groups = groupsOf(report, { view, mode });
   const measures = measuresOf(report, { view, mode });
+  const modes = modesOf(report);
   const optionOf = (value: Dimension) => ({ value, label: t(dimensionLabel(report, value)) });
   const fit = () => form.setFieldsValue(fittingValues(report, form.getFieldsValue(true)));
 
   return (
     <>
-      <Field name="period" label={t('report.period')} className="erp-report__period">
-        <PeriodPicker byMonth={mode === 'months'} />
-      </Field>
+      {!report.dates && (
+        <Field name="period" label={t('report.period')} className="erp-report__period">
+          <PeriodPicker byMonth={mode === 'months'} />
+        </Field>
+      )}
+      {report.dates === 'asOf' && (
+        <Field
+          name="period"
+          label={t('analysis.asOf')}
+          rules={[{ required: true, message: t('field.required', { label: t('analysis.asOf') }) }]}
+          getValueProps={(period?: Period) => ({ value: period?.[1] })}
+          normalize={(date?: string) => (date ? [date, date] : undefined)}
+        >
+          <FieldInput dataType="date" />
+        </Field>
+      )}
       {views.length > 1 && (
         <Field name="view" label={t('analysis.viewBy')}>
           <Select options={views.map(optionOf)} onChange={fit} />
@@ -43,12 +57,19 @@ export function AnalysisFields({ report }: { report: AnalysisReport }) {
           <Select allowClear placeholder={t('analysis.noGroup')} options={groups.map(optionOf)} />
         </Field>
       )}
-      <Field name="mode" label={t('analysis.show')}>
-        <Select
-          options={modesOf(report).map((value) => ({ value, label: t(`analysis.${value}`) }))}
-          onChange={fit}
-        />
-      </Field>
+      {modes.length > 1 && (
+        <Field name="mode" label={t('analysis.show')}>
+          <Select
+            options={modes.map((value) => ({ value, label: t(`analysis.${value}`) }))}
+            onChange={fit}
+          />
+        </Field>
+      )}
+      {report.hasUnsold && mode === 'details' && (
+        <Field name="withUnsold" label={t('analysis.withUnsold')}>
+          <FieldInput dataType="boolean" />
+        </Field>
+      )}
       {filtersOf(report, { view, mode }).map((filter) => (
         <FilterField
           key={filter}

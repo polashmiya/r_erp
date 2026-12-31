@@ -1,6 +1,6 @@
 import { paths } from '@/config/paths';
 import { date, documentNo, money, price, profitShares, quantity, stock, text } from '../columns';
-import { ANALYSIS_API, PURCHASE_RECEIVED_LOCATION } from '../constants';
+import { ANALYSIS_API } from '../constants';
 import type { AnalysisReport } from '../types';
 import { purchaseViews } from './purchase';
 
@@ -9,7 +9,6 @@ const shares = profitShares('NetPayable', 'SalesAmount');
 export const purchaseReceived: AnalysisReport = {
   ...purchaseViews,
   key: 'received',
-  location: PURCHASE_RECEIVED_LOCATION,
   fileName: 'PurchaseReceived',
   url: ANALYSIS_API.received,
   documents: {

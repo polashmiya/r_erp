@@ -1,6 +1,6 @@
 import { paths } from '@/config/paths';
 import { date, money, price, quantity, text } from '../columns';
-import { ANALYSIS_API, PURCHASE_RETURNED_LOCATION } from '../constants';
+import { ANALYSIS_API } from '../constants';
 import type { AnalysisColumn, AnalysisReport } from '../types';
 import { purchaseViews } from './purchase';
 
@@ -16,7 +16,6 @@ const amountColumns: AnalysisColumn[] = [
 export const purchaseReturned: AnalysisReport = {
   ...purchaseViews,
   key: 'returned',
-  location: PURCHASE_RETURNED_LOCATION,
   fileName: 'PurchaseReturn',
   url: ANALYSIS_API.returned,
   documents: {

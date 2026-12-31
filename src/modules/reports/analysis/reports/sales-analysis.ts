@@ -1,5 +1,5 @@
 import { money, percent, quantity, shareOf } from '../columns';
-import { ANALYSIS_API, SALES_ANALYSIS_LOCATION } from '../constants';
+import { ANALYSIS_API } from '../constants';
 import type { AnalysisReport } from '../types';
 import { salesRow, salesViews, soldItemColumns } from './sales';
 
@@ -17,7 +17,6 @@ const amountColumns = [
 export const salesAnalysis: AnalysisReport = {
   ...salesViews,
   key: 'sales',
-  location: SALES_ANALYSIS_LOCATION,
   fileName: 'SalesAnalysis',
   url: ANALYSIS_API.sales,
   toRow: salesRow,

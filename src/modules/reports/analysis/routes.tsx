@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router';
 import { lazyPage } from '@/shared/utils';
 import {
+  DISCOUNT_LOCATION,
   ITEM_DISPOSAL_LOCATION,
   PROFIT_LOSS_LOCATION,
   PURCHASE_RECEIVED_LOCATION,
@@ -47,5 +48,10 @@ export const analysisRoutes: RouteObject[] = [
     path: PROFIT_LOSS_LOCATION,
     handle: { feature: PROFIT_LOSS_LOCATION },
     lazy: lazyPage(pages, 'ProfitLossPage'),
+  },
+  {
+    path: DISCOUNT_LOCATION,
+    handle: { feature: DISCOUNT_LOCATION },
+    lazy: lazyPage(pages, 'DiscountPage'),
   },
 ];

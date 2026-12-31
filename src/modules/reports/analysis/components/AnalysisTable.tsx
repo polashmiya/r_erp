@@ -16,8 +16,6 @@ import type {
 } from '../types';
 import { useAnalysisSheet } from './useAnalysisSheet';
 
-const tableKey = (column: AnalysisColumn) => (isDate(column) ? 'date' : column.field);
-
 export function AnalysisTable({
   report,
   values,
@@ -42,7 +40,9 @@ export function AnalysisTable({
   const { rows, total } = data ?? { rows: [], total: 0 };
   const { page, pageSize } = paging;
   const { columns, facts, lines, sums, textOf } = sheetOf(values, rows, (page - 1) * pageSize);
-  const isPaged = values.mode === 'summary' || values.mode === 'details';
+  const dateField = columns.find(isDate)?.field;
+  const tableKey = ({ field }: AnalysisColumn) => (field === dateField ? 'date' : field);
+  const isPaged = values.mode !== 'months' && values.mode !== 'movement';
   const isWhole = !isPaged || total <= pageSize;
   const allPages = isWhole
     ? []
@@ -59,10 +59,11 @@ export function AnalysisTable({
   const cellOf = (column: AnalysisColumn, line: AnalysisLine) => {
     const value = textOf(column, line);
     if (line.kind !== 'row') return value;
-    const documentId = column.documentId && line.row[column.documentId];
+    const viewPath = report.documents?.viewPath;
+    const documentId = viewPath && column.documentId && line.row[column.documentId];
     if (documentId)
       return (
-        <Link to={`${report.documents!.viewPath}?id=${documentId}`} target="_blank" rel="opener">
+        <Link to={`${viewPath}?id=${documentId}`} target="_blank" rel="opener">
           {value}
         </Link>
       );

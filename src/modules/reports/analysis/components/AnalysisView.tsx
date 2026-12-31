@@ -1,5 +1,5 @@
 import { Form } from 'antd';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReportPage } from '@/kits/reports';
 import { useAnalysis } from '../api';
@@ -13,7 +13,15 @@ import { AnalysisTable } from './AnalysisTable';
 import { ProfitStatement, ProfitStatementPrint } from './ProfitStatement';
 import { useAnalysisOutput } from './useAnalysisOutput';
 
-export function AnalysisView({ report }: { report: AnalysisReport }) {
+export function AnalysisView({
+  report,
+  title,
+  tabs,
+}: {
+  report: AnalysisReport;
+  title?: string;
+  tabs?: ReactNode;
+}) {
   const { t } = useTranslation();
   const [form] = Form.useForm<AnalysisValues>();
   const [initialValues] = useState(() => newAnalysisValues(report));
@@ -33,7 +41,8 @@ export function AnalysisView({ report }: { report: AnalysisReport }) {
   return (
     <>
       <ReportPage<AnalysisValues>
-        title={t(`analysis.${report.key}.title`)}
+        title={title ?? t(`analysis.${report.key}.title`)}
+        tabs={tabs}
         subtitle={t(`analysis.${report.key}.subtitle`)}
         form={form}
         initialValues={initialValues}
@@ -62,12 +71,15 @@ export function AnalysisView({ report }: { report: AnalysisReport }) {
             loading={isFetching}
             paging={paging}
             onPagingChange={setPaging}
-            onDrill={(row) =>
-              setTarget({
-                ids: idsOfRow(report, values, row),
-                name: String(row.DimName).trim(),
-                values,
-              })
+            onDrill={
+              report.isSummaryOnly
+                ? undefined
+                : (row) =>
+                    setTarget({
+                      ids: idsOfRow(report, values, row),
+                      name: String(row.DimName).trim(),
+                      values,
+                    })
             }
           />
         )}

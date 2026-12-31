@@ -10,7 +10,7 @@ import {
   singleFilterOf,
   viewsOf,
 } from './columns';
-import { ANY_MAX, ANY_MIN, FILTER_KEYS, PLACE_FILTERS } from './constants';
+import { ANY_MAX, ANY_MIN, COMMON_FILTERS, FILTER_KEYS, PLACE_FILTERS } from './constants';
 import type {
   AnalysisMode,
   AnalysisPaging,
@@ -51,14 +51,23 @@ export const endingOn = (date: string): Period => {
   ];
 };
 
+export function spanOf(from: string, until: string, current?: Period): Period {
+  const today = dayjs().format(API_DATE_FORMAT);
+  const days = [from, until].map((date) => dayjs(date).format(API_DATE_FORMAT));
+  const [first, last] = days.map((day) => (day < today ? day : today)) as Period;
+  if (!current) return [first, last];
+  return [first < current[0] ? first : current[0], last > current[1] ? last : current[1]];
+}
+
 export function usedValues(report: AnalysisReport, values: AnalysisValues): AnalysisValues {
-  const { period, view, mode, group, measure, min, max } = values;
+  const { period, view, mode, group, measure, min, max, withUnsold } = values;
   return {
     period,
     view,
     mode,
     ...(group && { group }),
     ...(measure && { measure, min, max }),
+    ...(mode === 'details' && withUnsold && { withUnsold }),
     ...pick(values, filtersOf(report, values)),
   };
 }
@@ -86,11 +95,21 @@ export const drillValues = (
 
 export function toAnalysisRequest(
   report: AnalysisReport,
-  { period: [fromDate, toDate], view, group, mode, measure, min, max, ...filters }: AnalysisValues,
+  {
+    period: [fromDate, toDate],
+    view,
+    group,
+    mode,
+    measure,
+    min,
+    max,
+    withUnsold,
+    ...filters
+  }: AnalysisValues,
   { page, pageSize }: AnalysisPaging,
 ) {
   if (mode === 'movement') return { adjustmentId: filters.documentIds?.[0], fromDate, toDate };
-  const { documents, noIds = '', viewParam = 'viewByTypeId' } = report;
+  const { documents, noIds = '', viewParam = 'viewByTypeId', reportTypeId } = report;
   const paramOf = (key: FilterKey) => (key === 'documentIds' && documents?.param) || key;
   const idOf = (ids?: AnalysisReport['views'], dimension?: Dimension) =>
     (dimension && ids?.[dimension]) ?? 0;
@@ -104,7 +123,7 @@ export function toAnalysisRequest(
       toDate,
     };
   return {
-    ...idsOf(report.filters ?? FILTER_KEYS),
+    ...idsOf(report.filters ?? COMMON_FILTERS),
     [viewParam]: idOf(report.views, view),
     groupByTypeId: idOf(report.groups, group),
     filterByTypeId: measure ?? 0,
@@ -112,7 +131,8 @@ export function toAnalysisRequest(
     filterByMaxValue: (measure && max) ?? ANY_MAX,
     fromDate,
     toDate,
-    isDetails: mode === 'details',
+    ...(reportTypeId && { reportTypeId, asOnDate: toDate, includeNonSalesItems: !!withUnsold }),
+    isDetails: mode !== 'summary',
     pageNumber: page,
     pageSize,
   };

@@ -1,5 +1,5 @@
 import { money, profitOf, profitShares, quantity } from '../columns';
-import { ANALYSIS_API, PROFIT_LOSS_LOCATION } from '../constants';
+import { ANALYSIS_API } from '../constants';
 import type { AnalysisReport } from '../types';
 import { salesRow, salesViews, soldItemColumns } from './sales';
 
@@ -18,7 +18,6 @@ const amountColumns = [
 export const profitLoss: AnalysisReport = {
   ...salesViews,
   key: 'profit',
-  location: PROFIT_LOSS_LOCATION,
   fileName: 'NetProfitLoss',
   url: ANALYSIS_API.profit,
   hasStatement: true,
