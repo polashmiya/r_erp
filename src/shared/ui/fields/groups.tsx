@@ -17,7 +17,10 @@ export function FieldSection({
 }) {
   const fields = <FieldGrid columns={columns}>{children}</FieldGrid>;
   return usePhoneForm() ? (
-    fields
+    <>
+      {description && <p className="erp-joined__hint">{description}</p>}
+      {fields}
+    </>
   ) : (
     <DetailSection title={title} description={description}>
       {fields}

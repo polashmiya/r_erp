@@ -4,6 +4,7 @@ import type { ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
+import { ActionSheet } from '@/shared/ui/overlays/ActionSheet';
 import { TotalList, type TotalRow } from '@/shared/ui/data-display/TotalList';
 import { FormCards, type FormSection } from './FormCards';
 
@@ -176,6 +177,7 @@ export function FormBar({
   totals,
   short,
   tabbed,
+  more,
   problems,
   problem,
   onProblem,
@@ -185,6 +187,7 @@ export function FormBar({
   totals: TotalRow[];
   short: boolean;
   tabbed?: boolean;
+  more: ActionItem[];
   problems: FormProblem[];
   problem?: string;
   onProblem: (field: string) => void;
@@ -213,7 +216,10 @@ export function FormBar({
         </div>
       )}
       {!tabbed && <TotalList rows={shown} className="erp-sums" />}
-      <ActionGroup actions={actions} className="erp-fbar__actions" />
+      <div className="erp-fbar__actions">
+        {more.length > 0 && <ActionSheet title={t('common.moreActions')} actions={more} />}
+        <ActionGroup actions={actions} />
+      </div>
     </div>
   );
 }

@@ -89,6 +89,7 @@ export function useGrnLayout(chosen: GrnLine[], returnDate: string | null) {
               text: t('purchaseReturn.max'),
               label: t('purchaseReturn.maxHint'),
               patch: { Qty: maxReturnQty(line, chosen) },
+              isAction: true,
             },
           }),
         },

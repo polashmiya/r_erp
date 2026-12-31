@@ -17,7 +17,7 @@ export interface LineInput<Line> {
   status?: 'error' | 'warning';
   placeholder?: string;
   suffix?: ReactNode;
-  unit?: { text: ReactNode; label: string; patch: Partial<Line> };
+  unit?: { text: ReactNode; label: string; patch: Partial<Line>; isAction?: boolean };
 }
 
 export type LineColumnSize = 'type' | 'qty' | 'money' | 'amount' | 'pay' | 'item';
@@ -29,6 +29,7 @@ export interface LineColumn<Line> {
   input?: (line: Line) => LineInput<Line> | null;
   editor?: (line: Line, change: (patch: Partial<Line>) => void) => ReactNode;
   value?: (line: Line) => ReactNode;
+  brief?: (line: Line) => ReactNode;
   note?: (line: Line) => ReactNode;
   isNumber?: boolean;
   isQty?: boolean;

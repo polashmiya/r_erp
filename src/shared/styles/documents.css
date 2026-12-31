@@ -129,6 +129,8 @@
 }
 
 .erp-fbar__actions {
+  display: flex;
+  gap: var(--erp-space-sm);
   margin-inline-start: auto;
 }
 
@@ -258,12 +260,25 @@
 }
 
 .erp-fbar.is-tabbed > .erp-fbar__actions {
+  margin: 0;
+  padding: var(--erp-space-sm) var(--erp-space-md);
+}
+
+.erp-fbar.is-tabbed .erp-action-group {
+  flex: 1 1 0;
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
   gap: var(--erp-space-sm);
-  margin: 0;
-  padding: var(--erp-space-sm) var(--erp-space-md);
+}
+
+.erp-fbar.is-tabbed .erp-contents > .ant-btn {
+  width: var(--erp-control-lg);
+}
+
+.erp-joined__hint {
+  margin: 0 0 var(--erp-space-md);
+  color: var(--erp-text-muted);
 }
 
 .erp-fproblems {
@@ -567,21 +582,31 @@
   cursor: pointer;
 }
 
-.erp-brief :is(th, td).erp-brief__actions {
+.erp-brief :is(th, td).erp-brief__fixed {
   position: sticky;
   inset-inline-end: 0;
   z-index: 1;
   border-inline-start: 1px solid var(--erp-table-line);
+}
+
+.erp-brief :is(th, td).is-center {
   text-align: center;
 }
 
-.erp-brief td.erp-brief__actions {
+.erp-brief .erp-line__note {
+  width: 0;
+  min-width: 100%;
+  padding-bottom: var(--erp-space-xs);
+  white-space: normal;
+}
+
+.erp-brief td.erp-brief__fixed {
   background: var(--erp-surface);
 }
 
 .erp-brief__item {
   width: 100%;
-  height: 100%;
+  min-height: var(--erp-control-sm);
   padding: 0;
   border: 0;
   background: none;

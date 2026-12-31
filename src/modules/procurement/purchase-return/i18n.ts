@@ -16,7 +16,7 @@ export const purchaseReturnResources: AppResources = {
     'purchaseReturn.notFound': 'Purchase return not found',
     'purchaseReturn.sectionDetails': 'Return details',
     'purchaseReturn.lockedHint':
-      'Supplier, branch and warehouse can be changed when nothing is chosen below.',
+      'Supplier, branch and warehouse can be changed when no item is chosen.',
     'purchaseReturn.colCode': 'Return no.',
     'purchaseReturn.type': 'Type',
     'purchaseReturn.type_WithRef': 'With GRN',
@@ -95,7 +95,7 @@ export const purchaseReturnResources: AppResources = {
     'purchaseReturn.withoutGrnHint': 'স্টক থেকে পণ্য বেছে দাম লিখুন',
     'purchaseReturn.notFound': 'ক্রয় ফেরতটি পাওয়া যায়নি',
     'purchaseReturn.sectionDetails': 'ফেরতের তথ্য',
-    'purchaseReturn.lockedHint': 'নিচে কিছু বাছাই করা না থাকলে সাপ্লায়ার, শাখা ও গুদাম বদলানো যাবে।',
+    'purchaseReturn.lockedHint': 'কোনো পণ্য বাছাই করা না থাকলে সাপ্লায়ার, শাখা ও গুদাম বদলানো যাবে।',
     'purchaseReturn.colCode': 'ফেরত নম্বর',
     'purchaseReturn.type': 'ধরন',
     'purchaseReturn.type_WithRef': 'GRN সহ',

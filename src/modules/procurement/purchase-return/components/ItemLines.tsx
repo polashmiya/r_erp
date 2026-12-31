@@ -32,7 +32,7 @@ export function ItemLines({
 
   return (
     <div className="erp-stack">
-      <ItemEntry<ReturnItemDto>
+      <ItemEntry<ReturnItemDto, ItemLine>
         ref={search}
         source={source}
         warehouseId={supplierId && warehouseId}
@@ -46,6 +46,7 @@ export function ItemLines({
             }),
           )
         }
+        maker={{ layout, toLine: toItemLine, onAdd: (line) => add([line]) }}
       />
       <LineTable {...table} onEnter={() => search.current?.focus()} />
     </div>

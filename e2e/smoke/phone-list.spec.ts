@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { PHONE } from '../support/phone';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 test.skip(!hasAccount, NEEDS_ACCOUNT);
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.use(PHONE);
 
 test('a list on a phone: header, tabs, filter sheet, sorting and row actions', async ({ page }) => {
   let calls = 0;

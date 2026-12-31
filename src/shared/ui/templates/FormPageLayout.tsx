@@ -34,6 +34,7 @@ export interface FormSubmitAction {
   validate?: 'all' | string[];
   hidden?: boolean;
   standalone?: boolean;
+  phoneButton?: boolean;
 }
 
 export interface FormPageLayoutProps<T> {
@@ -215,10 +216,11 @@ export function FormPageLayout<T extends object>({
   };
 
   const cancel: ActionItem = { key: 'cancel', label: t('common.cancel'), onClick: goBack };
+  const others = submitActions.filter(
+    (action) => action !== saveAction && !action.hidden && !action.standalone,
+  );
   const extra: ActionItem[] = [
-    ...submitActions
-      .filter((action) => action !== saveAction && !action.hidden && !action.standalone)
-      .map(toItem),
+    ...others.map(toItem),
     ...(draft
       ? [
           {
@@ -264,7 +266,8 @@ export function FormPageLayout<T extends object>({
     : cancelTo
       ? [{ ...cancel, variant: 'text' }]
       : [];
-  const otherItems = standalone.map((action) => ({
+  const beside = tabbed ? others.filter((action) => action.phoneButton) : [];
+  const otherItems = [...beside, ...standalone].map((action) => ({
     ...toItem(action),
     variant: action.variant,
     disabled: saving,
@@ -313,7 +316,7 @@ export function FormPageLayout<T extends object>({
         ) : (
           <FormCards sections={stepped && isLast ? [...part.sections, ...aside] : part.sections} />
         )}
-        {tabbed && isLast && !!part.count && (
+        {tabbed && !!part.count && (
           <TotalList rows={totals} className="erp-card erp-totals is-card" />
         )}
       </div>
@@ -384,6 +387,7 @@ export function FormPageLayout<T extends object>({
           totals={totals}
           short={phone}
           tabbed={tabbed}
+          more={tabbed ? others.filter((action) => !action.phoneButton).map(toItem) : []}
           problems={problems}
           problem={problem}
           onProblem={reveal}

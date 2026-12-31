@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActionGroup, AppIcon, BottomSheet, usePhoneForm } from '@/shared/ui';
 import { LineFields } from './LineFields';
+import { LineNotes } from './LineNotes';
 import { LinePairs } from './LinePairs';
 import type { LineHandlers, LineId, LineLayout } from './types';
 
@@ -75,7 +76,10 @@ export function LineSheet<Line>({
       {line && (
         <div className="erp-stack" key={openId}>
           {phoneForm ? (
-            <LinePairs layout={layout} line={line} onChange={onChange} />
+            <>
+              <LineNotes layout={layout} line={line} />
+              <LinePairs layout={layout} line={line} onChange={onChange} />
+            </>
           ) : (
             <LineFields layout={layout} columns={layout.columns} line={line} onChange={onChange} />
           )}

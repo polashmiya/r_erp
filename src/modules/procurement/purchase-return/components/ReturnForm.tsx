@@ -141,6 +141,7 @@ export function ReturnForm({
         [t('document.sectionItems'), formatQuantity(lineCount)],
         ...totalRows(t, totals, vatMode),
       ])}
+      phoneTabs
       steps={[
         {
           key: 'details',
@@ -165,6 +166,7 @@ export function ReturnForm({
           label: t('document.sectionItems'),
           fields: [withGrn ? 'GrnLines' : 'ItemLines'],
           summary: t('document.itemCount', { count: lineCount }),
+          count: lineCount,
           sections: [
             {
               key: 'items',
@@ -210,12 +212,14 @@ export function ReturnForm({
         {
           key: 'review',
           label: t('common.review'),
+          inTab: 'details',
           sections: [
             {
               key: 'notes',
               content: (
                 <FieldSection title={t('document.sectionNotes')} columns={2}>
                   <Field
+                    wide
                     name="Remarks"
                     label={t('document.remarks')}
                     rules={withGrn ? undefined : required('document.remarks', true)}

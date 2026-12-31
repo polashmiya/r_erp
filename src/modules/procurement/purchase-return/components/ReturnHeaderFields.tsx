@@ -1,4 +1,4 @@
-import { Form, Input, Select } from 'antd';
+import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
 import {
   DocumentDateField,
@@ -6,9 +6,8 @@ import {
   SupplierSelect,
   useRequired,
   VAT_MODES,
-  type VatMode,
 } from '@/kits/documents';
-import { Field, FieldSection } from '@/shared/ui';
+import { AppSelect, Field, FieldSection } from '@/shared/ui';
 import { REASON_MAX } from '../constants';
 import type { PurchaseReturnHeaderDto, ReturnFormValues } from '../types';
 
@@ -32,14 +31,19 @@ export function ReturnHeaderFields({
       description={locked && t('purchaseReturn.lockedHint')}
       columns={4}
     >
-      <Field name="SupplierId" label={t('document.supplier')} rules={required('document.supplier')}>
+      <Field
+        wide
+        name="SupplierId"
+        label={t('document.supplier')}
+        rules={required('document.supplier')}
+      >
         <SupplierSelect savedName={saved?.SupplierName} disabled={locked} onPick={forgetLines} />
       </Field>
       <DocumentDateField />
       <LocationFields saved={saved} disabled={locked} onChange={forgetLines} />
       {!withGrn && (
         <Field name="VatMode" label={t('document.vatMode')}>
-          <Select<VatMode>
+          <AppSelect
             options={VAT_MODES.map((mode) => ({
               value: mode,
               label: t(`document.vatMode_${mode}`),

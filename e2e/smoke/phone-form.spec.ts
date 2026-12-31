@@ -1,39 +1,25 @@
 import { expect as baseExpect, test } from '@playwright/test';
+import { fake, PHONE, phoneForm } from '../support/phone';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
 
-const FINAL = /\/Purchase\/(SavePurchaseReceive|ReceivePurchaseReceiveDraft)$/;
 const FAKE_ID = 999999999;
 
 test.skip(!hasAccount, NEEDS_ACCOUNT);
 test.slow();
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.use(PHONE);
 
-test('a form on a phone: tabs, sheets, the item table and the error bar', async ({ page }) => {
-  const sheets = page.locator('.erp-sheet:visible');
-  const sheet = sheets.last();
-  const tab = (name: RegExp) => page.locator('.erp-ftabs').getByRole('button', { name });
-  const problems = page.locator('.erp-fbar').getByRole('alert');
-  const rows = page.locator('.erp-brief tbody tr');
-
-  const choose = async (label: string, option: string | RegExp = '') => {
-    const open = await sheets.count();
-    await page.getByRole('combobox', { name: label }).last().click();
-    const found = page.getByRole('option').filter({ hasText: option }).first();
-    await expect(found).toBeVisible();
-    await found.click();
-    await expect(sheets).toHaveCount(open);
-  };
-
-  const data = {
+test('Purchase Receive on a phone: tabs, sheets, the item table and the error bar', async ({
+  page,
+}) => {
+  const { sheet, tab, problems, rows, choose, closeSheet } = phoneForm(page);
+  const FINAL = /\/Purchase\/(SavePurchaseReceive|ReceivePurchaseReceiveDraft)$/;
+  await fake(page, FINAL, {
     PurchaseReceiveId: FAKE_ID,
     PurchaseReceiveCode: 'GRN-ZZT',
     Status: 'Received',
-  };
-  await page
-    .context()
-    .route(FINAL, (route) => route.fulfill({ json: { success: true, message: '', data } }));
+  });
   await page.context().route(/\/Purchase\/SavePurchaseReceiveDraft$/, (route) => route.abort());
   await signIn(page);
   await page.goto('/Procurement/PurchaseReceiveCreate');
@@ -69,8 +55,7 @@ test('a form on a phone: tabs, sheets, the item table and the error bar', async 
     await sheet.getByLabel(/^Unit cost/).fill('50');
     await sheet.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(sheet.getByRole('status')).toContainText('added');
-    await sheet.getByRole('button', { name: 'Done' }).click();
-    await expect(sheets).toHaveCount(0);
+    await closeSheet();
     await expect(tab(/^Items \(1\)/)).toBeVisible();
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('150.00');
@@ -80,7 +65,7 @@ test('a form on a phone: tabs, sheets, the item table and the error bar', async 
   await test.step('a tap on a row opens it for editing', async () => {
     await rows.first().getByRole('button').first().click();
     await sheet.getByLabel(/^Qty/).fill('4');
-    await sheet.getByRole('button', { name: 'Done' }).click();
+    await closeSheet();
     await expect(rows.first()).toContainText('200.00');
   });
 
@@ -95,5 +80,76 @@ test('a form on a phone: tabs, sheets, the item table and the error bar', async 
       Items: [{ Qty: 4, CostPrice: 50 }],
     });
     await expect(page).toHaveURL(new RegExp(`PurchaseReceiveView\\?id=${FAKE_ID}`));
+  });
+});
+
+test('Purchase Return on a phone: choose the qty of a GRN line, or add an item', async ({
+  page,
+}) => {
+  const { sheet, tab, problems, rows, button, choose, closeSheet } = phoneForm(page);
+  const SAVE = /\/Purchase\/SavePurchaseReturn$/;
+  const line = {
+    PurchaseReceiveId: 7,
+    GrnCode: 'GRN-ZZT-7',
+    GrnDate: '2026-01-02T00:00:00',
+    GrnVatMode: 0,
+    ItemId: 11,
+    ItemCode: 'ZZT-11',
+    ItemName: 'ZZT soap',
+    UomName: 'PCS',
+    IsFree: false,
+    ReceivedQty: 10,
+    ReturnableQty: 8,
+    CurrentStock: 9,
+    PendingReturnQty: 0,
+    MaxReturnQty: 8,
+    CostPrice: 100,
+    SalePrice: 150,
+    GrnLineDiscount: 0,
+    GrnLineVat: 0,
+    GrnLineOtherCost: 0,
+  };
+  await fake(page, SAVE, { PurchaseReturnId: FAKE_ID, PurchaseReturnCode: 'RET-ZZT' });
+  await fake(page, /\/GetPurchaseReturnableLines\?/, [line]);
+  await signIn(page);
+
+  await test.step('with a GRN the lines are there and a tap sets the qty', async () => {
+    await page.goto('/Procurement/PurchaseReturnCreate');
+    for (const label of ['Supplier', 'Branch', 'Warehouse']) await choose(label);
+    await button('Save').click();
+    await expect(problems).toContainText('Enter a return qty on at least one line');
+    await expect(tab(/^Items/)).toHaveAttribute('aria-current', 'true');
+    await rows.first().click();
+    await sheet
+      .getByLabel(/^Return qty/)
+      .first()
+      .fill('9');
+    await expect(sheet).toContainText('Only 8 can still be returned');
+    await sheet
+      .getByLabel(/^Return qty/)
+      .first()
+      .fill('3');
+    await closeSheet();
+    await expect(rows.first()).toContainText('3');
+    await expect(tab(/^Items \(1\)/)).toBeVisible();
+    await expect(page.locator('.erp-totals')).toContainText('300.00');
+  });
+
+  await test.step('Save sends the chosen line', async () => {
+    const sent = page.waitForRequest(SAVE);
+    await button('Save').click();
+    expect((await sent).postDataJSON().Items).toMatchObject([{ ItemId: 11, Qty: 3 }]);
+  });
+
+  await test.step('without a GRN an item is added in the sheet', async () => {
+    await page.goto('/Procurement/PurchaseReturnCreateWithoutRef');
+    for (const label of ['Supplier', 'Branch', 'Warehouse']) await choose(label);
+    await tab(/^Items/).click();
+    await page.getByRole('button', { name: 'Add item' }).click();
+    await choose('Item');
+    await sheet.getByLabel(/^Return qty/).fill('1');
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+    await closeSheet();
+    await expect(rows).toHaveCount(1);
   });
 });
