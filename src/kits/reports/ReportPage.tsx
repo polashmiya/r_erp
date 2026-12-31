@@ -90,6 +90,7 @@ export function ReportPage<Values extends object>({
         <Form<Values>
           form={form}
           layout="vertical"
+          className="erp-form"
           initialValues={initialValues}
           onFinish={() => report.view(form.getFieldsValue(true) as Values)}
         >

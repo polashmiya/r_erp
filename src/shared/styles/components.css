@@ -745,7 +745,6 @@ button.erp-tree {
 
 .erp-report__filters {
   flex: 0 0 auto;
-  padding-bottom: 0;
 }
 
 .erp-report__filters ~ .erp-table.is-fill {
@@ -756,6 +755,7 @@ button.erp-tree {
 .erp-report__actions {
   grid-column: -2 / -1;
   align-self: end;
+  padding-top: var(--erp-space-sm);
   text-align: end;
 }
 
