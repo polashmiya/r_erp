@@ -1,4 +1,15 @@
-export { BarLineChart, ChartLegend } from './BarLineChart';
-export type { BarLineChartProps, BarLinePoint } from './BarLineChart';
+export { ChartCard } from './ChartCard';
+export type { ChartCardProps } from './ChartCard';
+export { ChartLegend } from './ChartTip';
+export type { ChartKey } from './ChartTip';
+export { chartColors, chartHue, chartShade } from './colors';
+export { ColumnChart } from './ColumnChart';
+export type { ColumnChartProps, ColumnSeries } from './ColumnChart';
+export { Heatmap } from './Heatmap';
+export type { HeatmapProps } from './Heatmap';
+export { SegmentBar } from './SegmentBar';
+export type { SegmentBarProps, SegmentItem } from './SegmentBar';
 export { Sparkline } from './Sparkline';
 export type { SparklineProps } from './Sparkline';
+export { TrendChart } from './TrendChart';
+export type { TrendChartProps, TrendSeries } from './TrendChart';

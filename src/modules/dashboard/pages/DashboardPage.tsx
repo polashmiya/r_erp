@@ -1,14 +1,15 @@
+import { Segmented } from 'antd';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { useMe, useSessionStore } from '@/shared/session';
-import {
-  DescriptionList,
-  EmptyState,
-  MenuIcon,
-  PageContainer,
-  SectionCard,
-  useGreeting,
-} from '@/shared/ui';
+import { PageContainer, StatusTag, useGreeting } from '@/shared/ui';
+import { KpiGrid } from '../components/KpiGrid';
+import { ModulesCard, UnitCard } from '../components/ModulesCard';
+import { CashFlow, PaymentMethods, SalesAndPurchases, SalesTrend } from '../components/SalesCharts';
+import { Branches, BusyHours, Categories, TopItems } from '../components/SalesDetails';
+import { SalesHero } from '../components/SalesHero';
+import { Approvals, Dues, LatestActivity, LowStock, StockHealth } from '../components/StockAndDues';
+import { PERIODS, sampleOf, type Period } from '../sample';
 import '../dashboard.css';
 
 export function DashboardPage() {
@@ -16,64 +17,42 @@ export function DashboardPage() {
   const greeting = useGreeting();
   const me = useMe();
   const unit = useSessionStore((s) => s.unit);
-  const menu = useSessionStore((s) => s.menu);
-
-  const modules = menu
-    .map((module) => ({
-      module,
-      features: module.SubModules.flatMap((sub) => sub.Features).filter((f) => f.IsView > 0),
-    }))
-    .filter((entry) => entry.features.length > 0);
+  const [period, setPeriod] = useState<Period>('month');
+  const data = sampleOf(period);
 
   return (
     <PageContainer
       title={t('dashboard.greeting', { greeting, name: me?.UserFirstName || me?.UserLoginId })}
       subTitle={unit && t('dashboard.workingIn', { unit: unit.name })}
-    >
-      <SectionCard>
-        <DescriptionList
-          columns={4}
-          items={[
-            { key: 'unit', label: t('dashboard.unit'), value: unit?.name },
-            { key: 'account', label: t('dashboard.account'), value: unit?.accountName },
-            { key: 'role', label: t('dashboard.role'), value: me?.RoleName },
-            { key: 'address', label: t('dashboard.address'), value: unit?.address },
-          ]}
+      tags={<StatusTag tone="warning">{t('dashboard.sample')}</StatusTag>}
+      extra={
+        <Segmented<Period>
+          className="erp-tabs dash-period"
+          value={period}
+          onChange={setPeriod}
+          options={PERIODS.map((value) => ({ value, label: t(`dashboard.period_${value}`) }))}
         />
-      </SectionCard>
-      <SectionCard title={t('dashboard.modules')}>
-        {modules.length === 0 ? (
-          <EmptyState
-            title={t('dashboard.noModulesTitle')}
-            description={t('dashboard.noModulesText')}
-          />
-        ) : (
-          <div className="dash-modules">
-            {modules.map(({ module, features }) => (
-              <div key={module.ModuleID}>
-                <div className="dash-module__head">
-                  <span className="dash-module__icon">
-                    <MenuIcon name={module.ModuleIcon} />
-                  </span>
-                  <span>
-                    <div className="dash-module__name">{module.ModuleName}</div>
-                    <div className="dash-module__count">
-                      {t('dashboard.screens', { count: features.length })}
-                    </div>
-                  </span>
-                </div>
-                <ul className="dash-module__links">
-                  {features.map((feature) => (
-                    <li key={feature.FeatureID}>
-                      <Link to={feature.FeatureLocation}>{feature.FeatureName}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        )}
-      </SectionCard>
+      }
+    >
+      <div className="dash-grid">
+        <SalesHero data={data} period={period} />
+        <KpiGrid kpis={data.kpis} />
+        <SalesTrend data={data} period={period} />
+        <PaymentMethods data={data} />
+        <SalesAndPurchases />
+        <CashFlow data={data} period={period} />
+        <BusyHours />
+        <Categories data={data} />
+        <Branches data={data} />
+        <TopItems data={data} />
+        <StockHealth />
+        <LowStock />
+        <Dues />
+        <Approvals />
+        <LatestActivity />
+      </div>
+      <ModulesCard />
+      <UnitCard />
     </PageContainer>
   );
 }

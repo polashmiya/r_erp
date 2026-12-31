@@ -28,7 +28,10 @@ What works today:
 - Sidebar menu from `/Account/Menu`, Remix icon names mapped to Hugeicons.
 - Screens outside the user's menu show Access Denied. Form and details pages follow the permission
   of their list screen.
-- Dashboard built from the menu, profile page (photo, account, theme, language, password).
+- Dashboard with charts for sales, purchase, stock and dues. **Its numbers are samples** until the
+  server has an endpoint (owner's choice, 31 December 2026). All of them are in
+  `src/modules/dashboard/sample.ts`; the page says "Sample data".
+- Profile page (photo, account, theme, language, password).
 - Light and dark, English and Bangla, desktop and phone.
 - The screens in the table below. They share one look, set by **Unit of Measurement**
   (`/SystemSetup/UnitOfMeasurement/Index`): client-side list with SL, name (initials tile), code
@@ -325,7 +328,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 
 - Purchase Order and POS Policy Setup: in the menu, but the server answers 404.
 - E-commerce admin: 18 pages in the old code; the three tried on the test server answer 404.
-- Charts on the dashboard: the old ones show made-up numbers and there is no endpoint for them.
+- Real numbers on the dashboard: there is no endpoint for them.
 - Customer import, and adding users to many POS counters at once.
 - A POS sales screen: the old app's menu has none.
 
@@ -396,6 +399,9 @@ Change a look or a behaviour in the shared piece below and every screen follows.
 | View page of a document with item lines                   | `DocumentDetailsPage` in `src/kits/documents`                                     |
 | Item lines: table, side panel, keyboard, undo             | `src/kits/documents/lines`; a screen only describes its columns in a `LineLayout` |
 | Adding items: search, browse, scan, paste from Excel      | `src/kits/documents/entry`; a screen only describes its items in an `ItemSource`  |
+| Phone: a report row, a view popup, the pager              | `CardList` (row sheet), `AppModal`, `DataTable`                                   |
+| How many buttons a document row shows                     | `foldActions`, `ROW_ACTION_MAX` and `ROW_ACTION_MAIN` in `src/shared/ui/table`    |
+| Charts: line, column, bar, heatmap, chart or table switch | `src/shared/ui/charts`; colours are `chartHues` in `design-tokens.ts`             |
 | Styles of all of the above                                | `src/shared/styles/documents.css`                                                 |
 
 - On a phone every list is rows without gaps (`CardList`): title and two facts at the start, the
@@ -404,6 +410,11 @@ Change a look or a behaviour in the shared piece below and every screen follows.
 - Above the rows on a phone: the title with `⋮` and `+`, search with a sort button, status tabs and
   one filter line. The line opens a sheet with all filters and one View button. `⋮` of a row opens
   its actions in a sheet with the row's own title.
+- On a phone a tap on a report row opens a sheet with every column of that row. A view popup fills
+  the screen; it shows two buttons and keeps the rest behind `⋮`. A dropdown sheet has "Find" only
+  from 8 options.
+- A document row with more than three buttons shows View and Edit (or Approve); the rest is behind `⋮`. Master
+  lists keep all their buttons.
 - A filter or a search text is sent only after View or Enter. Until then the changed chips are
   dashed and the list is faded. Saved filters, Clear all and the status tabs apply at once.
 - The item search and the barcode scan answer while typing.

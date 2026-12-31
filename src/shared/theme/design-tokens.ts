@@ -114,7 +114,7 @@ export const surfaces: Record<ThemeMode, Record<string, string>> = {
     fieldDisabled: '#E9ECEF',
     fieldDisabledText: '#495057',
     chartBar: '#E3E6EB',
-    chartBarHover: '#CFD4DC',
+    chartPast: '#A7B0BE',
     tooltipBg: '#0E1320',
     tooltipText: '#FFFFFF',
     onPrimary: '#FFFFFF',
@@ -147,7 +147,7 @@ export const surfaces: Record<ThemeMode, Record<string, string>> = {
     fieldDisabled: 'rgba(255, 255, 255, 0.08)',
     fieldDisabledText: '#A3AAB6',
     chartBar: 'rgba(255, 255, 255, 0.14)',
-    chartBarHover: 'rgba(255, 255, 255, 0.24)',
+    chartPast: '#5B6472',
     tooltipBg: '#F3F4F6',
     tooltipText: '#0E1320',
     onPrimary: '#FFFFFF',
@@ -158,6 +158,11 @@ export const surfaces: Record<ThemeMode, Record<string, string>> = {
     scrollbar: 'rgba(255, 255, 255, 0.18)',
     rowHoverOverlay: 'rgba(255, 255, 255, 0.06)',
   },
+};
+
+export const chartHues: Record<ThemeMode, string[]> = {
+  light: ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC'],
+  dark: ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B'],
 };
 
 export const onBrand = {
@@ -259,6 +264,9 @@ const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}
 export function tokenVariables(mode: ThemeMode): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const [key, value] of Object.entries(surfaces[mode])) vars[`--erp-${kebab(key)}`] = value;
+  chartHues[mode].forEach((value, index) => {
+    vars[`--erp-chart-${index + 1}`] = value;
+  });
   for (const [tone, colors] of Object.entries(tones[mode])) {
     for (const [part, value] of Object.entries(colors)) vars[`--erp-tone-${tone}-${part}`] = value;
   }

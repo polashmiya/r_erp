@@ -5,6 +5,7 @@ export interface BarListItem {
   label: ReactNode;
   value: ReactNode;
   percent: number;
+  isDanger?: boolean;
 }
 
 export function BarList({ items, gap = 14 }: { items: BarListItem[]; gap?: number }) {
@@ -16,18 +17,24 @@ export function BarList({ items, gap = 14 }: { items: BarListItem[]; gap?: numbe
             <span className="erp-barlist__label">{item.label}</span>
             <span className="erp-barlist__value">{item.value}</span>
           </div>
-          <ProgressBar percent={item.percent} />
+          <ProgressBar percent={item.percent} isDanger={item.isDanger} />
         </div>
       ))}
     </div>
   );
 }
 
-export function ProgressBar({ percent, label }: { percent: number; label?: string }) {
+export interface ProgressBarProps {
+  percent: number;
+  label?: string;
+  isDanger?: boolean;
+}
+
+export function ProgressBar({ percent, label, isDanger = false }: ProgressBarProps) {
   const value = Math.max(0, Math.min(100, percent));
   return (
     <div
-      className="erp-progress"
+      className={`erp-progress${isDanger ? ' is-danger' : ''}`}
       role="progressbar"
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
