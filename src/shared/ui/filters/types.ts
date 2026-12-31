@@ -5,6 +5,7 @@ export interface FilterOption {
   value: string;
   label: ReactNode;
   detail?: ReactNode;
+  disabled?: boolean;
 }
 
 export interface FilterOptions {

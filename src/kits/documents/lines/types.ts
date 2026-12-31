@@ -30,6 +30,7 @@ export interface LineColumn<Line> {
   editor?: (line: Line, change: (patch: Partial<Line>) => void) => ReactNode;
   value?: (line: Line) => ReactNode;
   brief?: (line: Line) => ReactNode;
+  isFor?: (line: Line) => boolean;
   note?: (line: Line) => ReactNode;
   isNumber?: boolean;
   isQty?: boolean;
@@ -50,6 +51,9 @@ export interface LineLayout<Line> {
   columns: LineColumn<Line>[];
   actionsOf?: (line: Line) => RowAction[];
 }
+
+export const isShown = <Line>({ isFor }: LineColumn<Line>, lines: Line[]) =>
+  !isFor || lines.some(isFor);
 
 export type LinePatches<Line> = ReadonlyMap<LineId, Partial<Line>>;
 

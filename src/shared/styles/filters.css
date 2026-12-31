@@ -321,6 +321,11 @@
   font-weight: 500;
 }
 
+.erp-foptions__item:disabled {
+  color: var(--erp-text-muted);
+  cursor: not-allowed;
+}
+
 .erp-foptions__detail {
   display: block;
   color: var(--erp-text-muted);

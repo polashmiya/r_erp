@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { PHONE, phoneForm } from '../support/phone';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -258,5 +259,53 @@ test('Journal Entry with faked writes: rules, every kind of save, date change an
     expect((await deleted).SubLedgerHeaderId).toBeGreaterThan(0);
     await expect(toast(page)).toContainText('deleted');
     await expect(dialog(page)).toHaveCount(0);
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use(PHONE);
+
+  test('Journal Entry on a phone: accounts are added in a sheet', async ({ page }) => {
+    const { sheet, tab, problems, rows: accounts, button, choose, closeSheet } = phoneForm(page);
+    await page.context().route(VOUCHER_WRITES, (route) =>
+      route.fulfill({
+        json: { success: true, message: '', data: { Code: 'ZZT-1', JournalVoucherHeaderId: 9 } },
+      }),
+    );
+    await signIn(page);
+    await page.goto(CREATE_URL);
+    await button('Save').click();
+    await expect(problems).toContainText('1. Branch is required');
+    await choose('Branch');
+    await page.getByLabel('Narration').fill('ZZT journal');
+    await expect(problems).toContainText('1. Add at least one account');
+
+    const add = async (account: string) => {
+      await choose('Account', account, account);
+      await expect(sheet.getByRole('combobox', { name: 'Account' }).last()).toBeVisible();
+    };
+    await tab(/^Accounts/).click();
+    await page.getByRole('button', { name: 'Add account' }).click();
+    await expect(sheet.getByText('Partner')).toHaveCount(0);
+    await add('Accounts receivable');
+    await choose('Customer: Accounts receivable');
+    await sheet.getByLabel('Debit: Accounts receivable').fill('500');
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(sheet.getByRole('status')).toContainText('Accounts receivable added');
+    await add('Cash in hand');
+    await expect(sheet.getByLabel('Credit: Cash in hand')).toHaveValue('500.00');
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+    await closeSheet();
+    await expect(accounts).toHaveCount(2);
+    await expect(problems).toHaveCount(0);
+
+    const body = sent(page, 'CreateVoucherAdjustment');
+    await button('Save').click();
+    expect(await body).toMatchObject({
+      Rows: [
+        { ChartOfAccId: 3, IsDebit: true, Amount: 500 },
+        { ChartOfAccId: 1, IsDebit: false, Amount: 500 },
+      ],
+    });
   });
 });

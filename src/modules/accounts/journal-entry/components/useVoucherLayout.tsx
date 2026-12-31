@@ -2,12 +2,14 @@ import { Input } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LineColumn, LineLayout } from '@/kits/documents';
-import { useIsPhone } from '@/shared/hooks';
+import { usePhoneForm } from '@/shared/ui';
 import { AMOUNT_DECIMALS, TEXT_MAX } from '../constants';
 import { hasSides, partnerTypeOf } from '../lines';
 import type { VoucherLine, VoucherType } from '../types';
 import { HeadBalance } from './HeadBalance';
 import { PartnerCell } from './PartnerCell';
+
+const isPartner = (line: VoucherLine) => !!line.PartnerId || !!partnerTypeOf(line.ChartOfAccId);
 
 export function useVoucherLayout({
   type,
@@ -21,21 +23,16 @@ export function useVoucherLayout({
   date?: string;
 }) {
   const { t } = useTranslation();
-  const phone = useIsPhone();
+  const phoneForm = usePhoneForm();
   const sides = hasSides(type);
-  const hasPartners = lines.some((line) => line.PartnerId || partnerTypeOf(line.ChartOfAccId));
+  const hasPartners = phoneForm || lines.some(isPartner);
 
   return useMemo((): LineLayout<VoucherLine> => {
-    const amount = {
-      isQty: true,
-      isMoney: true,
-      label: t('journal.amount'),
-    };
+    const amount = { size: 'amount', isQty: true, isMoney: true } as const;
     const sideColumn = (key: 'debit' | 'credit', IsDebit: boolean): LineColumn<VoucherLine> => ({
       ...amount,
       key,
       label: t(`voucher.${key}`),
-      size: 'amount',
       input: (line) => ({
         value: line.IsDebit === IsDebit ? line.Amount : null,
         precision: AMOUNT_DECIMALS,
@@ -45,24 +42,19 @@ export function useVoucherLayout({
     const amountColumn: LineColumn<VoucherLine> = {
       ...amount,
       key: 'amount',
-      size: sides ? 'pay' : 'amount',
+      label: t('journal.amount'),
       input: (line) => ({
         value: line.Amount,
         precision: AMOUNT_DECIMALS,
         patch: (Amount) => ({ Amount }),
-        unit: sides
-          ? {
-              text: t(line.IsDebit ? 'voucher.debit' : 'voucher.credit'),
-              label: t('journal.switchSide'),
-              patch: { IsDebit: !line.IsDebit },
-            }
-          : undefined,
       }),
     };
     const partnerColumn: LineColumn<VoucherLine> = {
       key: 'partner',
       label: t('voucher.partner'),
       size: 'item',
+      isFor: isPartner,
+      brief: (line) => line.PartnerName ?? '—',
       editor: (line, change) => (
         <PartnerCell
           line={line}
@@ -70,6 +62,27 @@ export function useVoucherLayout({
         />
       ),
     };
+
+    const texts: LineColumn<VoucherLine>[] = [
+      ...(hasPartners ? [partnerColumn] : []),
+      {
+        key: 'remarks',
+        label: t('document.remarks'),
+        size: 'item',
+        brief: (line) => line.Remarks || '—',
+        editor: (line, change) => (
+          <Input
+            aria-label={`${t('document.remarks')}: ${line.ChartOfAccName}`}
+            maxLength={TEXT_MAX}
+            value={line.Remarks}
+            onChange={(event) => change({ Remarks: event.target.value })}
+          />
+        ),
+      },
+    ];
+    const amounts = sides
+      ? [sideColumn('debit', true), sideColumn('credit', false)]
+      : [amountColumn];
 
     return {
       itemLabel: t('voucher.account'),
@@ -86,25 +99,7 @@ export function useVoucherLayout({
         </>
       ),
       cardOf: (line) => line.PartnerName,
-      columns: [
-        ...(hasPartners ? [partnerColumn] : []),
-        {
-          key: 'remarks',
-          label: t('document.remarks'),
-          size: 'item',
-          editor: (line, change) => (
-            <Input
-              aria-label={`${t('document.remarks')}: ${line.ChartOfAccName}`}
-              maxLength={TEXT_MAX}
-              value={line.Remarks}
-              onChange={(event) => change({ Remarks: event.target.value })}
-            />
-          ),
-        },
-        ...(sides && !phone
-          ? [sideColumn('debit', true), sideColumn('credit', false)]
-          : [amountColumn]),
-      ],
+      columns: phoneForm ? [...amounts, ...texts] : [...texts, ...amounts],
     };
-  }, [t, phone, sides, hasPartners, branchId, date]);
+  }, [t, phoneForm, sides, hasPartners, branchId, date]);
 }

@@ -1,8 +1,9 @@
-import { App, Select, type RefSelectProps } from 'antd';
+import { App, type RefSelectProps } from 'antd';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ITEM_SEARCH_KEY, LineTable, SearchBox, useLines } from '@/kits/documents';
+import { ITEM_SEARCH_KEY, LineAdder, LineTable, SearchBox, useLines } from '@/kits/documents';
 import { useHotkey } from '@/shared/hooks';
+import { AppSelect, Field, usePhoneForm } from '@/shared/ui';
 import { useHeadCategories, useHeadSearch } from '../api';
 import { VOUCHER } from '../constants';
 import { isAdded, newLine } from '../lines';
@@ -30,6 +31,7 @@ export function VoucherLines({
 }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const phoneForm = usePhoneForm();
   const search = useRef<RefSelectProps>(null);
   const [categoryId, setCategoryId] = useState<number>();
   const categories = useHeadCategories();
@@ -46,36 +48,64 @@ export function VoucherLines({
     else add([newLine(type, head, lines)]);
   };
 
+  const waiting = needsAccount && t('journal.accountFirst');
+  const heads = {
+    placeholder: waiting || t('journal.headPlaceholder'),
+    optionsFor,
+    idOf: (head: JournalOptionDto) => head.Value,
+    nameOf: (head: JournalOptionDto) => head.Label,
+    detailOf: (head: JournalOptionDto) => head.Code ?? '',
+    tagOf: (head: JournalOptionDto) => isAdded(lines, head.Value) && t('document.added'),
+  };
+  const category = type === VOUCHER.journal && (
+    <AppSelect
+      className="erp-w-full"
+      aria-label={t('journal.category')}
+      placeholder={t('journal.allCategories')}
+      allowClear
+      showSearch
+      optionFilterProp="label"
+      loading={categories.isFetching}
+      options={categories.data}
+      value={categoryId}
+      onChange={setCategoryId}
+    />
+  );
+
   return (
     <div className="erp-stack">
-      <div className="erp-lines__tools">
-        <SearchBox<JournalOptionDto>
-          ref={search}
-          label={t('journal.headSearch')}
-          placeholder={t(needsAccount ? 'journal.accountFirst' : 'journal.headPlaceholder')}
-          disabled={needsAccount}
-          optionsFor={optionsFor}
-          idOf={(head) => head.Value}
-          nameOf={(head) => head.Label}
-          detailOf={(head) => head.Code ?? ''}
-          tagOf={(head) => isAdded(lines, head.Value) && t('document.added')}
-          onPick={pick}
+      {phoneForm ? (
+        <LineAdder<JournalOptionDto, VoucherLine>
+          label={t('journal.addLine')}
+          waiting={waiting}
+          layout={layout}
+          search={{
+            ...heads,
+            isBlocked: (head) => isAdded(lines, head.Value),
+            toLine: (head) => newLine(type, head, lines),
+          }}
+          filters={
+            category && (
+              <Field wide label={t('journal.category')}>
+                {category}
+              </Field>
+            )
+          }
+          onReset={() => setCategoryId(undefined)}
+          onAdd={(line) => add([line])}
         />
-        {type === VOUCHER.journal && (
-          <Select<number>
-            className="erp-w-full"
-            aria-label={t('journal.category')}
-            placeholder={t('journal.allCategories')}
-            allowClear
-            showSearch
-            optionFilterProp="label"
-            loading={categories.isFetching}
-            options={categories.data}
-            value={categoryId}
-            onChange={setCategoryId}
+      ) : (
+        <div className="erp-lines__tools">
+          <SearchBox<JournalOptionDto>
+            {...heads}
+            ref={search}
+            label={t('journal.headSearch')}
+            disabled={needsAccount}
+            onPick={pick}
           />
-        )}
-      </div>
+          {category}
+        </div>
+      )}
       <LineTable {...table} empty={false} onEnter={focusSearch} />
     </div>
   );

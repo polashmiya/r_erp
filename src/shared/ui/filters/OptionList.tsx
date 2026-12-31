@@ -43,6 +43,7 @@ function Options({
 }) {
   const { t } = useTranslation();
   const { options, loading, error } = found;
+  const first = options.find((option) => !option.disabled);
 
   return (
     <div className="erp-foptions" onKeyDown={moveFocus}>
@@ -55,7 +56,7 @@ function Options({
           placeholder={t('filter.find')}
           value={term}
           onChange={(event) => onTerm(event.target.value)}
-          onPressEnter={() => term.trim() && options[0] && onPick(options[0])}
+          onPressEnter={() => term.trim() && first && onPick(first)}
         />
       )}
       <div role="listbox" aria-label={label} aria-busy={loading} className="erp-foptions__list">
@@ -67,6 +68,7 @@ function Options({
               type="button"
               role="option"
               aria-selected={selected}
+              disabled={option.disabled}
               className="erp-foptions__item"
               onClick={() => onPick(option)}
             >

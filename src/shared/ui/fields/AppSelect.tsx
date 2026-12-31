@@ -10,11 +10,12 @@ export interface AppSelectOption {
   value: string | number;
   label: ReactNode;
   detail?: ReactNode;
+  disabled?: boolean;
 }
 
 export type AppSelectProps<Option extends AppSelectOption> = Omit<
   SelectProps<Option['value'], Option>,
-  'mode' | 'open' | 'onOpenChange'
+  'mode' | 'open'
 >;
 
 function SheetSelect<Option extends AppSelectOption>({
@@ -25,6 +26,7 @@ function SheetSelect<Option extends AppSelectOption>({
   notFoundContent,
   onSearch,
   onChange,
+  onOpenChange,
   ...props
 }: AppSelectProps<Option>) {
   const { t } = useTranslation();
@@ -32,8 +34,13 @@ function SheetSelect<Option extends AppSelectOption>({
   const sheet = useDisclosure();
   const isSet = value !== undefined && value !== null;
 
+  const open = () => {
+    sheet.onOpen();
+    onOpenChange?.(true);
+  };
   const close = () => {
     sheet.onClose();
+    onOpenChange?.(false);
     onSearch?.('');
   };
   const choose = (option?: Option) => {
@@ -50,7 +57,7 @@ function SheetSelect<Option extends AppSelectOption>({
         options={options}
         open={false}
         showSearch={false}
-        onOpenChange={(open) => open && sheet.onOpen()}
+        onOpenChange={(isOpen) => isOpen && open()}
       />
       <BottomSheet
         open={sheet.open}

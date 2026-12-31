@@ -4,7 +4,7 @@ import { AppIcon } from '@/shared/ui';
 import { formatQuantity } from '@/shared/utils';
 import { LineValue } from './LineField';
 import { LineNotes } from './LineNotes';
-import type { LineColumn, LineId, LineLayout } from './types';
+import { isShown, type LineColumn, type LineId, type LineLayout } from './types';
 
 function BriefValue<Line>({ column, line }: { column: LineColumn<Line>; line: Line }) {
   const input = column.input?.(line);
@@ -36,11 +36,14 @@ export function LineBriefTable<Line>({
 }) {
   const { t } = useTranslation();
   const columns = layout.columns.filter(
-    (column) => !column.inPanel && (column.input || column.value || column.brief),
+    (column) =>
+      !column.inPanel && (column.input || column.value || column.brief) && isShown(column, lines),
   );
 
   const classOf = (column: LineColumn<Line>) =>
-    `erp-lines__num${column.isQty && !onRemove ? ' erp-brief__fixed' : ''}`;
+    [!column.editor && 'erp-lines__num', column.isQty && !onRemove && 'erp-brief__fixed']
+      .filter(Boolean)
+      .join(' ');
 
   if (!lines.length) return <div className="erp-brief__none">{t('document.noneYet')}</div>;
 

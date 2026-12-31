@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAttempt } from '@/kits/documents';
 import { OptionSelect, useBranchOptions, type OptionSource } from '@/kits/lookups';
 import { useDisclosure } from '@/shared/hooks';
-import { ActionGroup, AppIcon, Field, FieldSection, useConfirm } from '@/shared/ui';
+import { ActionGroup, AppIcon, Field, FieldSection, useConfirm, usePhoneForm } from '@/shared/ui';
 import { useDeleteTemplate, useFetchTemplate, useSaveTemplate, useTemplates } from '../api';
 import { NO_ENTRY, templateValues } from '../request';
 import type { VoucherFormValues, VoucherType } from '../types';
@@ -24,6 +24,7 @@ export function TemplateFields({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const confirm = useConfirm();
+  const phoneForm = usePhoneForm();
   const attempt = useAttempt();
   const form = Form.useFormInstance<VoucherFormValues>();
   const templateId = Form.useWatch('TemplateId', { form, preserve: true });
@@ -71,7 +72,7 @@ export function TemplateFields({
 
   return (
     <FieldSection title={t('journal.template')} description={t('journal.templateHint')} columns={2}>
-      <Field label={t('journal.template')} htmlFor="voucher-template">
+      <Field wide label={t('journal.template')} htmlFor="voucher-template">
         <OptionSelect
           id="voucher-template"
           source={templates}
@@ -80,7 +81,7 @@ export function TemplateFields({
           onChange={(id) => void choose(id)}
         />
       </Field>
-      <Field label=" ">
+      <Field wide label={phoneForm ? undefined : ' '}>
         <ActionGroup
           actions={[
             {

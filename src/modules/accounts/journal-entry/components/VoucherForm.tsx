@@ -159,6 +159,7 @@ export function VoucherForm({ saved }: { saved?: VoucherDto }) {
           },
         ]}
         totals={totals}
+        phoneTabs
         steps={[
           {
             key: 'details',
@@ -207,6 +208,7 @@ export function VoucherForm({ saved }: { saved?: VoucherDto }) {
             label: t('journal.lines'),
             fields: ['lines'],
             summary: t('journal.accountCount', { count: lines.length }),
+            count: lines.length,
             sections: [
               {
                 key: 'lines',
@@ -236,19 +238,21 @@ export function VoucherForm({ saved }: { saved?: VoucherDto }) {
           {
             key: 'review',
             label: t('common.review'),
+            inTab: 'details',
             sections: [
               {
                 key: 'notes',
                 content: (
                   <FieldSection title={t('document.sectionNotes')} columns={2}>
                     <Field
+                      wide
                       name="ManualNarration"
                       label={t('voucher.narration')}
                       rules={sides ? required('voucher.narration', true) : undefined}
                     >
                       <Input maxLength={TEXT_MAX} />
                     </Field>
-                    <Field name="Remarks" label={t('document.remarks')}>
+                    <Field wide name="Remarks" label={t('document.remarks')}>
                       <Input maxLength={TEXT_MAX} />
                     </Field>
                   </FieldSection>

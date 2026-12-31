@@ -2,11 +2,11 @@ import { App, Button, type RefSelectProps } from 'antd';
 import type { ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDisclosure, useHotkey, useIsPhone } from '@/shared/hooks';
-import { ActionSheet, AppIcon, usePhoneForm, type ActionItem } from '@/shared/ui';
+import { AppIcon, usePhoneForm, type ActionItem } from '@/shared/ui';
 import { ITEM_SEARCH_KEY } from '../constants';
 import { ItemSearch } from '../ItemSearch';
 import type { ItemPick, SearchedItem } from '../types';
-import { ItemAddSheet, type LineMaker } from './ItemAddSheet';
+import { ItemAdder, type LineMaker } from './ItemAdder';
 import { ItemBrowser } from './ItemBrowser';
 import type { ItemFinderProps } from './ItemFinder';
 import { ScanSheet } from './ScanSheet';
@@ -40,8 +40,8 @@ export function ItemEntry<Item extends SearchedItem, Line = never>({
   const phone = useIsPhone();
   const browser = useDisclosure();
   const scanner = useDisclosure();
-  const adder = useDisclosure();
   const phoneForm = usePhoneForm();
+  const waiting = !warehouseId && (waitingText ?? t('document.warehouseFirst'));
   const finder = { source, warehouseId, isAdded, onAdd };
 
   useHotkey(ITEM_SEARCH_KEY, () => ref.current?.focus(), { allowInInputs: true });
@@ -67,44 +67,29 @@ export function ItemEntry<Item extends SearchedItem, Line = never>({
   return (
     <>
       {phoneForm && maker ? (
-        <div className="erp-brief__tools">
-          <Button
-            block
-            size="large"
-            icon={<AppIcon name="plus" />}
-            disabled={!warehouseId}
-            onClick={() => adder.onOpen()}
-          >
-            {t('document.addItem')}
-          </Button>
-          <ActionSheet
-            title={t('document.sectionItems')}
-            actions={[
-              {
-                key: 'browse',
-                label: t('document.browse'),
-                icon: <AppIcon name="task" />,
-                disabled: !warehouseId,
-                onClick: () => browser.onOpen(),
-              },
-              {
-                key: 'scan',
-                label: t('document.scan'),
-                icon: <AppIcon name="scan" />,
-                disabled: !warehouseId,
-                onClick: () => scanner.onOpen(),
-              },
-              ...tools,
-            ]}
-          />
-          <ItemAddSheet<Item, Line>
-            source={source}
-            warehouseId={warehouseId}
-            maker={maker}
-            open={adder.open}
-            onClose={adder.onClose}
-          />
-        </div>
+        <ItemAdder<Item, Line>
+          source={source}
+          warehouseId={warehouseId}
+          waiting={waiting}
+          maker={maker}
+          tools={[
+            {
+              key: 'browse',
+              label: t('document.browse'),
+              icon: <AppIcon name="task" />,
+              disabled: !warehouseId,
+              onClick: () => browser.onOpen(),
+            },
+            {
+              key: 'scan',
+              label: t('document.scan'),
+              icon: <AppIcon name="scan" />,
+              disabled: !warehouseId,
+              onClick: () => scanner.onOpen(),
+            },
+            ...tools,
+          ]}
+        />
       ) : (
         <div className="erp-lines__tools">
           {phone ? (
@@ -125,9 +110,7 @@ export function ItemEntry<Item extends SearchedItem, Line = never>({
           {extra}
         </div>
       )}
-      {phone && !warehouseId && (
-        <span className="erp-cell-sub">{waitingText ?? t('document.warehouseFirst')}</span>
-      )}
+      {phone && !(phoneForm && maker) && waiting && <span className="erp-cell-sub">{waiting}</span>}
       <ItemBrowser<Item> {...finder} open={browser.open} onClose={browser.onClose} />
       <ScanSheet<Item> {...finder} open={scanner.open} onClose={scanner.onClose} />
     </>

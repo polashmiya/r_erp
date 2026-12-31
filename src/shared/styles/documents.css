@@ -701,6 +701,14 @@
   text-align: end;
 }
 
+.erp-pairs > div > div:has(input) {
+  flex: 0 0 50%;
+}
+
+.erp-pairs .ant-select {
+  width: 100%;
+}
+
 .erp-pairs > div:has(input) {
   padding-block: var(--erp-space-xs);
 }
@@ -911,7 +919,10 @@
 
   .erp-field-grid > :only-child,
   .erp-field-grid > .erp-field-wide,
-  .erp-field-wide + :nth-last-child(odd) ~ :last-child,
+  .erp-field-wide + :last-child,
+  .erp-field-wide
+    + :nth-last-child(odd):not(.erp-field-wide, :has(~ .erp-field-wide))
+    ~ :last-child,
   .erp-field-grid:not(:has(> .erp-field-wide)) > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }

@@ -23,7 +23,14 @@ export {
   type DocumentDetails,
   type DocumentDetailsPageProps,
 } from './DocumentDetailsPage';
-export { ItemEntry, ItemFinder, PasteItems, type ItemEntryProps, type PastedRow } from './entry';
+export {
+  ItemEntry,
+  ItemFinder,
+  LineAdder,
+  PasteItems,
+  type ItemEntryProps,
+  type PastedRow,
+} from './entry';
 export { documentResources } from './i18n';
 export { isPastedTable } from './entry-text';
 export { ItemSearch } from './ItemSearch';

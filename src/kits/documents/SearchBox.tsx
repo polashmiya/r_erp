@@ -5,13 +5,20 @@ import { useTranslation } from 'react-i18next';
 import { messageOf } from '@/kits/master-data';
 import type { ApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks';
-import { AppIcon, SoftTag } from '@/shared/ui';
+import { AppIcon, AppSelect, SoftTag, usePhoneForm } from '@/shared/ui';
 import { exactFirst, parseEntry } from './entry-text';
 
 export interface SearchOptions<Row> {
   queryKey: QueryKey;
   queryFn: QueryFunction<Row[]>;
   enabled?: boolean;
+}
+
+interface SearchOption<Row> {
+  value: number;
+  label: string;
+  disabled?: boolean;
+  row: Row;
 }
 
 export interface SearchBoxProps<Row> {
@@ -51,6 +58,7 @@ export function SearchBox<Row>({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const client = useQueryClient();
+  const phoneForm = usePhoneForm();
   const [term, setTerm] = useState('');
   const [open, setOpen] = useState(false);
   const { term: typed, qty } = takesQty ? parseEntry(term) : { term: term.trim() };
@@ -84,8 +92,34 @@ export function SearchBox<Row>({
     void pickFirst();
   };
 
+  if (phoneForm)
+    return (
+      <AppSelect<SearchOption<Row> & { detail: string }>
+        {...props}
+        aria-label={label}
+        value={picked && idOf(picked)}
+        labelRender={() => picked && nameOf(picked)}
+        allowClear={!!onClear}
+        loading={!isCurrent}
+        notFoundContent={found.error?.message}
+        options={(search === typed && rows ? rows : []).map((row) => ({
+          value: idOf(row),
+          label: nameOf(row),
+          detail: [tagOf?.(row), detailOf(row)].filter(Boolean).join(' · '),
+          disabled: isBlocked?.(row),
+          row,
+        }))}
+        onSearch={setTerm}
+        onOpenChange={setOpen}
+        onChange={(_value, option) => {
+          if (!option) onClear?.();
+          else if (!Array.isArray(option)) onPick(option.row);
+        }}
+      />
+    );
+
   return (
-    <Select<number, { value: number; label: string; disabled?: boolean; row: Row }>
+    <Select<number, SearchOption<Row>>
       {...props}
       className="erp-w-full"
       aria-label={label}

@@ -1,6 +1,6 @@
 import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { App, Form, type FormInstance } from 'antd';
-import { useRef, useState, type ReactNode } from 'react';
+import { useReducer, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { ActionItem, ActionVariant } from '@/shared/ui/actions/types';
@@ -84,8 +84,8 @@ export function FormPageLayout<T extends object>({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [dirty, setDirty] = useState(false);
-  const [problems, setProblems] = useState<FormProblem[]>([]);
   const [checksLive, setChecksLive] = useState(false);
+  const [, refresh] = useReducer((count: number) => count + 1, 0);
   const [stepIndex, setStepIndex] = useState(0);
   const [folded, setFolded] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -95,7 +95,6 @@ export function FormPageLayout<T extends object>({
   const tabbed = phone && phoneTabs && !!steps;
   const stepped = phone && !phoneTabs && !!steps;
   const parts = tabbed ? toTabs(steps, aside) : steps;
-  const errorCount = problems.length;
 
   const goBack = useGoBack(cancelTo ?? '/');
 
@@ -106,11 +105,13 @@ export function FormPageLayout<T extends object>({
     setDirty(value);
   };
 
-  const readProblems = () =>
+  const readProblems = (): FormProblem[] =>
     form
       .getFieldsError()
       .filter((field) => field.errors.length)
       .map((field) => ({ field: field.name.join('.'), text: field.errors[0]! }));
+  const problems = checksLive ? readProblems() : [];
+  const errorCount = problems.length;
 
   const reveal = (field: string) => {
     const place = Math.max(parts?.findIndex((part) => part.fields?.includes(field)) ?? 0, 0);
@@ -132,15 +133,10 @@ export function FormPageLayout<T extends object>({
       ?.focus({ preventScroll: true });
   };
 
-  const clearProblems = () => {
-    setProblems([]);
-    setChecksLive(false);
-  };
-
   const revealErrors = () => {
-    const found = readProblems();
-    setProblems(found);
-    if (found[0]) reveal(found[0].field);
+    const [first] = readProblems();
+    refresh();
+    if (first) reveal(first.field);
   };
 
   const goToStep = async (index: number) => {
@@ -148,7 +144,7 @@ export function FormPageLayout<T extends object>({
     setChecksLive(true);
     try {
       if (fields.length) await form.validateFields(fields);
-      clearProblems();
+      setChecksLive(false);
       setStepIndex(index);
     } catch {
       revealErrors();
@@ -169,7 +165,7 @@ export function FormPageLayout<T extends object>({
     dirtyRef.current = false;
     try {
       await onSubmit(values, action.key);
-      clearProblems();
+      setChecksLive(false);
       setStepIndex(0);
       setDirty(false);
     } catch {
@@ -363,7 +359,7 @@ export function FormPageLayout<T extends object>({
         initialValues={initialValues}
         validateTrigger={steps && !checksLive ? false : 'onChange'}
         onValuesChange={() => markDirty(true)}
-        onFieldsChange={() => checksLive && setProblems(readProblems())}
+        onFieldsChange={() => checksLive && refresh()}
       >
         <SplitLayout
           aside={aside.length && !(steps && phone) ? <FormCards sections={aside} /> : undefined}

@@ -1,4 +1,4 @@
-import { Form, Input, Select } from 'antd';
+import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { DocumentDateField, useRequired } from '@/kits/documents';
 import {
@@ -9,7 +9,7 @@ import {
   type OptionSource,
 } from '@/kits/lookups';
 import type { VoucherDto } from '@/kits/vouchers';
-import { Field, FieldInput, FieldSection, MoneyInput } from '@/shared/ui';
+import { AppSelect, Field, FieldInput, FieldSection, MoneyInput } from '@/shared/ui';
 import { INSTRUMENT_NO_MAX, INSTRUMENT_TYPES, VOUCHER_TYPES } from '../constants';
 import { isBank, isCash } from '../lines';
 import { cashBankRowOf } from '../request';
@@ -54,7 +54,7 @@ function BankFields({ source, ledgerId, date, onChange }: MoneyAccountProps) {
         <OptionSelect source={source} onChange={onChange} />
       </Field>
       <Field name="InstrumentType" label={t('voucher.instrumentType')}>
-        <Select
+        <AppSelect
           options={INSTRUMENT_TYPES.map((value) => ({
             value,
             label: t(`journal.instrument_${value}`),
@@ -118,7 +118,7 @@ export function VoucherFields({
   return (
     <FieldSection title={t('journal.section')} columns={4}>
       <Field name="VoucherTypeId" label={t('journal.type')}>
-        <Select<VoucherType>
+        <AppSelect
           disabled={!!saved}
           options={VOUCHER_TYPES.map((value) => ({ value, label: t(`journal.type_${value}`) }))}
           onChange={startOver}

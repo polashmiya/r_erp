@@ -1,5 +1,5 @@
 import { LineField, LineValue } from './LineField';
-import type { LineHandlers, LineLayout } from './types';
+import { isShown, type LineHandlers, type LineLayout } from './types';
 
 export function LinePairs<Line>({
   layout,
@@ -10,9 +10,11 @@ export function LinePairs<Line>({
   line: Line;
   onChange: LineHandlers<Line>['onChange'];
 }) {
+  const columns = layout.columns.filter((column) => isShown(column, [line]));
+
   return (
     <div className="erp-pairs">
-      {layout.columns.map((column) => (
+      {columns.map((column) => (
         <div key={column.key}>
           <span>{column.label}</span>
           <div>

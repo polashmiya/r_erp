@@ -20,9 +20,10 @@ export function phoneForm(page: Page) {
     tab: (name: RegExp) => page.locator('.erp-ftabs').getByRole('button', { name }),
     button: (name: string) => page.locator('.erp-fbar').getByRole('button', { name, exact: true }),
 
-    async choose(label: string, option: string | RegExp = '') {
+    async choose(label: string, option: string | RegExp = '', typed = '') {
       const open = await sheets.count();
       await page.getByRole('combobox', { name: label }).last().click();
+      if (typed) await sheet.getByRole('textbox').fill(typed);
       const found = page.getByRole('option').filter({ hasText: option }).first();
       await expect(found).toBeVisible();
       await found.click();
