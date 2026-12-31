@@ -18,6 +18,7 @@ const expect = baseExpect.configure({ timeout: 20_000 });
 
 const BY_SUPPLIER = 'GetSupplierAnalysisReport';
 const SALES = 'GetSalesAnalysisReport';
+const PROFIT = 'GetProfitLossSummaryDetails';
 const MOVED_PERIOD = ['1 Aug 2026', '31 Aug 2026'];
 const SALES_PERIOD = ['1 Sep 2026', '30 Sep 2026'];
 
@@ -36,6 +37,8 @@ interface SalesRow {
   SupplierId: number;
   Supplier: string;
   NetSaleAmt: number;
+  CostAmt: number;
+  FooterJson: string;
 }
 
 test.skip(!hasAccount, NEEDS_ACCOUNT);
@@ -157,5 +160,32 @@ test('Sales analysis on the real server agrees with its answers', async ({ page 
     expect((await request).url()).toMatch(/departmentIds=\d+&/);
     await expect(page.getByRole('columnheader', { name: 'Barcode' })).toBeVisible();
     await expect(totals(page)).toBeVisible();
+  });
+});
+
+test('Net profit and loss on the real server agrees with its answers', async ({ page }) => {
+  await page.goto('/Reports/NetProfitLossReport');
+  await setPeriod(page, SALES_PERIOD);
+  const statement = page.locator('.erp-table').filter({ hasText: 'Profit statement' });
+  const profitLine = statement.locator('tbody tr.ant-table-row').last();
+
+  await test.step('the profit of the rows is the profit of the statement', async () => {
+    const answer = await view<SalesRow[]>(page, PROFIT);
+    const [footer] = JSON.parse(answer[0]!.FooterJson);
+    const profit = sumOf(answer, 'NetSaleAmt') - sumOf(answer, 'CostAmt');
+    await expect(totals(page).first()).toContainText(money(profit));
+    await expect(profitLine).toContainText(money(profit));
+
+    await statement.getByRole('checkbox', { name: 'Deduct VAT' }).uncheck();
+    await expect(profitLine).toContainText(money(profit + footer.VATAmount));
+  });
+
+  await test.step('it is printed with the statement, and opens the items', async () => {
+    await button(page, 'Print').click();
+    await expect.poll(() => printed(page)).toMatch(/Net profit and loss summary.*Net profit/);
+    const items = asks(page, PROFIT, 'isDetails=true');
+    await rows(page).first().locator('.erp-linkbtn').click();
+    await items;
+    await expect(dialog(page).getByRole('columnheader', { name: 'Barcode' })).toBeVisible();
   });
 });

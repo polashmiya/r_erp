@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { ReportPage } from '@/kits/reports';
 import { useAnalysis } from '../api';
 import { ANALYSIS_PAGE_SIZE } from '../constants';
+import { toProfitLines } from '../profit-statement';
 import { idsOfRow, newAnalysisValues, usedValues } from '../request';
-import type { AnalysisReport, AnalysisValues } from '../types';
+import type { AnalysisReport, AnalysisRow, AnalysisValues } from '../types';
 import { AnalysisDrill, type DrillTarget } from './AnalysisDrill';
 import { AnalysisFields } from './AnalysisFields';
 import { AnalysisTable } from './AnalysisTable';
+import { ProfitStatement, ProfitStatementPrint } from './ProfitStatement';
 import { useAnalysisOutput } from './useAnalysisOutput';
 
 export function AnalysisView({ report }: { report: AnalysisReport }) {
@@ -19,7 +21,13 @@ export function AnalysisView({ report }: { report: AnalysisReport }) {
   const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
   const [target, setTarget] = useState<DrillTarget>();
   const { data, error, isFetching, refetch } = useAnalysis(report, run, paging);
-  const { exportRows, print, sheet } = useAnalysisOutput(report);
+  const [isVatDeducted, setVatDeducted] = useState(true);
+  const profitOf = ([first]: AnalysisRow[] = []) =>
+    report.hasStatement ? toProfitLines(first, isVatDeducted) : [];
+  const profit = profitOf(data?.rows);
+  const { exportRows, print, sheet } = useAnalysisOutput(report, {
+    footOf: (rows) => profit.length > 0 && <ProfitStatementPrint lines={profitOf(rows)} />,
+  });
   const values = run?.values;
 
   return (
@@ -61,6 +69,14 @@ export function AnalysisView({ report }: { report: AnalysisReport }) {
                 values,
               })
             }
+          />
+        )}
+        {profit.length > 0 && (
+          <ProfitStatement
+            lines={profit}
+            loading={isFetching}
+            isVatDeducted={isVatDeducted}
+            onVatChange={setVatDeducted}
           />
         )}
       </ReportPage>

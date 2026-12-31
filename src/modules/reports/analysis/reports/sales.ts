@@ -22,7 +22,7 @@ export const salesRow: NonNullable<AnalysisReport['toRow']> = (row, { view, grou
   DimId: row[IDS[idFilterOf(view)]!],
   DimName: row[NAMES[view]!],
   DimDeptName: row.DepartmentName,
-  DimCatName: row.Category,
+  DimCatName: row.CategoryId ? row.Category : undefined,
   DimSubCatName: row.SubCategory,
   GrpName: group && row[NAMES[group]!],
   Department: row.DepartmentName,

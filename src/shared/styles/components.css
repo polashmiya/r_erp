@@ -2856,6 +2856,11 @@ body .ant-tooltip .ant-tooltip-container {
     font-weight: 600;
   }
 
+  .erp-print tr.is-group,
+  .erp-print h2 {
+    break-after: avoid;
+  }
+
   .erp-print.is-receipt {
     page: receipt;
     width: 72mm;

@@ -137,6 +137,7 @@ const adminMenu = [
     ]),
     subModule(61, 'Sales', 'ri-bar-chart-line', [
       feature('Sales Analysis', '/Reports/SalesAnalysisReport', READ_ONLY),
+      feature('Net Profit & Loss', '/Reports/NetProfitLossReport', READ_ONLY),
     ]),
   ]),
 ];

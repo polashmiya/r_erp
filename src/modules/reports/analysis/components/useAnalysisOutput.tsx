@@ -13,7 +13,10 @@ import { formatValue, isDate, isNumeric } from '../format';
 import type { AnalysisLine, AnalysisReport, AnalysisRow, AnalysisValues } from '../types';
 import { useAnalysisSheet } from './useAnalysisSheet';
 
-export function useAnalysisOutput(report: AnalysisReport, name?: string) {
+export function useAnalysisOutput(
+  report: AnalysisReport,
+  { name, footOf }: { name?: string; footOf?: (rows: AnalysisRow[]) => ReactNode } = {},
+) {
   const { t } = useTranslation();
   const bu = useBu();
   const attempt = useAttempt();
@@ -82,6 +85,7 @@ export function useAnalysisOutput(report: AnalysisReport, name?: string) {
           lineClass={(line) => `is-${line.kind}`}
           headingOf={(line) => (line.kind === 'group' ? line.label : undefined)}
         />
+        {footOf?.(printing.rows)}
       </ReportPrint>
     );
   }

@@ -6,6 +6,7 @@ export const ITEM_DISPOSAL_LOCATION = '/Reports/ItemDisposalReport';
 export const STOCK_ADJUSTMENT_LOCATION = '/Reports/StockAdjustmentReport';
 export const SUPPLIER_ANALYSIS_LOCATION = '/Reports/SupplierAnalysisReport';
 export const SALES_ANALYSIS_LOCATION = '/Reports/SalesAnalysisReport';
+export const PROFIT_LOSS_LOCATION = '/Reports/NetProfitLossReport';
 
 export const ANALYSIS_API = {
   suppliers: '/Reports/GetSupplierList',
@@ -24,6 +25,7 @@ export const ANALYSIS_API = {
   adjustmentMovement: '/Reports/GetItemAdjustmentStockMovement',
   bySupplier: '/Reports/GetSupplierAnalysisReport',
   sales: '/Reports/GetSalesAnalysisReport',
+  profit: '/Reports/GetProfitLossSummaryDetails',
 };
 
 export const PLACE_FILTERS = ['branchIds', 'warehouseIds'] as const;

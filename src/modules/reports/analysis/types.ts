@@ -50,6 +50,7 @@ export interface AnalysisReport {
   noIds?: string;
   viewParam?: string;
   maxSuppliers?: number;
+  hasStatement?: boolean;
   rowIds?: Partial<Record<FilterKey, string>>;
   toRow?: (row: AnalysisRow, shape: Pick<AnalysisValues, 'view' | 'group'>) => AnalysisRow;
   views: Partial<Record<Dimension, number>>;

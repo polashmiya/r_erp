@@ -33,7 +33,7 @@ export function AnalysisDrill({
   }));
   const [paging, setPaging] = useState({ page: 1, pageSize: ANALYSIS_PAGE_SIZE });
   const { data, error, isFetching } = useAnalysis(report, run, paging);
-  const { exportRows, print, sheet } = useAnalysisOutput(report, name);
+  const { exportRows, print, sheet } = useAnalysisOutput(report, { name });
 
   return (
     <>

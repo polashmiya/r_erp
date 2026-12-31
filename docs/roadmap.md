@@ -53,7 +53,7 @@ What works today:
 | Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types), Journal Approval, Financial Statements |
 | Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                         |
 | Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default) |
-| Reports            | Purchase Received and Return, Item Disposal, Stock Adjustment, Supplier Analysis, Sales Analysis (views, groups, details behind a name)                               |
+| Reports            | Purchase Received and Return, Item Disposal, Stock Adjustment, Supplier Analysis, Sales Analysis, Net Profit and Loss (views, groups, details behind a name)          |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -263,7 +263,7 @@ normal screen, L a screen with many rules.
 | 20  | Stock Adjustment    | `/Reports/StockAdjustmentReport`  | M    | Done   |
 | 21  | Supplier Analysis   | `/Reports/SupplierAnalysisReport` | M    | Done   |
 | 22  | Sales Analysis      | `/Reports/SalesAnalysisReport`    | M    | Done   |
-| 23  | Profit/Loss         | `/Reports/NetProfitLossReport`    | M    | To do  |
+| 23  | Profit/Loss         | `/Reports/NetProfitLossReport`    | M    | Done   |
 | 24  | Discount            | `/Reports/DiscountReport`         | M    | To do  |
 | 25  | Customer Analysis   | `/Reports/CustomerAnalysis`       | M    | To do  |
 | 26  | Item Ledger         | `/Reports/ItemLedger`             | L    | To do  |
@@ -288,7 +288,8 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 - **Analysis reports** (steps 17 to 23): `src/modules/reports/analysis` is one screen driven by a
   config per report (`reports/*.ts`: endpoint, view and group ids, measures, columns). It has the
   filters that depend on each other, grouping with subtotals, server paging, the dialog behind a
-  name, Excel and print. `headingOf` of `DataTable` and `PrintTable` draws a full-width heading row.
+  name, Excel and print, and the profit statement under Net Profit and Loss. `headingOf` of
+  `DataTable` and `PrintTable` draws a full-width heading row.
 
 ### A step is done when
 
@@ -299,13 +300,17 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 
 ### To settle with the owner
 
-| Question                                                                                                                                                                              | Needed before | Until answered                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------- |
-| A received purchase and an approved return, dispose or adjustment change stock and ledger and cannot be deleted. May the tests post small ones with a `ZZT` supplier and `ZZT` items? | Step 2        | Tests save drafts and pending records only; the final step is faked |
-| Journal Entry: must the total equal the Control Amount, or only not exceed it?                                                                                                        | Step 14       | As in the old page: it may not exceed it                            |
+| Question                                                                                                                                                                              | Needed before | Until answered                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| A received purchase and an approved return, dispose or adjustment change stock and ledger and cannot be deleted. May the tests post small ones with a `ZZT` supplier and `ZZT` items? | Step 2        | Yes (31 December 2026). The whole chain was posted once through the screens; the browser tests still fake the final step |
+| Journal Entry: must the total equal the Control Amount, or only not exceed it?                                                                                                        | Step 14       | Answered (31 December 2026): it may not exceed it, it need not be equal                                                  |
 
 ### Known limits
 
+- **Reports of the server that are not right** (seen with `ZZT` documents on 31 December 2026):
+  Purchase Received leaves out what was returned and paid; Supplier Analysis shows no stock although
+  8 pieces were left, and fills only one supplier when asked for several (the app asks one by one);
+  Profit/Loss sends no gross sale and no margin (the app works the profit out from net sale and cost).
 - The server lets any signed-in user call `ResetPassword` (B-1), and it does not check how strong the
   new password is. The app checks the strength and shows the action by the menu flag.
 - The link between a design and an item is off for the test business unit, so the lock in Item Profile
@@ -353,7 +358,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                       |
 | P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Done; vouchers and approvals faked in tests                |
-| P13 Reports       | 12 reports                                                                                                                                             | 6 of 12 done                                               |
+| P13 Reports       | 12 reports                                                                                                                                             | 7 of 12 done                                               |
 
 ## What the shared kit already has
 
