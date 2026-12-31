@@ -2196,6 +2196,10 @@ html[data-table-header='solid'] .erp-table .ant-table-thead .ant-checkbox {
   color: var(--erp-text-strong);
 }
 
+.erp-cards__title {
+  overflow-wrap: anywhere;
+}
+
 .erp-cards__title .erp-cell-title__text,
 .erp-cards__title .erp-cell-title__main,
 .erp-cards__meta > span {
