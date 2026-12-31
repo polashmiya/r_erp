@@ -14,6 +14,7 @@ import type {
   AnalysisRow,
   AnalysisValues,
 } from '../types';
+import { ItemStock } from './ItemStock';
 import { useAnalysisSheet } from './useAnalysisSheet';
 
 export function AnalysisTable({
@@ -57,6 +58,8 @@ export function AnalysisTable({
     values.group && !isWhole && t('analysis.pageGroups'),
   ].filter(Boolean);
 
+  const [itemId] = (report.ledger && values.mode === 'details' && values.itemIds) || [];
+
   const cellOf = (column: AnalysisColumn, line: AnalysisLine) => {
     const value = textOf(column, line);
     if (line.kind !== 'row') return value;
@@ -97,6 +100,11 @@ export function AnalysisTable({
     })),
   ];
 
+  const totals = columns
+    .map((column) => [column, totalOf(column, sums)] as const)
+    .filter(([, value]) => value !== undefined)
+    .map(([column, value]) => [tableKey(column), formatValue(column, value)]);
+
   const summary = values.view === 'document' ? 'documents' : 'summary';
 
   return (
@@ -112,20 +120,16 @@ export function AnalysisTable({
       dataSource={lines}
       loading={loading}
       header={
-        notes.length > 0 ? (
+        notes.length > 0 || itemId ? (
           <div className="erp-report__tools">
             {notes.map((note) => (
               <span key={String(note)}>{note}</span>
             ))}
+            {itemId && <ItemStock itemId={itemId} name={String(rows[0]?.DimName ?? '')} />}
           </div>
         ) : undefined
       }
-      totals={Object.fromEntries(
-        columns
-          .map((column) => [tableKey(column), column, totalOf(column, sums)] as const)
-          .filter(([, , value]) => value !== undefined)
-          .map(([key, column, value]) => [key, formatValue(column, value)]),
-      )}
+      totals={totals.length > 0 ? Object.fromEntries(totals) : undefined}
       totalsLabel={isWhole ? undefined : t('analysis.pageTotal')}
       empty={{ title: t('report.emptyTitle'), description: t('report.emptyText') }}
       pagination={

@@ -4,6 +4,7 @@ import {
   CUSTOMER_ANALYSIS_LOCATION,
   DISCOUNT_LOCATION,
   ITEM_DISPOSAL_LOCATION,
+  ITEM_LEDGER_LOCATION,
   PROFIT_LOSS_LOCATION,
   PURCHASE_RECEIVED_LOCATION,
   PURCHASE_RETURNED_LOCATION,
@@ -59,5 +60,10 @@ export const analysisRoutes: RouteObject[] = [
     path: CUSTOMER_ANALYSIS_LOCATION,
     handle: { feature: CUSTOMER_ANALYSIS_LOCATION },
     lazy: lazyPage(pages, 'CustomerAnalysisPage'),
+  },
+  {
+    path: ITEM_LEDGER_LOCATION,
+    handle: { feature: ITEM_LEDGER_LOCATION },
+    lazy: lazyPage(pages, 'ItemLedgerPage'),
   },
 ];

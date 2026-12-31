@@ -23,8 +23,9 @@ export async function fetchAnalysis(
   paging: AnalysisPaging,
   signal?: AbortSignal,
 ) {
-  const { mode, supplierIds } = values;
-  const source = mode === 'months' || mode === 'movement' ? report[mode] : report;
+  const { mode } = values;
+  const ledger = mode === 'details' ? report.ledger : undefined;
+  const source = mode === 'months' || mode === 'movement' ? report[mode] : (ledger ?? report);
   const asked = mode === 'invoices' ? { page: 1, pageSize: ALL_ROWS } : paging;
   const load = async (part: AnalysisValues) => {
     const params = { ...unitParams(bu), ...toAnalysisRequest(report, part, asked) };
@@ -32,17 +33,19 @@ export async function fetchAnalysis(
     return (await get<AnalysisRow[] | null>(source!.url, params, options)) ?? [];
   };
   const rows: AnalysisRow[] = [];
-  const parts = report.maxSuppliers ? supplierIds?.map((id) => ({ supplierIds: [id] })) : [{}];
+  const { filter, isOneByOne } = report.required ?? {};
+  const parts = filter && isOneByOne ? values[filter]?.map((id) => ({ [filter]: [id] })) : [{}];
   for (const part of parts ?? []) rows.push(...(await load({ ...values, ...part })));
   const [first] = rows;
   if (first?.ErrorMessage) throw new ApiError(String(first.ErrorMessage));
-  if (mode === 'invoices') {
-    const invoices = toInvoices(report.invoices!, rows);
+  const shown = rows.map((row) => report.toRow?.(row, values) ?? row);
+  if (mode === 'invoices' || ledger) {
+    const whole = ledger ? shown : toInvoices(report.invoices!, shown);
     const start = (paging.page - 1) * paging.pageSize;
-    return { rows: invoices.slice(start, start + paging.pageSize), total: invoices.length };
+    return { rows: whole.slice(start, start + paging.pageSize), total: whole.length };
   }
   return {
-    rows: rows.map((row) => report.toRow?.(row, values) ?? row),
+    rows: shown,
     total: Math.max(Number(first?.TotalRecords ?? 0), rows.length),
   };
 }
@@ -101,6 +104,8 @@ function optionSource(report: AnalysisReport, key: FilterKey, chosen: Chosen) {
       return { url: ANALYSIS_API.suppliers, params: { branchId }, isSearched: true };
     case 'userIds':
       return { url: report.users!, params: { branchId }, isSearched: true };
+    case 'transactionTypeIds':
+      return { url: ANALYSIS_API.transactionTypes };
     case 'customerGroupIds':
       return { url: ANALYSIS_API.customerGroups };
     case 'customerIds':
@@ -160,4 +165,39 @@ export function useFilterOptions(
     placeholderData: keepPreviousData,
   });
   return { options: data, isSearched, isFetching, error };
+}
+
+export interface ItemStockDto {
+  BranchName: string;
+  WarehouseID: number;
+  WarehouseName: string;
+  SalePrice: number;
+  CurrentStock: number;
+}
+
+export function useItemStock(itemId?: number) {
+  const bu = useBu();
+  return useQuery<ItemStockDto[], ApiError>({
+    queryKey: unitQueryKey(bu, 'report', 'item-stock', itemId),
+    queryFn: ({ signal }) =>
+      get<ItemStockDto[]>(ANALYSIS_API.itemStock, { ...unitParams(bu), itemId }, { signal }),
+    enabled: !!itemId,
+    gcTime: 0,
+  });
+}
+
+export interface BarcodeItemDto {
+  ItemId: number;
+  ItemName: string;
+  BarCode: string;
+  IsExist: boolean;
+}
+
+export function useFindBarcodes() {
+  const bu = useBu();
+  return (barcodes: string[]) =>
+    get<BarcodeItemDto[]>(ANALYSIS_API.itemsByBarcode, {
+      ...unitParams(bu),
+      barCodes: barcodes.join(','),
+    });
 }

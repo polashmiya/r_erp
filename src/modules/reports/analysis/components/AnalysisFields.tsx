@@ -8,6 +8,7 @@ import {
   firstView,
   groupsOf,
   measuresOf,
+  modeLabel,
   modesOf,
   singleFilterOf,
   viewsOf,
@@ -77,7 +78,7 @@ export function AnalysisFields({ report }: { report: AnalysisReport }) {
       {modes.length > 1 && (
         <Field name="mode" label={t('analysis.show')}>
           <AppSelect
-            options={modes.map((value) => ({ value, label: t(`analysis.${value}`) }))}
+            options={modes.map((value) => ({ value, label: t(modeLabel(report, value)) }))}
             onChange={fit}
           />
         </Field>
@@ -93,7 +94,7 @@ export function AnalysisFields({ report }: { report: AnalysisReport }) {
           report={report}
           filter={filter}
           isSingle={filter === singleFilterOf(report, mode)}
-          max={filter === 'supplierIds' ? report.maxSuppliers : undefined}
+          max={filter === report.required?.filter ? report.required.max : undefined}
         />
       ))}
       {measures.length > 0 && <LimitFields measures={measures} />}

@@ -134,6 +134,7 @@ const adminMenu = [
       feature('Item Disposal', '/Reports/ItemDisposalReport', READ_ONLY),
       feature('Stock Adjustment', '/Reports/StockAdjustmentReport', READ_ONLY),
       feature('Supplier Analysis', '/Reports/SupplierAnalysisReport', READ_ONLY),
+      feature('Item Ledger', '/Reports/ItemLedger', READ_ONLY),
     ]),
     subModule(61, 'Sales', 'ri-bar-chart-line', [
       feature('Sales Analysis', '/Reports/SalesAnalysisReport', READ_ONLY),

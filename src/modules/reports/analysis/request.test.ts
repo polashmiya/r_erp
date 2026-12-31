@@ -3,10 +3,12 @@ import { toInvoices } from './invoices';
 import { customerReports } from './reports/customers';
 import { discountReports } from './reports/discounts';
 import { itemDisposal } from './reports/item-disposal';
+import { itemLedger } from './reports/item-ledger';
 import { purchaseReceived as report } from './reports/purchase-received';
 import { salesAnalysis } from './reports/sales-analysis';
 import { stockAdjustment } from './reports/stock-adjustment';
 import { supplierAnalysis } from './reports/supplier-analysis';
+import { filtersOf } from './columns';
 import {
   drillValues,
   endingOn,
@@ -219,5 +221,32 @@ it('works out the average cost of an item from its cost and quantity', () => {
   expect(items.toRow!(row, { view: 'item' })).toMatchObject({ AvgCostRate: 25 });
   expect(items.toRow!({ ...row, Quantity: 0 }, { view: 'item' })).toMatchObject({
     AvgCostRate: 900,
+  });
+});
+
+it('asks for the ledger of one item, with its kinds of transaction', () => {
+  const chosen = { ...newAnalysisValues(itemLedger), itemIds: [7, 8], transactionTypeIds: [1, 3] };
+  const byLine = { ...chosen, mode: 'details' as const };
+  const used = usedValues(itemLedger, { ...byLine, ...fittingValues(itemLedger, byLine) });
+  expect(toAnalysisRequest(itemLedger, used, paging)).toMatchObject({
+    itemId: 7,
+    transactionTypeIds: '1,3',
+  });
+  expect(filtersOf(itemLedger, chosen)).not.toContain('transactionTypeIds');
+  expect(toAnalysisRequest(itemLedger, usedValues(itemLedger, chosen), paging)).toMatchObject({
+    itemIds: '7,8',
+    transactionTypeIds: '',
+  });
+});
+
+it('reads what the ledger says about the item, and leaves its dashes empty', () => {
+  const HeaderJson = JSON.stringify({ ItemName: 'Miniket rice', SalesPrice: 80 });
+  const row = { RefNo: '-', BalanceQty: -4, HeaderJson };
+  expect(itemLedger.toRow!(row, { view: 'item' })).toEqual({
+    ItemName: 'Miniket rice',
+    SalesPrice: 80,
+    BalanceQty: -4,
+    DimId: undefined,
+    DimName: 'Miniket rice',
   });
 });

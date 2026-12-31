@@ -42,18 +42,18 @@ What works today:
 
 ### Screens
 
-| Group              | Screens                                                                                                                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User Management    | User (access scope, lock, password reset), User Role (permission matrix, assign users), User Activity (log, details, summary)                                                             |
-| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                                                                                             |
-| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile                                                                           |
-| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                                                      |
-| POS                | POS Counter, Counter Message, Wallet                                                                                                                                                      |
-| Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval                                       |
-| Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types), Journal Approval, Financial Statements                     |
-| Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                                             |
-| Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default)                     |
-| Reports            | Purchase Received and Return, Item Disposal, Stock Adjustment, Supplier Analysis, Sales Analysis, Net Profit and Loss, Discount, Customer Analysis (views, groups, details behind a name) |
+| Group              | Screens                                                                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| User Management    | User (access scope, lock, password reset), User Role (permission matrix, assign users), User Activity (log, details, summary)                                                                          |
+| Organization       | Location Group, Location, Business Configuration (read-only), Database Backup                                                                                                                          |
+| Item Configuration | Department, Category, Sub Category, Minor Category, Unit of Measurement, VAT Setup, Metal Profile, Item Profile                                                                                        |
+| Partners           | Supplier Group, Customer Group, Supplier Profile, Customer Profile (both with files)                                                                                                                   |
+| POS                | POS Counter, Counter Message, Wallet                                                                                                                                                                   |
+| Purchase           | Purchase Receive (drafts, receive, batches, free items, print), Purchase Return (with or without a GRN, history, receipt), Purchase Return Approval                                                    |
+| Accounts           | Supplier Payment (by supplier or GRN), Chart of Accounts (foldable tree), Bank Account (statement), Journal Entry (six types), Journal Approval, Financial Statements                                  |
+| Inventory          | Dispose and Stock Adjustment (list, form with stock per item, CSV import, draft, print, delete) and their approvals (review, approve, reject)                                                          |
+| Production         | Catalog Design (designs with metals, stones and image, automatic code, Excel import and export), Bill of Material (materials, wastage, overheads, live cost, default)                                  |
+| Reports            | Purchase Received and Return, Item Disposal, Stock Adjustment, Supplier Analysis, Sales Analysis, Net Profit and Loss, Discount, Customer Analysis, Item Ledger (views, groups, details behind a name) |
 
 Left out on purpose, because the server or the plan has no place for it yet:
 
@@ -266,7 +266,7 @@ normal screen, L a screen with many rules.
 | 23  | Profit/Loss         | `/Reports/NetProfitLossReport`    | M    | Done   |
 | 24  | Discount            | `/Reports/DiscountReport`         | M    | Done   |
 | 25  | Customer Analysis   | `/Reports/CustomerAnalysis`       | M    | Done   |
-| 26  | Item Ledger         | `/Reports/ItemLedger`             | L    | To do  |
+| 26  | Item Ledger         | `/Reports/ItemLedger`             | L    | Done   |
 | 27  | Payment Collections | `/Reports/PaymentReport`          | M    | To do  |
 | 28  | Invoice Register    | `/Reports/InvoiceRegisterReport`  | M    | To do  |
 
@@ -285,7 +285,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 - **Ledger** (step 16): `src/kits/ledger`, the entries of one account, customer or supplier.
 - **Reports** (steps 16 to 28): `src/kits/reports` has the page that runs a report after View, the
   period field and the print sheet.
-- **Analysis reports** (steps 17 to 25): `src/modules/reports/analysis` is one screen driven by a
+- **Analysis reports** (steps 17 to 26): `src/modules/reports/analysis` is one screen driven by a
   config per report (`reports/*.ts`: endpoint, view and group ids, measures, columns). It has the
   filters that depend on each other, grouping with subtotals, server paging, the dialog behind a
   name, Excel and print, and the profit statement under Net Profit and Loss. `AnalysisTabs` shows
@@ -312,7 +312,9 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
   Purchase Received leaves out what was returned and paid; Supplier Analysis shows no stock although
   8 pieces were left, and fills only one supplier when asked for several (the app asks one by one);
   Profit/Loss sends no gross sale and no margin (the app works the profit out from net sale and cost);
-  Discount calls every supplier "Unassigned" (it reads the empty name in the item table).
+  Discount calls every supplier "Unassigned" (it reads the empty name in the item table);
+  Item Ledger has no movements after 31 August 2026 and always sends 0 as the current stock (the app
+  shows opening and closing stock, and the stock by warehouse from another endpoint).
 - The server lets any signed-in user call `ResetPassword` (B-1), and it does not check how strong the
   new password is. The app checks the strength and shows the action by the menu flag.
 - The link between a design and an item is off for the test business unit, so the lock in Item Profile
@@ -360,7 +362,7 @@ Built inside the first screen that needs them and moved to `src/kits` when the s
 | P10 Inventory     | Dispose, Stock Adjustment and their approvals                                                                                                          | Done                                                       |
 | P11 Production    | Catalog Design, Bill of Material                                                                                                                       | Done                                                       |
 | P12 Accounts      | Chart of Accounts, Bank Account, Journal Entry, Journal Approval, Financial Statements                                                                 | Done; vouchers and approvals faked in tests                |
-| P13 Reports       | 12 reports                                                                                                                                             | 9 of 12 done                                               |
+| P13 Reports       | 12 reports                                                                                                                                             | 10 of 12 done                                              |
 
 ## What the shared kit already has
 

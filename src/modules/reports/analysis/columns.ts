@@ -17,6 +17,7 @@ export const date = (field: string, label?: string): AnalysisColumn => ({
   ...text(field, label),
   format: 'date',
 });
+export const dateTime = (field: string): AnalysisColumn => ({ ...text(field), format: 'dateTime' });
 export const month = (field: string): AnalysisColumn => ({ ...text(field), format: 'month' });
 export const price = (field: string, label?: string): AnalysisColumn => ({
   ...text(field, label),
@@ -79,17 +80,18 @@ const DIMENSION_FILTERS: Record<Dimension, FilterKey[]> = {
 type Shape = Pick<AnalysisValues, 'view' | 'mode' | 'group'>;
 
 export function filtersOf(report: AnalysisReport, { view, mode }: Shape): FilterKey[] {
-  if (report.filters) return [...report.filters];
+  if (report.filters)
+    return report.filters.filter((key) => key !== 'transactionTypeIds' || mode === 'details');
   if (mode === 'movement') return DIMENSION_FILTERS.document;
   return mode === 'months' ? [...PLACE_FILTERS] : [...PLACE_FILTERS, ...DIMENSION_FILTERS[view]];
 }
 
 export function singleFilterOf(
-  { maxSuppliers }: AnalysisReport,
+  { required }: AnalysisReport,
   mode: AnalysisMode,
 ): FilterKey | undefined {
   if (mode === 'movement') return 'documentIds';
-  return mode === 'details' && maxSuppliers ? 'supplierIds' : undefined;
+  return mode === 'details' ? required?.filter : undefined;
 }
 
 export const modesOf = ({
@@ -104,6 +106,12 @@ export const modesOf = ({
   ...(months ? ['months' as const] : []),
   ...(movement ? ['movement' as const] : []),
 ];
+
+export const modeLabel = ({ ledger }: AnalysisReport, mode: AnalysisMode) =>
+  ledger && mode === 'details' ? 'analysis.oneItem' : `analysis.${mode}`;
+
+export const factsOf = ({ ledger, movement }: AnalysisReport, mode: AnalysisMode) =>
+  (mode === 'details' ? ledger?.facts : mode === 'movement' && movement?.facts) || [];
 
 export const viewsOf = (report: AnalysisReport, mode: AnalysisMode) =>
   Object.keys((mode === 'months' && report.months?.views) || report.views) as Dimension[];

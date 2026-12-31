@@ -8,6 +8,7 @@ export const SUPPLIER_ANALYSIS_LOCATION = '/Reports/SupplierAnalysisReport';
 export const SALES_ANALYSIS_LOCATION = '/Reports/SalesAnalysisReport';
 export const PROFIT_LOSS_LOCATION = '/Reports/NetProfitLossReport';
 export const DISCOUNT_LOCATION = '/Reports/DiscountReport';
+export const ITEM_LEDGER_LOCATION = '/Reports/ItemLedger';
 export const CUSTOMER_ANALYSIS_LOCATION = '/Reports/CustomerAnalysis';
 
 export const ANALYSIS_API = {
@@ -35,6 +36,11 @@ export const ANALYSIS_API = {
   productDiscount: '/Reports/GetProductDiscountReport',
   specialDiscount: '/Reports/GetSpecialDiscountReport',
   customerAnalysis: '/Reports/GetCustomerAnalysisReport',
+  itemHistory: '/Reports/GetItemHistorySummary',
+  itemHistoryLines: '/Reports/GetItemHistoryDetails',
+  itemStock: '/Reports/GetCurrentStockWarehouseAndSellingPriceWise',
+  itemsByBarcode: '/Reports/VerifyItemsByBarCodes',
+  transactionTypes: '/Reports/GetTransactionType',
 };
 
 export const PLACE_FILTERS = ['branchIds', 'warehouseIds'] as const;
@@ -52,7 +58,12 @@ export const COMMON_FILTERS = [
   ...CLASS_FILTERS,
   'itemIds',
 ] as const;
-export const FILTER_KEYS = [...COMMON_FILTERS, 'customerGroupIds', 'customerIds'] as const;
+export const FILTER_KEYS = [
+  ...COMMON_FILTERS,
+  'customerGroupIds',
+  'customerIds',
+  'transactionTypeIds',
+] as const;
 
 export const FILTER_CHILDREN: Partial<Record<FilterKey, FilterKey[]>> = {
   branchIds: ['warehouseIds'],
@@ -71,6 +82,7 @@ export const ALL_ROWS = 500_000;
 export const PRINT_ROWS_MAX = 5_000;
 export const TOP_COUNT = 20;
 export const MAX_SUPPLIERS = 15;
+export const MAX_ITEMS = 50;
 
 export const ANALYSIS_PAGE_SIZE = 50;
 export const ANALYSIS_PAGE_SIZES = [50, 100, 200, 500];

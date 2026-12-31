@@ -24,7 +24,7 @@ export type Sums = Record<string, number>;
 export interface AnalysisColumn {
   field: string;
   label: string;
-  format?: 'date' | 'month' | 'money' | 'quantity' | 'percent';
+  format?: 'date' | 'dateTime' | 'month' | 'money' | 'quantity' | 'percent';
   isSum?: boolean;
   isOptional?: boolean;
   isSigned?: boolean;
@@ -64,7 +64,7 @@ export interface AnalysisReport {
   filters?: readonly FilterKey[];
   noIds?: string;
   viewParam?: string;
-  maxSuppliers?: number;
+  required?: { filter: FilterKey; max: number; isOneByOne?: boolean };
   hasStatement?: boolean;
   rowIds?: Partial<Record<FilterKey, string>>;
   toRow?: (row: AnalysisRow, shape: Pick<AnalysisValues, 'view' | 'group'>) => AnalysisRow;
@@ -83,6 +83,7 @@ export interface AnalysisReport {
     views: Partial<Record<Dimension, number>>;
     columns: AnalysisColumn[];
   };
+  ledger?: { url: string; facts: AnalysisColumn[] };
   movement?: { url: string; columns: AnalysisColumn[]; facts: AnalysisColumn[] };
 }
 

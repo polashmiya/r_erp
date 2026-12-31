@@ -120,7 +120,7 @@ export function toAnalysisRequest(
   { page, pageSize }: AnalysisPaging,
 ) {
   if (mode === 'movement') return { adjustmentId: filters.documentIds?.[0], fromDate, toDate };
-  const { documents, noIds = '', viewParam = 'viewByTypeId', reportTypeId } = report;
+  const { documents, noIds = '', viewParam = 'viewByTypeId', reportTypeId, ledger } = report;
   const paramOf = (key: FilterKey) => (key === 'documentIds' && documents?.param) || key;
   const idOf = (ids?: AnalysisReport['views'], dimension?: Dimension) =>
     (dimension && ids?.[dimension]) ?? 0;
@@ -135,6 +135,7 @@ export function toAnalysisRequest(
     };
   return {
     ...idsOf(report.filters ?? COMMON_FILTERS),
+    ...(ledger && { itemId: filters.itemIds?.[0] }),
     [viewParam]: idOf(report.views, view),
     groupByTypeId: idOf(report.groups, group),
     filterByTypeId: measure ?? 0,

@@ -38,7 +38,7 @@ export function useAnalysisOutput(
       const total: AnalysisLine = { kind: 'total', key: 'total', label: t('table.total'), sums };
       await downloadXlsx(
         `${report.fileName}_${dayjs().format(EXPORT_DATE_FORMAT)}`,
-        [...lines, total],
+        Object.keys(sums).length > 0 ? [...lines, total] : lines,
         [
           {
             header: t('table.sl'),

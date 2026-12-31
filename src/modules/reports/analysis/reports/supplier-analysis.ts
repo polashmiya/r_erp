@@ -28,7 +28,7 @@ export const supplierAnalysis: AnalysisReport = {
   url: ANALYSIS_API.bySupplier,
   filters: [...PLACE_FILTERS, 'supplierIds'],
   noIds: '0',
-  maxSuppliers: MAX_SUPPLIERS,
+  required: { filter: 'supplierIds', max: MAX_SUPPLIERS, isOneByOne: true },
   toRow: (row) => ({
     ...row,
     ...profitOf(Number(row.SoldAmtCost), Number(row.SoldAmtSale)),

@@ -3,6 +3,7 @@ import { useBranchOptions } from '@/kits/lookups';
 import {
   columnsOf,
   dimensionLabel,
+  factsOf,
   filledColumns,
   singleFilterOf,
   sumRows,
@@ -39,19 +40,16 @@ export function useAnalysisSheet(report: AnalysisReport) {
         t('analysis.limitedTo', { name: t(measure.label), from: from ?? '…', to: to ?? '…' });
 
     const [first] = rows;
-    const facts =
-      mode === 'movement' && first
-        ? report.movement!.facts.map(
-            (fact) => `${t(fact.label)} ${formatValue(fact, first[fact.field])}`,
-          )
-        : [];
+    const facts = first
+      ? factsOf(report, mode)
+          .map((fact) => ({ label: t(fact.label), value: formatValue(fact, first[fact.field]) }))
+          .filter(({ value }) => value)
+          .map(({ label, value }) => `${label} ${value}`)
+      : [];
     const place =
       mode === 'movement'
         ? [first?.AdjustmentNo, first?.Branch, first?.Warehouse]
-        : [
-            singleFilterOf(report, mode) === 'supplierIds' && first?.DimName,
-            branchNames || t('report.allBranches'),
-          ];
+        : [singleFilterOf(report, mode) && first?.DimName, branchNames || t('report.allBranches')];
 
     const labelled = columns.find((column) => column.isDrill) ?? columns[0];
     const labelOf = (column: AnalysisColumn, line: AnalysisLine) =>
