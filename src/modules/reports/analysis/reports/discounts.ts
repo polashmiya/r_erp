@@ -1,7 +1,9 @@
 import {
   date,
   idFilterOf,
+  main,
   money,
+  optional,
   percent,
   price,
   quantity,
@@ -10,7 +12,8 @@ import {
   text,
 } from '../columns';
 import { ANALYSIS_API, CLASS_FILTERS, PLACE_FILTERS } from '../constants';
-import type { AnalysisColumn, AnalysisReport, Dimension, FilterKey } from '../types';
+import type { AnalysisReport, Dimension, FilterKey } from '../types';
+import { classColumns, classNames } from './sales';
 
 const NAMES: Partial<Record<Dimension, string>> = {
   document: 'DiscountName',
@@ -33,20 +36,11 @@ const IDS: Partial<Record<FilterKey, string>> = {
   customerIds: 'CustomerId',
 };
 
-const main = (column: AnalysisColumn): AnalysisColumn => ({ ...column, isMain: true });
-const optional = (column: AnalysisColumn): AnalysisColumn => ({ ...column, isOptional: true });
-
 const contributions = [money('SupplierContribution'), money('InternalContribution')];
 const discount = [text('DiscountBy'), stock('DiscountValue')];
 const discountName = [text('DiscountNo'), text('DiscountName')];
 const itemName = [text('ItemCode'), text('ItemName')];
-const place = [
-  text('DepartmentName', 'analysis.Department'),
-  text('CategoryName', 'analysis.Category'),
-  text('SubCategoryName', 'analysis.SubCategory'),
-  text('MinorCategoryName', 'analysis.MinorCategory'),
-  text('SupplierName', 'analysis.Supplier'),
-];
+const itemClass = [...classColumns, text('SupplierName', 'analysis.Supplier')];
 
 const base: Pick<
   AnalysisReport,
@@ -64,10 +58,7 @@ const base: Pick<
     ...row,
     DimId: row[IDS[idFilterOf(view)]!],
     DimName: row[NAMES[view]!],
-    DimDeptName: row.DepartmentName,
-    DimCatName: row.CategoryName,
-    DimSubCatName: row.SubCategoryName,
-    DimMinorCatName: row.MinorCategoryName,
+    ...classNames(row),
   }),
   groups: {},
   groupsOf: () => [],
@@ -120,7 +111,7 @@ const sales: Omit<AnalysisReport, 'key' | 'fileName' | 'url'> = {
     ...discountName,
     ...discount,
     ...itemName,
-    ...place,
+    ...itemClass,
     text('CustomerName'),
     quantity('Quantity'),
     price('SalePrice'),
@@ -146,7 +137,7 @@ const discounts: AnalysisReport = {
     ...discountName,
     text('Status'),
     ...itemName,
-    ...place,
+    ...itemClass,
     price('RegularPrice'),
     ...discount,
     main(price('DiscountedPrice')),

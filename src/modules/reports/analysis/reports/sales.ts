@@ -1,6 +1,6 @@
 import { idFilterOf, price, text } from '../columns';
 import { CLASS_FILTERS, PLACE_FILTERS } from '../constants';
-import type { AnalysisReport, Dimension, FilterKey } from '../types';
+import type { AnalysisReport, AnalysisRow, Dimension, FilterKey } from '../types';
 
 const NAMES: Partial<Record<Dimension, string>> = {
   department: 'DepartmentName',
@@ -16,6 +16,20 @@ const IDS: Partial<Record<FilterKey, string>> = {
   minorCategoryIds: 'MinorCategoryId',
   supplierIds: 'SupplierId',
 };
+
+export const classColumns = [
+  text('DepartmentName', 'analysis.Department'),
+  text('CategoryName', 'analysis.Category'),
+  text('SubCategoryName', 'analysis.SubCategory'),
+  text('MinorCategoryName', 'analysis.MinorCategory'),
+];
+
+export const classNames = (row: AnalysisRow): AnalysisRow => ({
+  DimDeptName: row.DepartmentName,
+  DimCatName: row.CategoryName,
+  DimSubCatName: row.SubCategoryName,
+  DimMinorCatName: row.MinorCategoryName,
+});
 
 export const salesRow: NonNullable<AnalysisReport['toRow']> = (row, { view, group }) => ({
   ...row,

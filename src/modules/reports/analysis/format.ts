@@ -12,10 +12,14 @@ export const isDate = ({ format }: AnalysisColumn) => format === 'date' || forma
 
 export const isNumeric = (column: AnalysisColumn) => !!column.format && !isDate(column);
 
+export const formatDays = (days: string[], format?: string) =>
+  days.map((day) => formatDate(day, format)).join(' – ');
+
 export const formatPeriod = ({ dates }: AnalysisReport, { period, mode }: AnalysisValues) =>
-  (dates ? period.slice(dates === 'none' ? 2 : 1) : period)
-    .map((day) => formatDate(day, mode === 'months' ? MONTH_FORMAT : undefined))
-    .join(' – ');
+  formatDays(
+    dates ? period.slice(dates === 'none' ? 2 : 1) : period,
+    mode === 'months' ? MONTH_FORMAT : undefined,
+  );
 
 export function formatValue(
   { format, isSigned }: AnalysisColumn,

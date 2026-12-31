@@ -1,9 +1,9 @@
-import { Form, Select, Spin, type SelectProps } from 'antd';
+import { Form, Spin } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { messageOf } from '@/kits/master-data';
 import { useDebouncedValue } from '@/shared/hooks';
-import { Field, TitleCell } from '@/shared/ui';
+import { AppMultiSelect, AppSelect, Field, TitleCell, type AppSelectOption } from '@/shared/ui';
 import { useFilterOptions } from '../api';
 import { filterLabel } from '../columns';
 import { FILTER_CHILDREN } from '../constants';
@@ -32,15 +32,14 @@ export function FilterField({
     useDebouncedValue(term.trim()),
   );
 
-  type Option = NonNullable<typeof options>[number];
-  const select: SelectProps<never, Option> = {
+  const select = {
     allowClear: true,
     options,
     loading: isFetching,
     optionFilterProp: 'label',
     filterOption: isSearched ? false : undefined,
-    onSearch: setTerm,
-    optionRender: ({ data }) =>
+    onSearch: isSearched ? setTerm : undefined,
+    optionRender: ({ data }: { data: AppSelectOption }) =>
       data.detail ? <TitleCell title={data.label} subtitle={data.detail} /> : data.label,
     notFoundContent: isFetching ? <Spin size="small" /> : messageOf(error, t('field.noMatches')),
   };
@@ -56,12 +55,12 @@ export function FilterField({
         getValueProps={(ids?: number[]) => ({ value: ids?.[0] })}
         normalize={(id?: number) => (id ? [id] : undefined)}
       >
-        <Select
+        <AppSelect
           {...select}
           showSearch
           placeholder={t('analysis.chooseOne')}
-          onChange={(_id, option) => {
-            const date = [option].flat()[0]?.date;
+          onChange={(id) => {
+            const date = options?.find(({ value }) => value === id)?.date;
             if (date) form.setFieldValue('period', endingOn(date));
           }}
         />
@@ -70,21 +69,25 @@ export function FilterField({
 
   return (
     <Field name={filter} label={label} rules={max ? required : undefined}>
-      <Select
+      <AppMultiSelect<number>
         {...select}
-        mode="multiple"
         maxTagCount="responsive"
         maxCount={max}
         placeholder={max ? t('analysis.chooseUpTo', { max }) : t('analysis.all')}
-        onSelect={(_id, { date, until }) => {
-          const current = chosen.documentIds?.length ? chosen.period : undefined;
-          if (date && until) form.setFieldValue('period', spanOf(date, until, current));
-        }}
-        onChange={() =>
+        onChange={(ids) => {
+          const before = chosen[filter] ?? [];
+          const added = options?.find(
+            ({ value }) => ids.includes(value) && !before.includes(value),
+          );
+          if (added?.date && added.until)
+            form.setFieldValue(
+              'period',
+              spanOf(added.date, added.until, before.length ? chosen.period : undefined),
+            );
           form.setFieldsValue(
             Object.fromEntries((FILTER_CHILDREN[filter] ?? []).map((child) => [child, undefined])),
-          )
-        }
+          );
+        }}
       />
     </Field>
   );

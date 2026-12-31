@@ -1,5 +1,6 @@
 import { AnalysisTabs } from '../components/AnalysisTabs';
 import { AnalysisView } from '../components/AnalysisView';
+import { customerReports } from '../reports/customers';
 import { discountReports } from '../reports/discounts';
 import { itemDisposal } from '../reports/item-disposal';
 import { profitLoss } from '../reports/profit-loss';
@@ -16,6 +17,9 @@ export const StockAdjustmentPage = () => <AnalysisView report={stockAdjustment} 
 export const SupplierAnalysisPage = () => <AnalysisView report={supplierAnalysis} />;
 export const SalesAnalysisPage = () => <AnalysisView report={salesAnalysis} />;
 export const ProfitLossPage = () => <AnalysisView report={profitLoss} />;
+export const CustomerAnalysisPage = () => (
+  <AnalysisTabs title="analysis.customer.title" reports={customerReports} />
+);
 export const DiscountPage = () => (
   <AnalysisTabs title="analysis.discount.title" reports={discountReports} />
 );

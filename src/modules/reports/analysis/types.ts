@@ -38,6 +38,8 @@ export interface AnalysisMeasure {
   id: number;
   label: string;
   isCount?: boolean;
+  isDate?: boolean;
+  topBy?: AnalysisMeasure[];
 }
 
 export interface AnalysisReport {
@@ -48,6 +50,7 @@ export interface AnalysisReport {
   dates?: 'none' | 'asOf';
   isSummaryOnly?: boolean;
   hasUnsold?: boolean;
+  hasComparison?: boolean;
   documents?: {
     key?: string;
     url: string;
@@ -85,12 +88,16 @@ export interface AnalysisReport {
 
 export type AnalysisValues = Partial<Record<FilterKey, number[]>> & {
   period: Period;
+  comparePeriod?: Period;
   view: Dimension;
   mode: AnalysisMode;
   group?: Dimension;
   measure?: number;
   min?: number;
   max?: number;
+  topBy?: number;
+  topCount?: number;
+  limitPeriod?: Period;
   withUnsold?: boolean;
 };
 

@@ -8,11 +8,13 @@ export const SUPPLIER_ANALYSIS_LOCATION = '/Reports/SupplierAnalysisReport';
 export const SALES_ANALYSIS_LOCATION = '/Reports/SalesAnalysisReport';
 export const PROFIT_LOSS_LOCATION = '/Reports/NetProfitLossReport';
 export const DISCOUNT_LOCATION = '/Reports/DiscountReport';
+export const CUSTOMER_ANALYSIS_LOCATION = '/Reports/CustomerAnalysis';
 
 export const ANALYSIS_API = {
   suppliers: '/Reports/GetSupplierList',
   items: '/Reports/GetItemList',
   customers: '/Reports/GetCustomerList',
+  customerGroups: '/Reports/GetCustomerGroupList',
   purchaseUsers: '/Reports/GetPurchaseUserList',
   receives: '/Reports/GetGRNList',
   received: '/Reports/GetPurchaseReceiveAnalysisReport',
@@ -32,6 +34,7 @@ export const ANALYSIS_API = {
   specialDiscounts: '/Reports/GetSpecialDiscountList',
   productDiscount: '/Reports/GetProductDiscountReport',
   specialDiscount: '/Reports/GetSpecialDiscountReport',
+  customerAnalysis: '/Reports/GetCustomerAnalysisReport',
 };
 
 export const PLACE_FILTERS = ['branchIds', 'warehouseIds'] as const;
@@ -49,7 +52,7 @@ export const COMMON_FILTERS = [
   ...CLASS_FILTERS,
   'itemIds',
 ] as const;
-export const FILTER_KEYS = [...COMMON_FILTERS, 'customerIds'] as const;
+export const FILTER_KEYS = [...COMMON_FILTERS, 'customerGroupIds', 'customerIds'] as const;
 
 export const FILTER_CHILDREN: Partial<Record<FilterKey, FilterKey[]>> = {
   branchIds: ['warehouseIds'],
@@ -65,6 +68,8 @@ export const GROUP_SEPARATOR = ' › ';
 export const ANY_MIN = -1_000_000_000_000;
 export const ANY_MAX = 1_000_000_000_000;
 export const ALL_ROWS = 500_000;
+export const PRINT_ROWS_MAX = 5_000;
+export const TOP_COUNT = 20;
 export const MAX_SUPPLIERS = 15;
 
 export const ANALYSIS_PAGE_SIZE = 50;

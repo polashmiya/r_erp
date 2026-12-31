@@ -21,9 +21,21 @@ import type {
   FilterKey,
 } from './types';
 
+export const endingOn = (date: string): Period => {
+  const day = dayjs(date);
+  return [
+    day.subtract(REPORT_DAYS - 1, 'day').format(API_DATE_FORMAT),
+    day.format(API_DATE_FORMAT),
+  ];
+};
+
 export function newAnalysisValues(report: AnalysisReport): AnalysisValues {
   const today = dayjs().format(API_DATE_FORMAT);
-  return { period: [today, today], view: firstView(report), mode: 'summary' };
+  const values = { view: firstView(report), mode: 'summary' as const };
+  if (!report.hasComparison) return { ...values, period: [today, today] };
+  const comparePeriod = endingOn(today);
+  const dayBefore = dayjs(comparePeriod[0]).subtract(1, 'day').format(API_DATE_FORMAT);
+  return { ...values, period: endingOn(dayBefore), comparePeriod };
 }
 
 const pick = (values: AnalysisValues, keys: FilterKey[]) =>
@@ -43,14 +55,6 @@ export function fittingValues(report: AnalysisReport, values: AnalysisValues) {
   };
 }
 
-export const endingOn = (date: string): Period => {
-  const day = dayjs(date);
-  return [
-    day.subtract(REPORT_DAYS - 1, 'day').format(API_DATE_FORMAT),
-    day.format(API_DATE_FORMAT),
-  ];
-};
-
 export function spanOf(from: string, until: string, current?: Period): Period {
   const today = dayjs().format(API_DATE_FORMAT);
   const days = [from, until].map((date) => dayjs(date).format(API_DATE_FORMAT));
@@ -60,13 +64,15 @@ export function spanOf(from: string, until: string, current?: Period): Period {
 }
 
 export function usedValues(report: AnalysisReport, values: AnalysisValues): AnalysisValues {
-  const { period, view, mode, group, measure, min, max, withUnsold } = values;
+  const { period, comparePeriod, view, mode, group, measure, withUnsold } = values;
+  const { min, max, topBy, topCount, limitPeriod } = values;
   return {
     period,
     view,
     mode,
     ...(group && { group }),
-    ...(measure && { measure, min, max }),
+    ...(comparePeriod && { comparePeriod }),
+    ...(measure && { measure, min, max, topBy, topCount, limitPeriod }),
     ...(mode === 'details' && withUnsold && { withUnsold }),
     ...pick(values, filtersOf(report, values)),
   };
@@ -88,6 +94,7 @@ export const drillValues = (
 ): AnalysisValues => ({
   ...pick(values, [...FILTER_KEYS]),
   period: values.period,
+  comparePeriod: values.comparePeriod,
   view: mode === 'summary' ? 'document' : values.view,
   mode,
   ...ids,
@@ -103,6 +110,10 @@ export function toAnalysisRequest(
     measure,
     min,
     max,
+    topBy,
+    topCount,
+    limitPeriod,
+    comparePeriod,
     withUnsold,
     ...filters
   }: AnalysisValues,
@@ -129,8 +140,11 @@ export function toAnalysisRequest(
     filterByTypeId: measure ?? 0,
     filterByMinValue: (measure && min) ?? ANY_MIN,
     filterByMaxValue: (measure && max) ?? ANY_MAX,
+    ...(topBy && { topCustomerCriteriaId: topBy, topCustomerCount: topCount }),
+    ...(limitPeriod && { filterByMinDate: limitPeriod[0], filterByMaxDate: limitPeriod[1] }),
     fromDate,
     toDate,
+    ...(comparePeriod && { compareFromDate: comparePeriod[0], compareToDate: comparePeriod[1] }),
     ...(reportTypeId && { reportTypeId, asOnDate: toDate, includeNonSalesItems: !!withUnsold }),
     isDetails: mode !== 'summary',
     pageNumber: page,

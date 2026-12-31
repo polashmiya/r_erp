@@ -101,6 +101,8 @@ function optionSource(report: AnalysisReport, key: FilterKey, chosen: Chosen) {
       return { url: ANALYSIS_API.suppliers, params: { branchId }, isSearched: true };
     case 'userIds':
       return { url: report.users!, params: { branchId }, isSearched: true };
+    case 'customerGroupIds':
+      return { url: ANALYSIS_API.customerGroups };
     case 'customerIds':
       return { url: ANALYSIS_API.customers, params: { branchId }, isSearched: true };
     case 'documentIds': {

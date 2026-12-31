@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { toInvoices } from './invoices';
+import { customerReports } from './reports/customers';
 import { discountReports } from './reports/discounts';
 import { itemDisposal } from './reports/item-disposal';
 import { purchaseReceived as report } from './reports/purchase-received';
@@ -175,5 +176,48 @@ it('adds the lines of a bill together', () => {
     CustomerName: 'Asma',
     Quantity: 2,
     NetSales: 180,
+  });
+});
+
+it('asks for the best customers, or those who last bought in some days', () => {
+  const [customers] = customerReports;
+  const ask = (limit: Partial<AnalysisValues>) => {
+    const chosen = { ...newAnalysisValues(customers!), customerGroupIds: [18], ...limit };
+    return toAnalysisRequest(customers!, usedValues(customers!, chosen), paging);
+  };
+  expect(ask({ measure: 1, topBy: 4, topCount: 5 })).toMatchObject({
+    customerGroupIds: '18',
+    filterByTypeId: 1,
+    topCustomerCriteriaId: 4,
+    topCustomerCount: 5,
+  });
+  expect(ask({ measure: 12, limitPeriod: ['2026-09-10', '2026-09-12'] })).toMatchObject({
+    filterByMinDate: '2026-09-10',
+    filterByMaxDate: '2026-09-12',
+  });
+  expect(ask({ topBy: 4, topCount: 5 })).not.toHaveProperty('topCustomerCount');
+});
+
+it('compares two periods that follow each other, also behind a name', () => {
+  const lost = customerReports.find(({ hasComparison }) => hasComparison)!;
+  const chosen = newAnalysisValues(lost);
+  expect(endingOn(chosen.period[1])).toEqual(chosen.period);
+  expect(chosen.comparePeriod![0] > chosen.period[1]).toBe(true);
+  const drill = drillValues(usedValues(lost, chosen), { customerIds: [7] }, 'details');
+  expect(toAnalysisRequest(lost, drill, paging)).toMatchObject({
+    viewByTypeId: 3,
+    customerIds: '7',
+    toDate: chosen.period[1],
+    compareFromDate: chosen.comparePeriod![0],
+    compareToDate: chosen.comparePeriod![1],
+  });
+});
+
+it('works out the average cost of an item from its cost and quantity', () => {
+  const items = customerReports.find(({ key }) => key === 'customerItems')!;
+  const row = { Quantity: 4, AvgCostAmount: 100, AvgCostRate: 900 };
+  expect(items.toRow!(row, { view: 'item' })).toMatchObject({ AvgCostRate: 25 });
+  expect(items.toRow!({ ...row, Quantity: 0 }, { view: 'item' })).toMatchObject({
+    AvgCostRate: 900,
   });
 });

@@ -7,6 +7,7 @@ import {
   money,
   printed,
   rows,
+  setDays,
   setPeriod,
   sumOf,
   totals,
@@ -21,6 +22,7 @@ const SALES = 'GetSalesAnalysisReport';
 const PROFIT = 'GetProfitLossSummaryDetails';
 const PRODUCT_DISCOUNT = 'GetProductDiscountReport';
 const SPECIAL_DISCOUNT = 'GetSpecialDiscountReport';
+const CUSTOMERS = 'GetCustomerAnalysisReport';
 const DAY = /\d+ \w+ \d{4}/;
 const MOVED_PERIOD = ['1 Aug 2026', '31 Aug 2026'];
 const SALES_PERIOD = ['1 Sep 2026', '30 Sep 2026'];
@@ -49,6 +51,14 @@ interface DiscountRow {
   Transactions: number;
   Net: number;
   Balance: number;
+}
+
+interface CustomerRow {
+  CustomerId: number;
+  NetAmount: number;
+  Quantity: number;
+  AvgCostAmount: number;
+  FooterJson: string;
 }
 
 test.skip(!hasAccount, NEEDS_ACCOUNT);
@@ -268,5 +278,65 @@ test('Discount report on the real server agrees with its answers', async ({ page
     const answer = await view<DiscountRow[]>(page, PRODUCT_DISCOUNT);
     await expect(totals(page)).toContainText(money(sumOf(answer, 'Balance')));
     await expect(rows(page).first().locator('.erp-linkbtn')).toHaveCount(0);
+  });
+});
+
+test('Customer analysis on the real server agrees with its answers', async ({ page }) => {
+  const close = async () => {
+    await dialog(page).getByRole('button', { name: 'Close', exact: true }).last().click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+  const grandOf = (list: CustomerRow[]) => (JSON.parse(list[0]!.FooterJson) as CustomerRow[])[0]!;
+  await page.goto('/Reports/CustomerAnalysis');
+  await setPeriod(page, SALES_PERIOD);
+
+  await test.step('the customers, the total of all pages and the bills of one', async () => {
+    const answer = await view<CustomerRow[]>(page, CUSTOMERS);
+    await expect(totals(page)).toContainText(money(sumOf(answer, 'NetAmount')));
+    await expect(page.locator('.erp-report__tools')).toContainText(
+      `Net sale ${money(grandOf(answer).NetAmount)}`,
+    );
+    const second = answer[1]!;
+    const bills = asks(page, CUSTOMERS, `customerIds=${second.CustomerId}&`, 'isDetails=true');
+    await rows(page).nth(1).locator('.erp-linkbtn').click();
+    await bills;
+    await expect(rows(page).last()).toBeVisible();
+    await expect(dialog(page).getByRole('columnheader', { name: 'Sales person' })).toBeVisible();
+    await close();
+  });
+
+  await test.step('the best customers only, printed and exported', async () => {
+    await choose(page, 'Limit by', 'Top customers');
+    await page.getByLabel('How many').fill('5');
+    const answer = await view<CustomerRow[]>(page, CUSTOMERS);
+    expect(answer).toHaveLength(5);
+    await expect(rows(page)).toHaveCount(5);
+    await button(page, 'Print').click();
+    await expect.poll(() => printed(page)).toContain('Top 5 by Net sale');
+    const download = page.waitForEvent('download');
+    await button(page, 'Export').click();
+    expect((await download).suggestedFilename()).toMatch(/^Customers_\d{8}\.xlsx$/);
+  });
+
+  await test.step('the items customers bought', async () => {
+    await openTab(page, 'Items bought', 'Which items customers bought');
+    await setPeriod(page, SALES_PERIOD);
+    const [first] = await view<CustomerRow[]>(page, CUSTOMERS);
+    await expect(rows(page).first()).toContainText(money(first!.AvgCostAmount / first!.Quantity));
+    await choose(page, 'Show', 'Details, item by item');
+    await view(page, CUSTOMERS);
+    await button(page, 'Print').click();
+    await expect(page.getByText('too many to print')).toBeVisible();
+  });
+
+  await test.step('who did not come back', async () => {
+    await openTab(page, 'Did not come back', 'bought in one period and not in another');
+    await setDays(page, 'Bought in', ['1 Sep 2026', '10 Sep 2026']);
+    await setDays(page, 'Did not buy in', ['11 Sep 2026', '20 Sep 2026']);
+    const answer = asks(page, CUSTOMERS, 'compareFromDate=2026-09-11&', 'toDate=2026-09-10&');
+    await button(page, 'View').click();
+    const lost = (await (await (await answer).response())!.json()) as CustomerRow[];
+    await expect(rows(page).first().locator('.erp-linkbtn')).toBeVisible();
+    await expect(page.locator('.erp-report__tools')).toContainText(money(grandOf(lost).NetAmount));
   });
 });

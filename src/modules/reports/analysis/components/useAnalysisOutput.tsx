@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { PrintTable, useAttempt } from '@/kits/documents';
 import { EXPORT_DATE_FORMAT } from '@/kits/master-data';
 import { ReportPrint } from '@/kits/reports';
+import { ApiError } from '@/shared/api';
 import { useBu } from '@/shared/session';
-import { downloadXlsx } from '@/shared/utils';
+import { downloadXlsx, formatQuantity } from '@/shared/utils';
 import { fetchAnalysis } from '../api';
 import { totalOf } from '../columns';
-import { ALL_ROWS } from '../constants';
+import { ALL_ROWS, PRINT_ROWS_MAX } from '../constants';
 import { formatValue, isDate, isNumeric } from '../format';
 import type { AnalysisLine, AnalysisReport, AnalysisRow, AnalysisValues } from '../types';
 import { useAnalysisSheet } from './useAnalysisSheet';
@@ -23,8 +24,8 @@ export function useAnalysisOutput(
   const sheetOf = useAnalysisSheet(report);
   const [printing, setPrinting] = useState<{ values: AnalysisValues; rows: AnalysisRow[] }>();
 
-  const load = async (values: AnalysisValues) =>
-    (await fetchAnalysis(bu, report, values, { page: 1, pageSize: ALL_ROWS })).rows;
+  const load = (values: AnalysisValues, pageSize = ALL_ROWS) =>
+    fetchAnalysis(bu, report, values, { page: 1, pageSize });
   const headingOf = (details: string[]) =>
     name && !details.includes(name) ? [name, ...details] : details;
 
@@ -32,7 +33,7 @@ export function useAnalysisOutput(
     attempt(async () => {
       const { columns, lines, sums, valueOf, textOf, title, details } = sheetOf(
         values,
-        await load(values),
+        (await load(values)).rows,
       );
       const total: AnalysisLine = { kind: 'total', key: 'total', label: t('table.total'), sums };
       await downloadXlsx(
@@ -54,7 +55,12 @@ export function useAnalysisOutput(
     });
 
   const print = (values: AnalysisValues) =>
-    attempt(async () => setPrinting({ values, rows: await load(values) }));
+    attempt(async () => {
+      const { rows, total } = await load(values, PRINT_ROWS_MAX);
+      if (total > PRINT_ROWS_MAX)
+        throw new ApiError(t('analysis.tooLongToPrint', { max: formatQuantity(PRINT_ROWS_MAX) }));
+      setPrinting({ values, rows });
+    });
 
   let sheet: ReactNode = null;
   if (printing) {

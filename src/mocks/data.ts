@@ -139,6 +139,7 @@ const adminMenu = [
       feature('Sales Analysis', '/Reports/SalesAnalysisReport', READ_ONLY),
       feature('Net Profit & Loss', '/Reports/NetProfitLossReport', READ_ONLY),
       feature('Discount Report', '/Reports/DiscountReport', READ_ONLY),
+      feature('Customer Analysis', '/Reports/CustomerAnalysis', READ_ONLY),
     ]),
   ]),
 ];

@@ -9,7 +9,7 @@ import {
   totalOf,
   viewsOf,
 } from '../columns';
-import { formatPeriod, formatValue } from '../format';
+import { formatDays, formatPeriod, formatValue } from '../format';
 import { toLines } from '../lines';
 import type {
   AnalysisColumn,
@@ -30,7 +30,13 @@ export function useAnalysisSheet(report: AnalysisReport) {
       .map((branch) => branch.label)
       .join(', ');
     const measure = report.measures.find(({ id }) => id === values.measure);
-    const { view, group, mode, min, max } = values;
+    const { view, group, mode, min, max, topBy, topCount, limitPeriod, comparePeriod } = values;
+    const [from = min, to = max] = limitPeriod?.map((day) => formatDays([day])) ?? [];
+    const best = measure?.topBy?.find(({ id }) => id === topBy);
+    const limitText = best
+      ? t('analysis.topOf', { number: topCount, name: t(best.label) })
+      : measure &&
+        t('analysis.limitedTo', { name: t(measure.label), from: from ?? '…', to: to ?? '…' });
 
     const [first] = rows;
     const facts =
@@ -71,17 +77,13 @@ export function useAnalysisSheet(report: AnalysisReport) {
         report.dates === 'asOf'
           ? t('analysis.upTo', { date: formatPeriod(report, values) })
           : formatPeriod(report, values),
+        comparePeriod && t('analysis.notSeenIn', { period: formatDays(comparePeriod) }),
         ...place,
         (mode === 'summary' || mode === 'months') &&
           viewsOf(report, mode).length > 1 &&
           t('analysis.viewedBy', { name: t(dimensionLabel(report, view)) }),
         group && t('analysis.groupedBy', { name: t(dimensionLabel(report, group)) }),
-        measure &&
-          t('analysis.limitedTo', {
-            name: t(measure.label),
-            from: min ?? '…',
-            to: max ?? '…',
-          }),
+        limitText,
         values.withUnsold && t('analysis.unsoldToo'),
         ...facts,
       ].filter((text): text is string => !!text),

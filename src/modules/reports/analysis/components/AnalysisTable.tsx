@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { DataTable, SERIAL_COLUMN_KEY, SERIAL_COLUMN_WIDTH } from '@/shared/ui';
 import type { AnalysisPage } from '../api';
-import { totalOf } from '../columns';
+import { footerOf, totalOf } from '../columns';
 import { ANALYSIS_PAGE_SIZES } from '../constants';
 import { formatValue, isDate, isNumeric } from '../format';
 import type {
@@ -44,10 +44,11 @@ export function AnalysisTable({
   const tableKey = ({ field }: AnalysisColumn) => (field === dateField ? 'date' : field);
   const isPaged = values.mode !== 'months' && values.mode !== 'movement';
   const isWhole = !isPaged || total <= pageSize;
+  const footer = footerOf(rows[0]);
   const allPages = isWhole
     ? []
     : columns.flatMap((column) => {
-        const value = rows[0]?.[`Grand${column.field}`];
+        const value = rows[0]?.[`Grand${column.field}`] ?? footer?.[column.field];
         return value == null ? [] : `${t(column.label)} ${formatValue(column, value)}`;
       });
   const notes = [

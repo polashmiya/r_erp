@@ -22,15 +22,20 @@ export async function choose(page: Page, label: string, option: string) {
   await expect(page.locator('.ant-select-dropdown:visible:not([class*="-leave"])')).toHaveCount(0);
 }
 
-export async function setPeriod(page: Page, [from, to]: string[]) {
-  await page.getByLabel('Period').first().click();
+export async function setDays(page: Page, label: string, [from, to]: string[]) {
+  const start = page.getByLabel(label).first();
+  await start.click();
   for (const date of [from!, to!]) {
     await page.keyboard.press('Control+A');
     await page.keyboard.type(date);
     await page.keyboard.press('Enter');
   }
-  await expect(page.locator('.ant-picker-range input').last()).toHaveValue(to!);
+  await expect(
+    page.locator('.ant-picker-range').filter({ has: start }).locator('input').last(),
+  ).toHaveValue(to!);
 }
+
+export const setPeriod = (page: Page, period: string[]) => setDays(page, 'Period', period);
 
 export async function view<Answer>(page: Page, url: string, by = 'View'): Promise<Answer> {
   const answer = page.waitForResponse((response) => response.url().includes(`/Reports/${url}?`));

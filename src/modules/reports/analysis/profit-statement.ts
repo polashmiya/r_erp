@@ -1,4 +1,4 @@
-import { shareOf } from './columns';
+import { footerOf, shareOf } from './columns';
 import type { AnalysisRow } from './types';
 
 interface ProfitFooterDto {
@@ -18,7 +18,7 @@ export interface ProfitLine {
 }
 
 export function toProfitLines(row: AnalysisRow | undefined, isVatDeducted: boolean): ProfitLine[] {
-  const [footer] = JSON.parse(String(row?.FooterJson || '[]')) as ProfitFooterDto[];
+  const footer = footerOf<ProfitFooterDto>(row);
   if (!footer) return [];
   const { ItemDiscount, OtherDiscount, NetSale, VATAmount, Cogs } = footer;
   const gross = footer.GrossSale ?? NetSale + ItemDiscount + OtherDiscount + VATAmount;

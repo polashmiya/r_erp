@@ -22,12 +22,23 @@ export const price = (field: string, label?: string): AnalysisColumn => ({
   ...text(field, label),
   format: 'money',
 });
-export const stock = (field: string): AnalysisColumn => ({ ...text(field), format: 'quantity' });
+export const stock = (field: string, label?: string): AnalysisColumn => ({
+  ...text(field, label),
+  format: 'quantity',
+});
 export const money = (field: string, label?: string): AnalysisColumn => ({
   ...price(field, label),
   isSum: true,
 });
-export const quantity = (field: string): AnalysisColumn => ({ ...stock(field), isSum: true });
+export const quantity = (field: string, label?: string): AnalysisColumn => ({
+  ...stock(field, label),
+  isSum: true,
+});
+export const main = (column: AnalysisColumn): AnalysisColumn => ({ ...column, isMain: true });
+export const optional = (column: AnalysisColumn): AnalysisColumn => ({
+  ...column,
+  isOptional: true,
+});
 export const signed = (column: AnalysisColumn): AnalysisColumn => ({ ...column, isSigned: true });
 export const documentNo = (field: string, documentId: string): AnalysisColumn => ({
   ...text(field),
@@ -173,6 +184,9 @@ export const sumRows = (columns: AnalysisColumn[], rows: AnalysisRow[]): Sums =>
       .filter((column) => column.isSum)
       .map(({ field }) => [field, rows.reduce((sum, row) => sum + Number(row[field] ?? 0), 0)]),
   );
+
+export const footerOf = <Footer = AnalysisRow>(row?: AnalysisRow) =>
+  (JSON.parse(String(row?.FooterJson || '[]')) as Footer[])[0];
 
 export const totalOf = ({ field, isSum, totalOf: ratio }: AnalysisColumn, sums: Sums) =>
   isSum ? sums[field] : ratio?.(sums);
