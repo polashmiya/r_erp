@@ -201,6 +201,15 @@ Notes:
 1. **P7, go-live.** Waits for the backend: B-1, B-2, B-3, B-4 and B-6 in `docs/backend-requests.md`.
    When B-2 is deployed, follow "Switching to the real server" and run every smoke test again.
 2. **The owner tries each screen** on the test server and lists what should change.
+3. **Finish the checks of 31 December 2026.** The seven UI changes (row sheet, popups and dropdowns as
+   sheets, folded row buttons, dashboard, phone top bar) are committed. Work paused before every
+   browser test had run again:
+   - Not run after them: `journal-entry`, `payment-reports`, `purchase-reports`, `stock-reports`,
+     `user-activity` and the setup screens other than Department and Item Profile. A phone list now has
+     `⋮` and the sort button in the "Filters" region, so a test must name the button it wants.
+   - `item-profile.spec.ts` line 183 failed once: "This Barcode already exists." did not show within
+     20 seconds. The cause is not known yet.
+   - Nothing was tried on a real phone.
 
 ## Plan: the next modules
 
