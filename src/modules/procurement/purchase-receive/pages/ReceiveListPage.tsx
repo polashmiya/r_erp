@@ -66,6 +66,13 @@ export function ReceiveListPage() {
       render: (_value, row) => <TitleCell title={row.BranchName} subtitle={row.WarehouseName} />,
     },
     {
+      key: 'net',
+      title: t('purchaseReceive.netPayable'),
+      align: 'end',
+      isAmount: true,
+      render: (_value, row) => formatMoney(row.TotalNetCost),
+    },
+    {
       key: 'qty',
       title: t('document.qty'),
       align: 'end',
@@ -82,13 +89,6 @@ export function ReceiveListPage() {
       title: t('document.vat'),
       align: 'end',
       render: (_value, row) => formatMoney(row.TotalVAT),
-    },
-    {
-      key: 'net',
-      title: t('purchaseReceive.netPayable'),
-      align: 'end',
-      isAmount: true,
-      render: (_value, row) => formatMoney(row.TotalNetCost),
     },
     {
       key: 'createdBy',

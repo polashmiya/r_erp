@@ -4,6 +4,8 @@ export const PAGE_SIZE_ALL = -1;
 export const ROW_ACTION_SIZE = 28;
 export const ROW_ACTION_PADDING = 28;
 export const ROW_ACTION_FALLBACK = 3;
+export const ROW_ACTION_MAX = 3;
+export const ROW_ACTION_MAIN = ['view', 'edit', 'approve'];
 
 export const SERIAL_COLUMN_KEY = 'sl';
 export const SERIAL_COLUMN_WIDTH = 56;

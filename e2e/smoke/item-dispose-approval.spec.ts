@@ -157,7 +157,8 @@ test('Dispose Approval with faked answers: review, approve and reject', async ({
   });
 
   await test.step('a record is sent to review, with a comment or without', async () => {
-    await row('ID-ZZT').getByRole('button', { name: 'Send to review' }).click();
+    await row('ID-ZZT').getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Send to review' }).click();
     await dialog(page).getByLabel('Review comment').fill(' ZZT count again ');
     await dialog(page).getByRole('button', { name: 'Send to review' }).click();
     await expect(toast(page)).toContainText('ID-ZZT sent to review');

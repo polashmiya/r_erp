@@ -78,6 +78,13 @@ export function ReturnList<Filters extends ApprovalFilters>({
       render: (_value, row) => <TitleCell title={row.BranchName} subtitle={row.WarehouseName} />,
     },
     {
+      key: 'net',
+      title: t('purchaseReturn.net'),
+      align: 'end',
+      isAmount: true,
+      render: (_value, row) => formatMoney(row.TotalNetAmount),
+    },
+    {
       key: 'reason',
       title: t('purchaseReturn.reason'),
       render: (_value, row) => (
@@ -92,13 +99,6 @@ export function ReturnList<Filters extends ApprovalFilters>({
       title: t('document.qty'),
       align: 'end',
       render: (_value, row) => formatQuantity(row.TotalQuantity),
-    },
-    {
-      key: 'net',
-      title: t('purchaseReturn.net'),
-      align: 'end',
-      isAmount: true,
-      render: (_value, row) => formatMoney(row.TotalNetAmount),
     },
     {
       key: 'createdBy',

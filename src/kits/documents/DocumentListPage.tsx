@@ -7,6 +7,7 @@ import { useListState, type ListFilters } from '@/shared/hooks';
 import { useBu } from '@/shared/session';
 import {
   AppIcon,
+  foldActions,
   ListPageLayout,
   type ActionItem,
   type ListFilterDef,
@@ -172,7 +173,7 @@ export function DocumentListPage<Row extends object, Totals, Filters extends Doc
       defaultHidden={SHOW_ALL_COLUMNS}
       totals={totals && totalsOf?.(totals)}
       totalsLabel={totalsLabel}
-      rowActions={rowActions}
+      rowActions={(row) => foldActions(rowActions(row))}
       selectable={!!bulkActions}
       bulkActions={bulkActions && (() => bulkActions(selectedRows))}
       rowHref={hrefOf}

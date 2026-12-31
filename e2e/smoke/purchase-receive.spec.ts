@@ -153,7 +153,8 @@ test('Purchase Receive on the real server: list, view, print and a draft', async
     await page.goto(`${LIST_URL}?q=${challan}`);
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).first()).toContainText('Draft');
-    await rows(page).first().getByRole('button', { name: 'Delete' }).click();
+    await rows(page).first().getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
     await expect(toast(page)).toContainText(`“${code}” deleted`);
     await expect(rows(page)).toHaveCount(0);
@@ -250,7 +251,8 @@ test('Purchase Receive with faked answers: receive from the form and from the li
       });
     });
     await page.goto(`${LIST_URL}?fromDate=2026-01-01`);
-    await rows(page).first().getByRole('button', { name: 'Receive' }).click();
+    await rows(page).first().getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Receive' }).click();
     const sent = page.waitForRequest((r) => FINAL.test(r.url()));
     await page.getByRole('dialog').getByRole('button', { name: 'Receive' }).click();
     expect((await sent).postDataJSON()).toEqual({
