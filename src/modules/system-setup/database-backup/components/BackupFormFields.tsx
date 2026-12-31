@@ -1,6 +1,6 @@
-import { Form, Input, Segmented, Select } from 'antd';
+import { Form, Input, Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { Field, FieldGrid } from '@/shared/ui';
+import { AppSelect, Field, FieldGrid } from '@/shared/ui';
 import { formatBytes, formatNumber } from '@/shared/utils';
 import { useBackupEstimate } from '../api';
 import { BACKUP_FILE_EXTENSION } from '../constants';
@@ -43,7 +43,7 @@ export function BackupFormFields({ setup }: { setup: BackupSetupDto }) {
         rules={required(t('backup.database'))}
         extra={database && t('backup.recovery', { model: database.RecoveryModel })}
       >
-        <Select
+        <AppSelect
           onChange={refresh}
           options={setup.Databases.map((row) => ({
             value: row.Name,
@@ -78,7 +78,9 @@ export function BackupFormFields({ setup }: { setup: BackupSetupDto }) {
           })
         }
       >
-        <Select options={setup.Destinations.map((row) => ({ value: row.Key, label: row.Label }))} />
+        <AppSelect
+          options={setup.Destinations.map((row) => ({ value: row.Key, label: row.Label }))}
+        />
       </Field>
       <Field
         name="FileName"

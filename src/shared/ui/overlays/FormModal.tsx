@@ -3,9 +3,11 @@ import { App, Form, type FormInstance } from 'antd';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHotkey } from '@/shared/hooks/useHotkey';
+import { useIsPhone } from '@/shared/hooks/useIsPhone';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import type { FormDraft } from '@/shared/ui/templates/drafts';
 import { StatusTag } from '@/shared/ui/data-display/StatusTag';
+import { PhoneForm } from '@/shared/ui/fields/PhoneForm';
 import { AppModal, type OverlaySize } from './AppModal';
 
 export interface FormModalProps<T> {
@@ -41,6 +43,7 @@ export function FormModal<T extends object>({
 }: FormModalProps<T>) {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const phone = useIsPhone();
   const [own] = Form.useForm<T>();
   const form = external ?? own;
   const [saving, setSaving] = useState(false);
@@ -89,8 +92,7 @@ export function FormModal<T extends object>({
     onClick: () => submit().catch(() => undefined),
   };
 
-  const menu: ActionItem[] = [
-    { ...save, description: t('common.saveHint') },
+  const more: ActionItem[] = [
     ...(addAnotherText
       ? [
           {
@@ -113,6 +115,11 @@ export function FormModal<T extends object>({
           },
         ]
       : []),
+  ];
+
+  const menu: ActionItem[] = [
+    { ...save, description: t('common.saveHint') },
+    ...more,
     { key: 'cancel-divider', label: '', divider: true },
     {
       key: 'cancel',
@@ -125,7 +132,7 @@ export function FormModal<T extends object>({
   ];
 
   const actions: ActionItem[] | undefined =
-    addAnotherText || draft
+    more.length && !phone
       ? [
           {
             ...save,
@@ -143,34 +150,37 @@ export function FormModal<T extends object>({
   });
 
   return (
-    <AppModal
-      open={open}
-      onClose={onClose}
-      title={
-        draft?.continuing ? (
-          <>
-            {title} <StatusTag tone="warning">{t('common.draft')}</StatusTag>
-          </>
-        ) : (
-          title
-        )
-      }
-      subtitle={subtitle}
-      size={size}
-      actions={actions}
-      okText={submitText}
-      okLoading={saving}
-      danger={danger}
-      onOk={() => submit().catch(() => undefined)}
-    >
-      <Form<T>
-        form={form}
-        layout="vertical"
-        className="erp-form"
-        onFinish={() => submit().catch(() => undefined)}
+    <PhoneForm active={phone}>
+      <AppModal
+        open={open}
+        onClose={onClose}
+        title={
+          draft?.continuing ? (
+            <>
+              {title} <StatusTag tone="warning">{t('common.draft')}</StatusTag>
+            </>
+          ) : (
+            title
+          )
+        }
+        subtitle={subtitle}
+        size={size}
+        actions={actions}
+        more={more}
+        okText={submitText}
+        okLoading={saving}
+        danger={danger}
+        onOk={() => submit().catch(() => undefined)}
       >
-        {children}
-      </Form>
-    </AppModal>
+        <Form<T>
+          form={form}
+          layout="vertical"
+          className="erp-form"
+          onFinish={() => submit().catch(() => undefined)}
+        >
+          {children}
+        </Form>
+      </AppModal>
+    </PhoneForm>
   );
 }

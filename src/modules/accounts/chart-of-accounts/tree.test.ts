@@ -143,7 +143,11 @@ describe('moving a row', () => {
       '09 · ZZT class 9',
     ]);
     expect(parentChoices(chart, find('account-2'))).toEqual([
-      { label: '01 · ZZT class 1', options: [{ value: 5, label: '0105 · ZZT category 5' }] },
+      {
+        value: 'class-1',
+        label: '01 · ZZT class 1',
+        options: [{ value: 5, label: '0105 · ZZT category 5' }],
+      },
     ]);
   });
 

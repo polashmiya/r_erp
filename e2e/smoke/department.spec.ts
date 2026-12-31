@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { searchList } from '../support/list';
+import { PHONE, phoneForm } from '../support/phone';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const DEPARTMENT_URL = '/SystemSetup/Department';
@@ -65,5 +66,33 @@ test('Department on the real server: list, create, edit, status, duplicate and d
     await dialog.getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByText(`“${name} edited” deleted`)).toBeVisible();
     await expect(row).toHaveCount(0);
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use(PHONE);
+
+  test('Department on a phone: the popup is a full sheet with one button', async ({ page }) => {
+    const { sheet, sheets } = phoneForm(page);
+    await page
+      .context()
+      .route(/\/CreateDepartment/, (route) =>
+        route.fulfill({ json: { success: false, message: 'ZZT refused', data: null } }),
+      );
+    await signIn(page);
+    await page.goto(DEPARTMENT_URL);
+    await page.getByRole('button', { name: 'New department' }).first().click();
+
+    await sheet.getByRole('button', { name: 'Create', exact: true }).click();
+    await expect(sheet.getByText('Department name is required')).toBeVisible();
+    await sheet.getByLabel('Department name').fill('ZZT phone');
+    const create = page.waitForRequest((r) => r.url().includes('/CreateDepartment'));
+    await sheet.getByRole('button', { name: 'More actions' }).click();
+    await sheet.getByRole('button', { name: /Create & add another/ }).click();
+    expect((await create).postDataJSON()).toMatchObject({ DepartmentName: 'ZZT phone' });
+    await expect(page.locator('.ant-message')).toContainText('ZZT refused');
+    await expect(sheet.getByLabel('Department name')).toHaveValue('ZZT phone');
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await expect(sheets).toHaveCount(0);
   });
 });

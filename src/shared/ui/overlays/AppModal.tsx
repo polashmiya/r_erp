@@ -5,6 +5,7 @@ import { sizes } from '@/shared/theme/design-tokens';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { usePhoneForm } from '@/shared/ui/fields/phone-form';
+import { ActionSheet } from './ActionSheet';
 import { BottomSheet } from './BottomSheet';
 
 export type OverlaySize = 'sm' | 'md' | 'lg';
@@ -16,6 +17,7 @@ export interface AppModalProps {
   subtitle?: ReactNode;
   size?: OverlaySize | 'xl';
   actions?: ActionItem[];
+  more?: ActionItem[];
   onOk?: () => unknown;
   okText?: string;
   okLoading?: boolean;
@@ -32,6 +34,7 @@ export function AppModal({
   subtitle,
   size = 'md',
   actions,
+  more = [],
   onOk,
   okText,
   okLoading,
@@ -64,6 +67,9 @@ export function AppModal({
         onClose={onClose}
         title={title}
         subtitle={subtitle}
+        footerLead={
+          more.length > 0 && <ActionSheet title={t('common.moreActions')} actions={more} />
+        }
         actions={hideFooter ? undefined : footer.filter((action) => action.key !== 'cancel')}
       >
         {children}

@@ -506,7 +506,18 @@
   min-width: 0;
 }
 
+.erp-sheet__bar {
+  display: flex;
+  gap: var(--erp-space-sm);
+}
+
+.erp-sheet__bar .erp-contents > .ant-btn {
+  width: var(--erp-control-lg);
+  height: var(--erp-control-lg);
+}
+
 .erp-sheet__foot.erp-action-group {
+  flex: 1 1 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;

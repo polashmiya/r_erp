@@ -1,9 +1,9 @@
-import { Alert, App, Form, Input, Select } from 'antd';
+import { Alert, App, Form, Input } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRequired } from '@/kits/documents';
 import { messageOf } from '@/kits/master-data';
-import { Field, FormModal } from '@/shared/ui';
+import { AppSelect, Field, FormModal } from '@/shared/ui';
 import { useChart, useSaveChartNode } from '../api';
 import { childType, lockOf, nodeText, parentChoices } from '../tree';
 import type { ChartFormValues, ChartTarget } from '../types';
@@ -59,7 +59,7 @@ export function ChartFormModal({
           label={t(`chart.type.${parent.type}`)}
           rules={required(`chart.type.${parent.type}`)}
         >
-          <Select
+          <AppSelect
             showSearch
             optionFilterProp="label"
             options={parentChoices(chart.data ?? [], node)}

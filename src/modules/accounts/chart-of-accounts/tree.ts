@@ -1,4 +1,4 @@
-import type { SelectProps } from 'antd';
+import type { AppSelectOption } from '@/shared/ui';
 import type { StatusView } from '@/kits/master-data';
 import { BANK_CATEGORIES, CHART_TYPES, INVENTORY_CATEGORY } from './constants';
 import type { ChartNode, ChartType, ExpenseIncomeHeadGroupDto } from './types';
@@ -147,10 +147,7 @@ export const childType = ({ parents }: ChartNode): ChartType => CHART_TYPES[pare
 
 export const nodeText = ({ code, name }: ChartNode) => [code, name].filter(Boolean).join(' · ');
 
-export function parentChoices(
-  chart: ChartNode[],
-  node: ChartNode,
-): NonNullable<SelectProps<number>['options']> {
+export function parentChoices(chart: ChartNode[], node: ChartNode): AppSelectOption[] {
   const group = chart.find((item) => item.id === node.parents[0]?.id);
   const classes = group?.items ?? [];
   const toOption = (item: ChartNode) => ({ value: item.id, label: nodeText(item) });
@@ -159,6 +156,7 @@ export function parentChoices(
   const current = node.parents.at(-1)?.id;
   return classes
     .map((cls) => ({
+      value: cls.key,
       label: nodeText(cls),
       options: cls.items
         .filter((item) => item.id === current || rulesOf(item).canAdd)

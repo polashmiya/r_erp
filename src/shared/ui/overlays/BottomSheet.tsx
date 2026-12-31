@@ -12,6 +12,7 @@ export interface BottomSheetProps {
   lead?: ReactNode;
   extra?: ReactNode;
   actions?: ActionItem[];
+  footerLead?: ReactNode;
   full?: boolean;
   back?: boolean;
   children: ReactNode;
@@ -25,6 +26,7 @@ export function BottomSheet({
   lead,
   extra,
   actions,
+  footerLead,
   full,
   back,
   children,
@@ -53,7 +55,12 @@ export function BottomSheet({
         </div>
       }
       footer={
-        actions?.length ? <ActionGroup actions={actions} className="erp-sheet__foot" /> : undefined
+        actions?.length ? (
+          <div className="erp-sheet__bar">
+            {footerLead}
+            <ActionGroup actions={actions} className="erp-sheet__foot" />
+          </div>
+        ) : undefined
       }
     >
       {children}
