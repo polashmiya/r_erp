@@ -1739,6 +1739,15 @@ button.erp-tree {
   gap: var(--erp-space-xs);
 }
 
+.erp-table__picker .ant-btn,
+.erp-table .erp-table__picker .ant-btn.ant-btn-text:hover {
+  color: var(--erp-table-head-fg);
+}
+
+.erp-table .erp-table__picker .ant-btn.ant-btn-text:hover {
+  background: var(--erp-table-head-line);
+}
+
 .erp-quickview__count {
   margin-inline-start: 6px;
   color: var(--erp-text-muted);
