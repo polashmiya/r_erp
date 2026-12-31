@@ -164,7 +164,6 @@ test('Dispose Approval with faked answers: review, approve and reject', async ({
     await expect(toast(page)).toContainText('ID-ZZT sent to review');
     await expect(row('ID-ZZT')).toContainText('In review');
     await expect(row('ID-ZZT')).toContainText('ZZT count again');
-    await expect(row('ID-ZZT').getByRole('button', { name: 'Send to review' })).toHaveCount(0);
     expect(calls[0]?.url).toMatch(/SendItemDisposeToReview$/);
     expect(calls[0]?.body).toMatchObject({
       ItemDisposeId: dispose.ItemDisposeId,
@@ -187,7 +186,9 @@ test('Dispose Approval with faked answers: review, approve and reject', async ({
   });
 
   await test.step('rejecting needs a reason', async () => {
-    await row('ID-ZZT').getByRole('button', { name: 'Reject' }).click();
+    await row('ID-ZZT').getByRole('button', { name: 'More actions' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Send to review' })).toHaveCount(0);
+    await page.getByRole('menuitem', { name: 'Reject' }).click();
     await expect(dialog(page)).toContainText('Rejecting is final');
     await dialog(page).getByRole('button', { name: 'Reject' }).click();
     await expect(dialog(page)).toContainText('Reason for rejecting is required');

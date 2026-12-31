@@ -131,7 +131,8 @@ test('Stock Adjustment on the real server: list, print, draft, edit, save and de
   await expect(rows(page)).toHaveCount(list.Items.length);
 
   const opened = answerOf(page, 'GetItemDisposeById?');
-  await rows(page).first().getByRole('button', { name: 'View' }).click();
+  const newest = rows(page).filter({ hasNotText: 'ZZT' }).first();
+  await newest.getByRole('button', { name: 'View' }).click();
   const { Header, Items } = await dataOf(opened);
   expect(Header.AdjustmentTypeId).toBe(28);
   await expect(heading(page, Header.Code)).toBeVisible();

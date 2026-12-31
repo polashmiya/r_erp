@@ -94,7 +94,8 @@ test('Purchase Return Approval with faked answers: approve and reject', async ({
   });
 
   await test.step('rejecting needs a reason', async () => {
-    await rows(page).first().getByRole('button', { name: 'Reject' }).click();
+    await rows(page).first().getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Reject' }).click();
     await dialog(page).getByRole('button', { name: 'Reject' }).click();
     await expect(dialog(page)).toContainText('Reason for rejecting is required');
     expect(calls).toHaveLength(1);

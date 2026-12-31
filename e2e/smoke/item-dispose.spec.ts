@@ -103,7 +103,8 @@ test('Dispose on the real server: list, print, draft, edit, save and delete', as
   await expect(page.locator('.erp-table')).toContainText(`of ${list.TotalCount}`);
 
   const opened = answerOf(page, 'GetItemDisposeById?');
-  await rows(page).first().getByRole('button', { name: 'View' }).click();
+  const newest = rows(page).filter({ hasNotText: 'ZZT' }).first();
+  await newest.getByRole('button', { name: 'View' }).click();
   const { Header, Items } = await dataOf(opened);
   await expect(heading(page, Header.Code)).toBeVisible();
 
