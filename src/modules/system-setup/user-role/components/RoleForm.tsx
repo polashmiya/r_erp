@@ -96,7 +96,7 @@ export function RoleForm({ row, modules }: { row?: RoleDto; modules: MenuModuleD
                   autoFocus
                 />
               </Field>
-              <Field name="RoleDescription" label={t('userRole.fieldDescription')}>
+              <Field wide name="RoleDescription" label={t('userRole.fieldDescription')}>
                 <Input placeholder={t('userRole.descriptionPlaceholder')} />
               </Field>
             </FieldSection>

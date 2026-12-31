@@ -152,7 +152,6 @@ export function ChangeForm({
         },
       ]}
       totals={toTotalRows(totalRows(t, kind, sumLines(kind, stock.lines)))}
-      phoneTabs
       steps={[
         {
           key: 'details',

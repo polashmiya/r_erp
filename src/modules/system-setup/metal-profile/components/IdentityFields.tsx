@@ -1,7 +1,7 @@
-import { Form, Select } from 'antd';
+import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { withCurrent } from '@/kits/lookups';
-import { Field, FieldSection } from '@/shared/ui';
+import { AppSelect, Field, FieldSection } from '@/shared/ui';
 import { RAW_MATERIAL_ID } from '../constants';
 import {
   attributeId,
@@ -78,7 +78,7 @@ export function IdentityFields({
                 : [{ required: true, message: t('field.required', { label }) }]
             }
           >
-            <Select
+            <AppSelect
               showSearch={{ optionFilterProp: 'label' }}
               allowClear={isOptional(key)}
               options={withCurrent(

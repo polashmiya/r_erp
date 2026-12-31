@@ -1,6 +1,5 @@
-import { Select } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { Field, TitleCell } from '@/shared/ui';
+import { AppMultiSelect, Field, TitleCell } from '@/shared/ui';
 import { useAssignableUsers } from '../api';
 import type { AssignableUserDto, CounterUserDto } from '../types';
 
@@ -38,8 +37,7 @@ export function CounterUsersField({
       extra={t('posCounter.usersHint')}
       rules={required ? [{ required, message: t('posCounter.usersRequired') }] : undefined}
     >
-      <Select
-        mode="multiple"
+      <AppMultiSelect
         allowClear
         options={options}
         loading={users.isFetching}

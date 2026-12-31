@@ -2,6 +2,8 @@ import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { Select, Spin, Typography, type SelectProps } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppSelect } from './AppSelect';
+import { usePhoneForm } from './phone-form';
 
 export interface LookupOption {
   value: string;
@@ -26,6 +28,7 @@ export function LookupSelect({
   ...props
 }: LookupSelectProps) {
   const { t } = useTranslation();
+  const phoneForm = usePhoneForm();
   const [query, setQuery] = useState('');
   const [options, setOptions] = useState<LookupOption[]>([]);
   const [loading, setLoading] = useState(false);
@@ -44,6 +47,18 @@ export function LookupSelect({
     }, debounceMs);
     return () => clearTimeout(timer);
   }, [query, debounceMs]);
+
+  if (phoneForm)
+    return (
+      <AppSelect
+        allowClear
+        {...props}
+        placeholder={placeholder ?? t('field.searchPlaceholder')}
+        loading={loading}
+        options={options.map(({ description, ...option }) => ({ ...option, detail: description }))}
+        onSearch={setQuery}
+      />
+    );
 
   return (
     <Select<string>

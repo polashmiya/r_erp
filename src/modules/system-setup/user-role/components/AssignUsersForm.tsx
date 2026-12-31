@@ -1,9 +1,10 @@
-import { App, Form, Select, type TableColumnsType } from 'antd';
+import { App, Form, type TableColumnsType } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { messageOf } from '@/kits/master-data';
 import {
   AppIcon,
+  AppMultiSelect,
   DataTable,
   DetailSection,
   Field,
@@ -112,8 +113,7 @@ export function AssignUsersForm({ role, members, users }: AssignUsersFormProps) 
                 extra={t('userRole.usersHint')}
                 rules={[{ required: true, message: t('field.required', { label }) }]}
               >
-                <Select
-                  mode="multiple"
+                <AppMultiSelect
                   allowClear
                   placeholder={t('userRole.usersPlaceholder')}
                   options={options}

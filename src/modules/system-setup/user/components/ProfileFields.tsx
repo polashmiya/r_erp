@@ -27,6 +27,7 @@ export function ProfileFields({ row }: { row?: UserDetailsDto }) {
         <Input />
       </Field>
       <Field
+        wide
         name="Email"
         label={t('user.fieldEmail')}
         extra={!row && t('user.emailHint')}
@@ -61,6 +62,7 @@ export function SignInFields({ row }: { row?: UserDetailsDto }) {
   return (
     <FieldSection title={t('user.sectionSignIn')} columns={2}>
       <Field
+        wide
         name="UserLoginId"
         label={t('user.fieldLoginId')}
         rules={[

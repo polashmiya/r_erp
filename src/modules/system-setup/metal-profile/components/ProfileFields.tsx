@@ -1,7 +1,7 @@
-import { Form, Input, Select } from 'antd';
+import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { toItems } from '@/kits/lookups';
-import { Field, FieldSection } from '@/shared/ui';
+import { AppSelect, Field, FieldSection } from '@/shared/ui';
 import { upperText } from '@/shared/utils';
 import { PROFILE_CODE_MAX_LENGTH } from '../constants';
 import { attributeId, attributesOf, MM_FIELDS, PURITY_FIELDS, SIZE_FIELDS } from '../rules';
@@ -37,7 +37,7 @@ export function ProfileFields({
   return (
     <FieldSection title={t('metalProfile.sectionProfile')} columns={2}>
       <Field name="MetalTypeId" label={t('metalProfile.fieldMetalType')}>
-        <Select
+        <AppSelect
           options={toItems(
             types,
             (type) => type.MetalTypeId,
@@ -53,7 +53,7 @@ export function ProfileFields({
         rules={[{ required: true, message: t('field.required', { label: useAsLabel }) }]}
         extra={t('metalProfile.useAsHint')}
       >
-        <Select
+        <AppSelect
           options={toItems(
             lookups.UseAsOptions,
             (option) => option.ItemTypeId,

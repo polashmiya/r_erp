@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { Form, TreeSelect } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '@/shared/api';
-import { Field, FieldInput, FieldSection } from '@/shared/ui';
+import { AppMultiSelect, Field, FieldInput, FieldSection, usePhoneForm } from '@/shared/ui';
 import { countReplaced, toCounterTree } from '../counters';
 import type { CounterLookupDto, CounterMessageFormValues } from '../types';
 
@@ -19,6 +19,13 @@ export function CounterFields({
   const selected = Form.useWatch('SelectedCounterIds', form) ?? [];
   const counters = source.data ?? [];
   const replaced = countReplaced(counters, selected, messageId);
+  const phoneForm = usePhoneForm();
+  const tree = toCounterTree(counters);
+  const texts = {
+    loading: source.isFetching,
+    placeholder: t('counterMessage.countersPlaceholder'),
+    notFoundContent: source.error?.message || t('field.noMatches'),
+  };
 
   return (
     <FieldSection
@@ -49,16 +56,25 @@ export function CounterFields({
           rules={[{ required: true, type: 'array', message: t('counterMessage.countersRequired') }]}
           extra={replaced > 0 && t('counterMessage.replaced', { count: replaced })}
         >
-          <TreeSelect
-            treeCheckable
-            treeDefaultExpandAll
-            showSearch={{ treeNodeFilterProp: 'title' }}
-            allowClear
-            treeData={toCounterTree(counters)}
-            loading={source.isFetching}
-            placeholder={t('counterMessage.countersPlaceholder')}
-            notFoundContent={source.error?.message || t('field.noMatches')}
-          />
+          {phoneForm ? (
+            <AppMultiSelect
+              {...texts}
+              options={tree.map((branch) => ({
+                value: branch.value,
+                label: branch.title,
+                options: branch.children.map(({ value, title }) => ({ value, label: title })),
+              }))}
+            />
+          ) : (
+            <TreeSelect
+              {...texts}
+              treeCheckable
+              treeDefaultExpandAll
+              showSearch={{ treeNodeFilterProp: 'title' }}
+              allowClear
+              treeData={tree}
+            />
+          )}
         </Field>
       )}
     </FieldSection>

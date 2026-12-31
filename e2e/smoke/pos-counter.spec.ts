@@ -1,5 +1,6 @@
 import { expect as baseExpect, test, type Page, type Request } from '@playwright/test';
 import { chooseFilter, filterChip, searchList } from '../support/list';
+import { PHONE, phoneForm } from '../support/phone';
 import { hasAccount, NEEDS_ACCOUNT, signIn } from '../support/session';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -259,5 +260,42 @@ test('POS Counter with faked answers: create, edit, assign users, status and cop
     await expect(page.getByLabel('Counter name')).toHaveValue('');
     await expect(page.getByRole('combobox', { name: 'Warehouse' })).toBeEnabled();
     await expect(page.getByText('ZZT user one')).toHaveCount(0);
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use(PHONE);
+
+  test('Counter on a phone: errors above Create and several users in one sheet', async ({
+    page,
+  }) => {
+    const { sheet, sheets, problems, button, choose, closeSheet } = phoneForm(page);
+    await offerOnlyFakeUsers(page);
+    await fakeCounterServer(page);
+    await signIn(page);
+    await page.goto(CREATE_URL);
+
+    await expect(page.getByLabel('Counter code')).toHaveValue(/\d+/);
+    await button('Create').click();
+    await expect(problems).toContainText('Counter name is required');
+    await page.getByLabel('Counter name').fill(NAME);
+    await choose('Branch');
+    await choose('Warehouse');
+    await choose('Message');
+    await expect(problems).toContainText('1 field needs attention');
+
+    await page.getByRole('combobox', { name: 'Users' }).click();
+    for (const { UserName } of USERS)
+      await sheet.getByRole('option').filter({ hasText: UserName }).click();
+    await closeSheet();
+    await expect(problems).toHaveCount(0);
+
+    const create = page.waitForRequest((r) => r.url().includes('/CreatePosCounter'));
+    await button('Create').click();
+    expect((await create).postDataJSON()).toMatchObject({
+      CounterName: NAME,
+      UserIds: [FAKE_ID, FAKE_ID - 1],
+    });
+    await expect(sheets).toHaveCount(0);
   });
 });

@@ -47,6 +47,7 @@ export function TextField({
       label={label}
       rules={rules}
       extra={extra}
+      wide={autoFocus}
       className={multiline ? 'erp-field-span-2' : undefined}
     >
       {multiline ? (

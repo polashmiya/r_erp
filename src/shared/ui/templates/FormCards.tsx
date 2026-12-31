@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { JoinedContext } from '@/shared/ui/fields/phone-form';
 
 export interface FormSection {
   key: string;
@@ -7,11 +8,13 @@ export interface FormSection {
 
 export function JoinedCard({ sections }: { sections: FormSection[] }) {
   return (
-    <section className="erp-card erp-joined">
-      {sections.map((section) => (
-        <Fragment key={section.key}>{section.content}</Fragment>
-      ))}
-    </section>
+    <JoinedContext.Provider value={true}>
+      <section className="erp-card erp-joined">
+        {sections.map((section) => (
+          <Fragment key={section.key}>{section.content}</Fragment>
+        ))}
+      </section>
+    </JoinedContext.Provider>
   );
 }
 

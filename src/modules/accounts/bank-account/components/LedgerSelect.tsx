@@ -1,8 +1,9 @@
-import { Select, Spin, type SelectProps } from 'antd';
+import { Spin } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { withCurrent, type LookupItem } from '@/kits/lookups';
 import { useDebouncedValue } from '@/shared/hooks';
+import { AppSelect, type AppSelectProps } from '@/shared/ui';
 import { useLedgers } from '../api';
 
 export function LedgerSelect({
@@ -10,8 +11,9 @@ export function LedgerSelect({
   value,
   onChange,
   ...props
-}: Omit<SelectProps<number, LookupItem>, 'onChange'> & {
+}: Omit<AppSelectProps<LookupItem>, 'value' | 'onChange'> & {
   saved?: LookupItem;
+  value?: number;
   onChange?: (value?: number) => void;
 }) {
   const { t } = useTranslation();
@@ -21,7 +23,7 @@ export function LedgerSelect({
   const current = picked?.value === value ? picked : saved;
 
   return (
-    <Select<number, LookupItem>
+    <AppSelect<LookupItem>
       allowClear
       placeholder={t('lookup.select')}
       {...props}

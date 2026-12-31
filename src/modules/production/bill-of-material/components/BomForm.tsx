@@ -111,7 +111,6 @@ export function BomForm({
         },
       ]}
       totals={totals}
-      phoneTabs
       steps={[
         {
           key: 'details',

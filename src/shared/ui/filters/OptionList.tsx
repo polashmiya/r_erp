@@ -101,7 +101,11 @@ function LocalOptions({
   const [term, setTerm] = useState('');
   const text = onSearch ? '' : term.trim().toLowerCase();
   const shown = text
-    ? options.filter((option) => String(option.label).toLowerCase().includes(text))
+    ? options.filter(({ label, detail }) =>
+        [label, detail].some(
+          (part) => typeof part === 'string' && part.toLowerCase().includes(text),
+        ),
+      )
     : options;
   return (
     <Options

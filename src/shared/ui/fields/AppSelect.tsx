@@ -1,17 +1,10 @@
 import { Button, Select, type SelectProps } from 'antd';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDisclosure } from '@/shared/hooks/useDisclosure';
 import { OptionList } from '@/shared/ui/filters/OptionList';
 import { BottomSheet } from '@/shared/ui/overlays/BottomSheet';
 import { useFieldLabel, usePhoneForm } from './phone-form';
-
-export interface AppSelectOption {
-  value: string | number;
-  label: ReactNode;
-  detail?: ReactNode;
-  disabled?: boolean;
-}
+import { leavesOf, type AppSelectOption } from './select-option';
 
 export type AppSelectProps<Option extends AppSelectOption> = Omit<
   SelectProps<Option['value'], Option>,
@@ -33,6 +26,7 @@ function SheetSelect<Option extends AppSelectOption>({
   const label = useFieldLabel() ?? props['aria-label'];
   const sheet = useDisclosure();
   const isSet = value !== undefined && value !== null;
+  const leaves = leavesOf(options);
 
   const open = () => {
     sheet.onOpen();
@@ -76,13 +70,13 @@ function SheetSelect<Option extends AppSelectOption>({
           <OptionList
             canFind
             label={String(label)}
-            options={options.map((option) => ({ ...option, value: String(option.value) }))}
+            options={leaves.map((option) => ({ ...option, value: String(option.value) }))}
             chosen={isSet ? [String(value)] : []}
             loading={!!props.loading}
             error={notFoundContent}
             onSearch={onSearch}
             onPick={(picked) =>
-              choose(options.find((option) => String(option.value) === picked.value))
+              choose(leaves.find((option) => String(option.value) === picked.value))
             }
           />
         </div>

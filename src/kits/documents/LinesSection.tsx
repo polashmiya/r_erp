@@ -1,6 +1,6 @@
 import { Form, type FormItemProps } from 'antd';
 import { useIsPhone } from '@/shared/hooks';
-import { DetailSection, useFormChecks, usePhoneForm } from '@/shared/ui';
+import { DetailSection, useFormChecks, useJoined } from '@/shared/ui';
 
 export interface LinesSectionProps extends FormItemProps {
   title: string;
@@ -16,7 +16,7 @@ export function LinesSection({
   ...field
 }: LinesSectionProps) {
   const phone = useIsPhone();
-  const phoneForm = usePhoneForm();
+  const joined = useJoined();
   const checksLive = useFormChecks();
   const lines = (
     <Form.Item
@@ -27,7 +27,7 @@ export function LinesSection({
     />
   );
 
-  if (phoneForm)
+  if (joined)
     return (
       <>
         <h3 className="erp-joined__title">{title}</h3>

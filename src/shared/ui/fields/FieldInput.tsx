@@ -1,7 +1,9 @@
-import { Checkbox, DatePicker, Input, InputNumber, Radio, Segmented, Select } from 'antd';
+import { Checkbox, DatePicker, Input, InputNumber, Radio, Segmented } from 'antd';
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
 import { API_DATE_FORMAT, DATE_FORMAT, DATE_TIME_FORMAT } from '@/shared/utils/format';
+import { AppMultiSelect } from './AppMultiSelect';
+import { AppSelect } from './AppSelect';
 import { DateInput } from './DateInput';
 import { MoneyInput, NumberStepper, PercentInput, YesNoSwitch } from './inputs';
 import { LookupSelect, type LookupOption } from './LookupSelect';
@@ -158,7 +160,7 @@ export function FieldInput({
           />
         );
       return (
-        <Select
+        <AppSelect
           {...common}
           value={v}
           onChange={change}
@@ -170,9 +172,8 @@ export function FieldInput({
       );
     case 'multiSelect':
       return (
-        <Select
+        <AppMultiSelect
           {...common}
-          mode="multiple"
           value={v}
           onChange={change}
           options={options}
@@ -184,7 +185,7 @@ export function FieldInput({
       return fetchOptions ? (
         <LookupSelect {...common} value={v} onChange={change} fetchOptions={fetchOptions} />
       ) : (
-        <Select {...common} value={v} onChange={change} options={options} showSearch />
+        <AppSelect {...common} value={v} onChange={change} options={options} showSearch />
       );
     case 'text':
     default:

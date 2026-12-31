@@ -136,7 +136,6 @@ export function ReceiveForm({ details }: { details?: PurchaseReceiveDetailsDto }
         [t('document.sectionItems'), formatQuantity(lines.length)],
         ...totalRows(t, sumLines(lines, vatMode), vatMode),
       ])}
-      phoneTabs
       steps={[
         {
           key: 'details',

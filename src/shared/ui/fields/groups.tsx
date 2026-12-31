@@ -2,7 +2,7 @@ import { Checkbox, Form, Switch } from 'antd';
 import type { ReactNode } from 'react';
 import { DetailSection } from '@/shared/ui/data-display/DescriptionList';
 import { FieldGrid, type FieldColumns } from './Field';
-import { usePhoneForm } from './phone-form';
+import { useJoined } from './phone-form';
 
 export function FieldSection({
   title,
@@ -16,7 +16,7 @@ export function FieldSection({
   children: ReactNode;
 }) {
   const fields = <FieldGrid columns={columns}>{children}</FieldGrid>;
-  return usePhoneForm() ? (
+  return useJoined() ? (
     <>
       {description && <p className="erp-joined__hint">{description}</p>}
       {fields}

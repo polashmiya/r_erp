@@ -150,7 +150,6 @@ export function PaymentForm({ dues, filtersOf, ...grnSource }: PaymentFormProps)
         },
       ]}
       totals={totals}
-      phoneTabs
       steps={[
         {
           key: 'details',

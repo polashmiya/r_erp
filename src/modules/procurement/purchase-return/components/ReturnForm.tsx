@@ -141,7 +141,6 @@ export function ReturnForm({
         [t('document.sectionItems'), formatQuantity(lineCount)],
         ...totalRows(t, totals, vatMode),
       ])}
-      phoneTabs
       steps={[
         {
           key: 'details',

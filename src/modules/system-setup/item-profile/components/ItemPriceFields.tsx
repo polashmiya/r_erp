@@ -1,7 +1,7 @@
-import { Form, InputNumber, Select, Space } from 'antd';
+import { Form, InputNumber, Space } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { MAX_AMOUNT } from '@/modules/system-setup/supplier-profile/constants';
-import { Field, FieldSection, MiniStatGrid, MoneyInput } from '@/shared/ui';
+import { AppSelect, Field, FieldSection, MiniStatGrid, MoneyInput } from '@/shared/ui';
 import { currencySymbol, formatMoney, formatPercent } from '@/shared/utils';
 import { PRICE_BASES, PRICE_UNITS } from '../constants';
 import { calculatePrice, profitOf } from '../request';
@@ -59,7 +59,7 @@ export function ItemPriceFields({ row }: ItemFieldsProps) {
       >
         <Space.Compact block>
           <Form.Item name="priceBase" noStyle>
-            <Select
+            <AppSelect
               aria-label={t('itemProfile.priceBase')}
               options={PRICE_BASES.map((value) => ({
                 value,
@@ -78,7 +78,7 @@ export function ItemPriceFields({ row }: ItemFieldsProps) {
             />
           </Form.Item>
           <Form.Item name="priceUnit" noStyle>
-            <Select
+            <AppSelect
               aria-label={t('itemProfile.priceUnit')}
               options={PRICE_UNITS.map((value) => ({
                 value,

@@ -134,41 +134,12 @@
   margin-inline-start: auto;
 }
 
-.erp-fsteps {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: var(--erp-space-sm);
-}
-
-.erp-fsteps button {
-  min-height: var(--erp-control-md);
-  padding: 0;
-  border: 0;
-  border-top: var(--erp-space-xs) solid var(--erp-border);
-  background: none;
-  color: var(--erp-text-muted);
-  font: inherit;
-  font-size: var(--erp-font-md);
-  text-align: start;
-  cursor: pointer;
-}
-
-.erp-fsteps .is-reached {
-  border-top-color: var(--erp-primary);
-}
-
-.erp-fsteps [aria-current] {
-  color: var(--erp-text-strong);
-  font-weight: 600;
-}
-
-.erp-page:has(> .erp-ftabs) {
+.erp-page:has(> .erp-fbar.is-phone) {
   gap: var(--erp-space-sm);
   padding: var(--erp-space-sm);
 }
 
-.erp-page:has(> .erp-ftabs) > :is(.erp-page__head, .erp-ftabs) {
+.erp-page:has(> .erp-fbar.is-phone) > :is(.erp-page__head, .erp-ftabs) {
   position: sticky;
   z-index: 4;
   border-radius: var(--erp-radius-md);
@@ -176,18 +147,18 @@
   box-shadow: 0 0 0 var(--erp-space-sm) var(--erp-panel);
 }
 
-.erp-page:has(> .erp-ftabs) > .erp-page__head {
+.erp-page:has(> .erp-fbar.is-phone) > .erp-page__head {
   top: var(--erp-space-sm);
   flex: 0 0 var(--erp-control-lg);
   justify-content: center;
   padding-inline: var(--erp-space-sm);
 }
 
-.erp-page:has(> .erp-ftabs) .erp-page__titlerow {
+.erp-page:has(> .erp-fbar.is-phone) .erp-page__titlerow {
   flex-wrap: nowrap;
 }
 
-.erp-page:has(> .erp-ftabs) .erp-page__title {
+.erp-page:has(> .erp-fbar.is-phone) .erp-page__title {
   overflow: hidden;
   font-size: var(--erp-font-h2);
   font-weight: 500;
@@ -195,7 +166,7 @@
   white-space: nowrap;
 }
 
-.erp-page:has(> .erp-ftabs) .erp-form-stack {
+.erp-page:has(> .erp-fbar.is-phone) :is(.erp-form-stack, .erp-split, .erp-split > *) {
   gap: var(--erp-space-sm);
 }
 
@@ -251,7 +222,7 @@
   box-shadow: none;
 }
 
-.erp-fbar.is-tabbed {
+.erp-fbar.is-phone {
   flex-direction: column;
   align-items: stretch;
   gap: 0;
@@ -259,12 +230,12 @@
   padding: 0;
 }
 
-.erp-fbar.is-tabbed > .erp-fbar__actions {
+.erp-fbar.is-phone > .erp-fbar__actions {
   margin: 0;
   padding: var(--erp-space-sm) var(--erp-space-md);
 }
 
-.erp-fbar.is-tabbed .erp-action-group {
+.erp-fbar.is-phone .erp-action-group {
   flex: 1 1 0;
   display: grid;
   grid-auto-columns: 1fr;
@@ -272,7 +243,7 @@
   gap: var(--erp-space-sm);
 }
 
-.erp-fbar.is-tabbed .erp-contents > .ant-btn {
+.erp-fbar.is-phone .erp-contents > .ant-btn {
   width: var(--erp-control-lg);
 }
 
@@ -324,6 +295,11 @@
   padding-block: 0;
 }
 
+.erp-touch-select.is-multiple.ant-select {
+  height: auto;
+  min-height: var(--erp-control-touch);
+}
+
 .erp-touch-options .erp-foptions__item {
   border-top: 1px solid var(--erp-divider);
   border-radius: 0;
@@ -357,10 +333,6 @@
 
 .erp-joined .ant-input-show-count {
   margin-bottom: var(--erp-space-lg);
-}
-
-.erp-joined .ant-input-data-count {
-  font-size: var(--erp-font-sm);
 }
 
 .erp-read-box {
@@ -939,14 +911,44 @@
     display: none;
   }
 
-  .erp-field-grid > :only-child,
-  .erp-field-grid > .erp-field-wide,
-  .erp-field-wide + :last-child,
-  .erp-field-wide
-    + :nth-last-child(odd):not(.erp-field-wide, :has(~ .erp-field-wide))
-    ~ :last-child,
-  .erp-field-grid:not(:has(> .erp-field-wide)) > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .erp-form .erp-stepper {
+    height: var(--erp-control-touch);
+  }
+
+  .erp-form .ant-input-data-count {
+    font-size: var(--erp-font-sm);
+  }
+
+  .erp-form .ant-segmented {
+    width: 100%;
+  }
+
+  .erp-form .ant-segmented-group {
+    flex-wrap: wrap;
+  }
+
+  .erp-form .ant-segmented-item {
+    flex: 1 1 auto;
+  }
+
+  .erp-form .ant-checkbox-group {
+    row-gap: var(--erp-space-md);
+  }
+
+  .erp-field-grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .erp-field-grid > * {
+    flex: 1 1 calc((100% - var(--erp-field-gap)) / 2);
+    min-width: 0;
+  }
+
+  .erp-field-grid--1 > *,
+  .erp-field-grid
+    > :is(.erp-field-wide, .erp-field-span-2, :has(textarea, .ant-segmented, .ant-upload-wrapper)) {
+    flex-basis: 100%;
   }
 
   .erp-field-end {

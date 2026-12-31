@@ -1,6 +1,5 @@
-import { Select } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { FieldGrid } from '@/shared/ui';
+import { AppMultiSelect, AppSelect, FieldGrid } from '@/shared/ui';
 import { formatNumber } from '@/shared/utils';
 import {
   EMPTY_SCOPE,
@@ -31,6 +30,7 @@ const toOption = ({ Id, Name }: Named) => ({ value: Id, label: Name });
 
 const grouped = <T extends Named>(parents: Named[], rows: T[], parentOf: (row: T) => number) =>
   parents.map((parent) => ({
+    value: `parent-${parent.Id}`,
     label: parent.Name,
     options: rows.filter((row) => parentOf(row) === parent.Id).map(toOption),
   }));
@@ -81,7 +81,7 @@ export function AccessScopePicker({
           return (
             <div key={key} className="user-scope__level">
               <span>{label}</span>
-              <Select
+              <AppSelect
                 aria-label={t('user.modeOf', { level: label })}
                 value={mode}
                 options={modes}
@@ -89,8 +89,7 @@ export function AccessScopePicker({
                 onChange={(next) => change(key, { mode: next, ids: [] })}
               />
               {mode === SCOPE_MODE.selected ? (
-                <Select<number[]>
-                  mode="multiple"
+                <AppMultiSelect
                   allowClear
                   aria-label={label}
                   value={ids}

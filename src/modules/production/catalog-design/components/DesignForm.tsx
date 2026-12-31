@@ -134,6 +134,7 @@ export function DesignForm({ saved, isEdit }: { saved?: DesignDto; isEdit: boole
             <FieldSection title={t('catalogDesign.sectionDetails')} columns={2}>
               <DesignCodeField row={row} />
               <Field
+                wide
                 name="DesignName"
                 label={t('catalogDesign.name')}
                 rules={[

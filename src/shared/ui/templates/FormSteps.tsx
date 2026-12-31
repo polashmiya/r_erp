@@ -1,12 +1,12 @@
 import { AppIcon } from '@/shared/ui/icons/AppIcon';
 import { Button } from 'antd';
-import type { ReactNode, Ref } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ActionItem } from '@/shared/ui/actions/types';
 import { ActionGroup } from '@/shared/ui/actions/ActionGroup';
 import { ActionSheet } from '@/shared/ui/overlays/ActionSheet';
 import { TotalList, type TotalRow } from '@/shared/ui/data-display/TotalList';
-import { FormCards, type FormSection } from './FormCards';
+import type { FormSection } from './FormCards';
 
 export interface FormStep {
   key: string;
@@ -21,33 +21,6 @@ export interface FormStep {
 export interface FormProblem {
   field: string;
   text: string;
-}
-
-export function StepBar({
-  steps,
-  current,
-  onStep,
-}: {
-  steps: FormStep[];
-  current: number;
-  onStep: (index: number) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <nav className="erp-fsteps" aria-label={t('common.steps')}>
-      {steps.map((step, index) => (
-        <button
-          key={step.key}
-          type="button"
-          aria-current={index === current ? 'step' : undefined}
-          className={index <= current ? 'is-reached' : undefined}
-          onClick={() => onStep(index)}
-        >
-          {step.label}
-        </button>
-      ))}
-    </nav>
-  );
 }
 
 export function FormTabs({
@@ -135,58 +108,17 @@ export function FoldBar({ summary, onOpen }: { summary: ReactNode; onOpen: () =>
   );
 }
 
-export function StepReview({
-  steps,
-  totals,
-  onStep,
-}: {
-  steps: FormStep[];
-  totals: TotalRow[];
-  onStep: (index: number) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <FormCards
-      sections={[
-        ...steps.map((step, index) => ({
-          key: step.key,
-          content: (
-            <div className="erp-ffold">
-              <span className="erp-ffold__text">
-                <strong>{step.label}</strong>
-                {step.summary}
-              </span>
-              <Button
-                size="small"
-                aria-label={`${t('common.edit')}: ${step.label}`}
-                onClick={() => onStep(index)}
-              >
-                {t('common.edit')}
-              </Button>
-            </div>
-          ),
-        })),
-        { key: 'totals', content: <TotalList rows={totals} className="erp-totals is-card" /> },
-      ]}
-    />
-  );
-}
-
 export function FormBar({
-  ref,
+  phone,
   totals,
-  short,
-  tabbed,
   more,
   problems,
   problem,
   onProblem,
   actions,
 }: {
-  ref?: Ref<HTMLDivElement>;
+  phone: boolean;
   totals: TotalRow[];
-  short: boolean;
-  tabbed?: boolean;
   more: ActionItem[];
   problems: FormProblem[];
   problem?: string;
@@ -194,13 +126,12 @@ export function FormBar({
   actions: ActionItem[];
 }) {
   const { t } = useTranslation();
-  const shown = short ? totals.filter((total, index) => total.strong || !index) : totals;
   return (
-    <div className={`erp-fbar${tabbed ? ' is-tabbed' : ''}`} ref={ref}>
-      {tabbed && problems.length > 0 && (
+    <div className={`erp-fbar${phone ? ' is-phone' : ''}`}>
+      {phone && problems.length > 0 && (
         <ProblemBar problems={problems} current={problem} onProblem={onProblem} />
       )}
-      {!tabbed && problems.length > 0 && (
+      {!phone && problems.length > 0 && (
         <div className="erp-fbar__problems" role="alert">
           <strong>{t('common.fixFirst')}</strong>
           {problems.map(({ field, text }) => (
@@ -215,7 +146,7 @@ export function FormBar({
           ))}
         </div>
       )}
-      {!tabbed && <TotalList rows={shown} className="erp-sums" />}
+      {!phone && <TotalList rows={totals} className="erp-sums" />}
       <div className="erp-fbar__actions">
         {more.length > 0 && <ActionSheet title={t('common.moreActions')} actions={more} />}
         <ActionGroup actions={actions} />

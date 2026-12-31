@@ -1,7 +1,7 @@
-import { Form, Segmented, Select } from 'antd';
+import { Form, Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { OptionSelect, withCurrent, type LookupItem } from '@/kits/lookups';
-import { Field, FieldInput, FieldSection, PercentInput } from '@/shared/ui';
+import { AppMultiSelect, Field, FieldInput, FieldSection, PercentInput } from '@/shared/ui';
 import { branchLabel, useWalletBankAccounts, useWalletBranches } from '../api';
 import type { WalletDto, WalletFormValues } from '../types';
 
@@ -69,8 +69,7 @@ export function WalletSettlementFields({ saved }: { saved?: WalletDto }) {
             label={t('wallet.branches')}
             rules={[{ required: true, type: 'array', message: t('wallet.branchesRequired') }]}
           >
-            <Select<number[]>
-              mode="multiple"
+            <AppMultiSelect
               allowClear
               optionFilterProp="label"
               options={branchOptions}

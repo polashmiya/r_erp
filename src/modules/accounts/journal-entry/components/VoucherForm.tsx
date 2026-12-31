@@ -159,7 +159,6 @@ export function VoucherForm({ saved }: { saved?: VoucherDto }) {
           },
         ]}
         totals={totals}
-        phoneTabs
         steps={[
           {
             key: 'details',
