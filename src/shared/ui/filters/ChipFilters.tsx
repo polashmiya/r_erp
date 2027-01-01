@@ -85,30 +85,32 @@ export function ChipFilters<F extends ListFilters>({
               </div>
             }
           >
-            <span>
+            <div>
               <FilterChip
                 {...chip}
                 text={textOf(filter)}
                 expanded={openKey === key}
                 onClear={() => clearFilter(filter, state)}
               />
-            </span>
+            </div>
           </Popover>
         );
       })}
-      <Button
-        ref={viewButton}
-        type={waiting ? 'primary' : 'default'}
-        loading={loading}
-        onClick={view}
-      >
-        {t('filter.view')}
-      </Button>
-      {(waiting || state.hasActiveFilters) && (
-        <button type="button" className="erp-linkbtn" onClick={() => state.reset()}>
-          {t('filter.clearAll')}
-        </button>
-      )}
+      <div className="erp-filters__actions">
+        <Button
+          ref={viewButton}
+          type={waiting ? 'primary' : 'default'}
+          loading={loading}
+          onClick={view}
+        >
+          {t('filter.view')}
+        </Button>
+        {(waiting || state.hasActiveFilters) && (
+          <button type="button" className="erp-linkbtn" onClick={() => state.reset()}>
+            {t('filter.clearAll')}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

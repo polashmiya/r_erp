@@ -1,22 +1,40 @@
 .erp-filters {
   flex: 0 0 auto;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--erp-space-sm);
-  padding: var(--erp-space-md);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--erp-field-min-w)), 1fr));
+  align-items: end;
+  gap: var(--erp-space-md) var(--erp-space-lg);
+  padding: var(--erp-space-lg);
 }
 
 .erp-filters .erp-search {
-  flex: 1 1 calc(0.75 * var(--erp-search-w));
-  width: auto;
-  max-width: calc(1.5 * var(--erp-search-w));
+  width: 100%;
+}
+
+.erp-filters__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--erp-space-md);
+  min-height: var(--erp-control-input);
+}
+
+.erp-ffield {
+  display: flex;
+  flex-direction: column;
+  gap: var(--erp-space-xxs);
+}
+
+.erp-ffield__label {
+  color: var(--erp-text-strong);
+  font-size: var(--erp-font-md);
+  font-weight: 500;
 }
 
 .erp-filters.is-phone {
   display: flex;
   flex-flow: column nowrap;
   align-items: stretch;
+  gap: var(--erp-space-sm);
   padding: 0;
 }
 
@@ -193,10 +211,9 @@
 }
 
 .erp-fchip {
-  display: inline-flex;
+  display: flex;
   align-items: stretch;
-  max-width: 100%;
-  min-height: var(--erp-control-md);
+  min-height: var(--erp-control-input);
   border: 1px solid var(--erp-border);
   border-radius: var(--erp-radius-md);
   background: var(--erp-surface);
@@ -221,6 +238,7 @@
 }
 
 .erp-fchip button {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   gap: var(--erp-space-xs);
@@ -234,26 +252,22 @@
   cursor: pointer;
 }
 
-.erp-fchip__label {
-  color: var(--erp-text-muted);
-  white-space: nowrap;
-}
-
-.erp-fchip.is-set .erp-fchip__label,
-.erp-fchip.is-waiting .erp-fchip__label {
-  color: var(--erp-text-2);
-}
-
 .erp-fchip__text {
-  max-width: var(--erp-filter-max-w);
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
-  color: var(--erp-text-strong);
-  font-weight: 500;
+  color: var(--erp-text-muted);
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.erp-fchip:is(.is-set, .is-waiting) .erp-fchip__text {
+  color: var(--erp-text-strong);
+}
+
 .erp-fchip .erp-fchip__clear {
+  flex: none;
   padding-inline: 0 var(--erp-space-sm);
   color: var(--erp-text-muted);
 }

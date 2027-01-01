@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppIcon } from '@/shared/ui/icons/AppIcon';
 
@@ -26,9 +26,10 @@ export function FilterChip({
   onClear,
 }: FilterChipProps) {
   const { t } = useTranslation();
+  const id = useId();
   const state = [set && 'is-set', waiting && 'is-waiting', expanded && 'is-open'];
 
-  return (
+  const box = (
     <span className={['erp-fchip', ...state].filter(Boolean).join(' ')}>
       <button
         ref={ref}
@@ -36,12 +37,16 @@ export function FilterChip({
         aria-expanded={toggle ? undefined : expanded}
         aria-haspopup={toggle ? undefined : 'dialog'}
         aria-pressed={toggle ? set : undefined}
+        aria-labelledby={toggle ? undefined : `${id}-label ${id}-text`}
         onClick={onClick}
       >
-        <span className="erp-fchip__label">{label}</span>
-        {!toggle && (
+        {toggle ? (
+          label
+        ) : (
           <>
-            <span className="erp-fchip__text">{text ?? t('filter.all')}</span>
+            <span id={`${id}-text`} className="erp-fchip__text">
+              {text ?? t('filter.all')}
+            </span>
             <AppIcon name="down" />
           </>
         )}
@@ -56,6 +61,16 @@ export function FilterChip({
           <AppIcon name="close" />
         </button>
       )}
+    </span>
+  );
+
+  if (toggle) return box;
+  return (
+    <span className="erp-ffield">
+      <span id={`${id}-label`} className="erp-ffield__label">
+        {label}
+      </span>
+      {box}
     </span>
   );
 }
