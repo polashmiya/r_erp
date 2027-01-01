@@ -23,6 +23,7 @@ import { CompactActions, PageContainer } from '@/shared/ui/page/PageContainer';
 import { DRAFT_VIEW, type ListDrafts } from './drafts';
 import { DraftTable } from './DraftTable';
 import { RowPreview } from './RowPreview';
+import { ListTools } from './ListTools';
 import { SavedViews } from './SavedViews';
 
 export type ListFilterDef<F> = FilterDef<F>;
@@ -121,6 +122,7 @@ export function ListPageLayout<
 }: ListPageLayoutProps<T, F, V, S>) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [previewKey, setPreviewKey] = useState<Key | null>(null);
   const searchRef = useRef<InputRef>(null);
   const runAction = useRunAction();
@@ -190,7 +192,11 @@ export function ListPageLayout<
   const showDrafts = !!drafts && state.view === DRAFT_VIEW;
   const hasFilterBar = !showDrafts && (!!search || filters.length > 0);
   const tabsAbove = phone && hasFilterBar;
-  const viewTabs = allViews && state.view !== undefined && (
+  const showTabs = phone ? !tabsAbove : filtersOpen;
+  const hasViews = !!allViews && state.view !== undefined;
+  const hasChips = !showDrafts && filters.length > 0;
+  const isFiltered = state.hasActiveFilters || (hasViews && state.view !== allViews[0]?.key);
+  const viewTabs = hasViews && (
     <Segmented<V>
       className="erp-results__views"
       aria-label={t('common.listView')}
@@ -199,9 +205,9 @@ export function ListPageLayout<
       onChange={state.setView}
     />
   );
-  const resultBar = (!tabsAbove || pendingText) && (
+  const resultBar = (showTabs || pendingText) && (
     <div className={`erp-results${pendingText ? ' is-pending' : ''}`}>
-      {!tabsAbove && viewTabs}
+      {showTabs && viewTabs}
       <span role="status" className="erp-results__text">
         {pendingText ??
           (!viewTabs &&
@@ -211,36 +217,65 @@ export function ListPageLayout<
     </div>
   );
 
+  const savedViews = (close?: () => void) => (
+    <SavedViews
+      settingsKey={pathname}
+      defaultHidden={defaultHidden}
+      onOpen={(query) => {
+        close?.();
+        state.load(query);
+      }}
+    />
+  );
+  const headerTools = !phone && (
+    <ListTools
+      state={state}
+      search={showDrafts ? undefined : search}
+      searchRef={searchRef}
+      shortcut={SEARCH_KEY}
+      toggle={
+        hasViews || hasChips
+          ? {
+              open: filtersOpen,
+              marked: !filtersOpen && isFiltered,
+              onClick: () => setFiltersOpen((open) => !open),
+            }
+          : undefined
+      }
+      canApply={hasFilterBar && !(filtersOpen && hasChips)}
+      savedViews={hasFilterBar && savedViews()}
+    />
+  );
+
   return (
     <PageContainer
       fill
       title={title}
       subTitle={subtitle}
       actions={tabsAbove ? undefined : actions}
-      extra={extra}
+      extra={
+        <>
+          {extra}
+          {headerTools}
+        </>
+      }
     >
       {summary}
-      {hasFilterBar && (
+      {!phone && hasChips && (
+        <div hidden={!filtersOpen}>
+          <FilterBar state={state} filters={filters} />
+        </div>
+      )}
+      {tabsAbove && (
         <FilterBar
           state={state}
           filters={filters}
           search={search}
           searchRef={searchRef}
-          tabs={tabsAbove && viewTabs}
-          sort={
-            phone && <SortSheet<T> columns={columns} sort={state.sort} onSortChange={changeSort} />
-          }
-          actions={tabsAbove && actions && <CompactActions title={title} actions={actions} />}
-          extra={(close) => (
-            <SavedViews
-              settingsKey={pathname}
-              defaultHidden={defaultHidden}
-              onOpen={(query) => {
-                close();
-                state.load(query);
-              }}
-            />
-          )}
+          tabs={viewTabs}
+          sort={<SortSheet<T> columns={columns} sort={state.sort} onSortChange={changeSort} />}
+          actions={actions && <CompactActions title={title} actions={actions} />}
+          extra={savedViews}
         />
       )}
       {showDrafts ? (

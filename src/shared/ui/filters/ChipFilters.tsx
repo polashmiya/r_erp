@@ -16,7 +16,6 @@ export function ChipFilters<F extends ListFilters>({
   search,
   searchRef,
   loading,
-  extra,
 }: FilterBarProps<F>) {
   const { t } = useTranslation();
   const { textOf, remember } = useFilterTexts(state);
@@ -110,7 +109,6 @@ export function ChipFilters<F extends ListFilters>({
           {t('filter.clearAll')}
         </button>
       )}
-      {extra && <span className="erp-filters__extra">{extra(() => setOpenKey(null))}</span>}
     </section>
   );
 }

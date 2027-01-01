@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { filterChip, searchList } from '../support/list';
+import { filterChip, openFilters, searchList } from '../support/list';
 import { hasAccount, NEEDS_ACCOUNT, signIn, testCode } from '../support/session';
 
 const LIST_URL = '/SystemSetup/MetalProfile';
@@ -45,6 +45,7 @@ test('Metal Profile rules on real data, without saving', async ({ page }) => {
     expect((await download).suggestedFilename()).toMatch(/^Metal_Profile_Diamond_\d{8}\.xlsx$/);
 
     const filtered = page.waitForResponse((r) => r.url().includes('StoneSize=0.35'));
+    await openFilters(page);
     await filterChip(page, 'Stone size').click();
     await page.getByRole('dialog').getByRole('spinbutton').fill('0.35');
     await page.getByRole('dialog').getByRole('spinbutton').press('Enter');

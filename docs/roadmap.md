@@ -431,6 +431,9 @@ Change a look or a behaviour in the shared piece below and every screen follows.
   lists keep all their buttons.
 - A filter or a search text is sent only after View or Enter. Until then the changed chips are
   dashed and the list is faded. Saved filters, Clear all and the status tabs apply at once.
+- On desktop the search, the filter button and the saved filters are in the page header. The filter
+  chips and the status tabs stay hidden until the filter button opens them; a dot on the button says
+  that a filter is in use.
 - The item search and the barcode scan answer while typing.
 - A form with `steps` shows errors after the first Save, then checks while typing.
 - On a phone every form has its title in the top bar, fields side by side (`wide` for a full row), an error

@@ -13,10 +13,6 @@
   max-width: calc(1.5 * var(--erp-search-w));
 }
 
-.erp-filters__extra {
-  margin-inline-start: auto;
-}
-
 .erp-filters.is-phone {
   display: flex;
   flex-flow: column nowrap;
