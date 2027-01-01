@@ -17,6 +17,7 @@ Short rules for people and AI assistants working in this repository.
 
 - Text: an i18n key with English and Bangla, in the feature's `i18n.ts`.
 - Colours, spacing, radius, font sizes: CSS variables (`var(--erp-…)`) or `@/shared/theme` tokens.
+  The gap between the sections of a page is `--erp-section-gap`.
   No hex values or pixel sizes in feature code.
 - URLs: screen paths and API URLs live in the feature's `constants.ts`; auth and home paths in
   `src/config/paths.ts`. Limits, sizes and timings in `src/config/app.config.ts`.

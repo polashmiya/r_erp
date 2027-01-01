@@ -401,7 +401,7 @@
   flex: 0 1 auto;
   display: flex;
   align-items: stretch;
-  gap: var(--erp-space-lg);
+  gap: var(--erp-section-gap);
   min-height: 0;
 }
 

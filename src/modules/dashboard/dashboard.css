@@ -1,7 +1,7 @@
 .dash-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--erp-space-lg);
+  gap: var(--erp-section-gap);
 }
 
 .dash-4,
@@ -29,7 +29,7 @@
 .dash-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--erp-space-lg);
+  gap: var(--erp-section-gap);
 }
 
 .dash-kpis > .erp-stat {
@@ -183,11 +183,6 @@
     flex: 1 1 auto;
   }
 
-  .dash-grid,
-  .dash-kpis {
-    gap: var(--erp-space-md);
-  }
-
   .dash-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -196,7 +191,7 @@
 .dash-modules {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--erp-aside-w), 1fr));
-  gap: var(--erp-space-lg);
+  gap: var(--erp-section-gap);
 }
 
 .dash-module__head {

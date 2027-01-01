@@ -692,7 +692,7 @@
 .erp-finder {
   display: flex;
   flex-direction: column;
-  gap: var(--erp-space-md);
+  gap: var(--erp-section-gap);
   min-width: 0;
 }
 

@@ -17,6 +17,7 @@ export const sizes = {
   appearanceWidth: 360,
   topbarHeight: 56,
   panelGutter: 8,
+  sectionGap: 8,
   panelRadius: 14,
   asideWidth: 320,
   searchWidth: 280,
@@ -285,6 +286,7 @@ export function tokenVariables(mode: ThemeMode): Record<string, string> {
   vars['--erp-rail-w'] = `${sizes.railWidth}px`;
   vars['--erp-topbar-h'] = `${sizes.topbarHeight}px`;
   vars['--erp-gutter'] = `${sizes.panelGutter}px`;
+  vars['--erp-section-gap'] = `${sizes.sectionGap}px`;
   vars['--erp-panel-radius'] = `${sizes.panelRadius}px`;
   vars['--erp-aside-w'] = `${sizes.asideWidth}px`;
   vars['--erp-search-w'] = `${sizes.searchWidth}px`;
